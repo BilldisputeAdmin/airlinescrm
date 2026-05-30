@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Maintenance &amp; Engineering Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary:#002B5B; --secondary:#0077B6; --accent:#00D4FF;
+  --success:#00C853; --warning:#FFAB00; --error:#FF5252;
+  --bg:#0F172A; --bg2:#0A1020;
+  --card:rgba(255,255,255,0.06); --card-hover:rgba(255,255,255,0.09);
+  --border:rgba(255,255,255,0.08); --border-accent:rgba(0,212,255,0.25);
+  --text:#E2E8F0; --text-dim:#94A3B8; --text-muted:#64748B;
+  --mono:'JetBrains Mono',monospace;
+  --sw:220px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow-x:hidden;}
+
+/* ── SIDEBAR ── */
+#sidebar{width:var(--sw);min-height:100vh;background:#060D1A;border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;transition:width .3s;overflow:hidden;}
+#sidebar.collapsed{width:52px;}
+#sidebar.collapsed .nlabel,#sidebar.collapsed .slt,#sidebar.collapsed .ssl{display:none;}
+#sidebar.collapsed .ni{justify-content:center;padding:10px;}
+.sh2{padding:18px 14px 14px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.slogo{width:28px;height:28px;background:linear-gradient(135deg,var(--secondary),var(--accent));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;}
+.slt{font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--accent);white-space:nowrap;}
+#tsb{margin-left:auto;background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:18px;padding:2px;flex-shrink:0;transition:color .2s;line-height:1;}
+#tsb:hover{color:var(--accent);}
+.snav{flex:1;overflow-y:auto;padding:8px 0;}
+.ssl{font-size:9px;font-weight:700;letter-spacing:.12em;color:var(--text-muted);padding:14px 14px 6px;text-transform:uppercase;}
+.ni{display:flex;align-items:center;gap:9px;padding:8px 14px;font-size:11.5px;font-weight:500;color:var(--text-dim);text-decoration:none;border-left:2px solid transparent;transition:all .2s;white-space:nowrap;}
+.ni:hover{background:var(--card);color:var(--text);border-left-color:var(--border-accent);}
+.ni.active{background:rgba(0,119,182,.15);color:var(--accent);border-left-color:var(--accent);font-weight:600;}
+.nic{font-size:14px;flex-shrink:0;width:18px;text-align:center;}
+
+/* ── MAIN ── */
+#main{margin-left:var(--sw);flex:1;transition:margin-left .3s;min-width:0;}
+#main.exp{margin-left:52px;}
+
+/* ── HEADER ── */
+.toph{background:linear-gradient(135deg,#060D1A 0%,#0A1428 55%,#061830 100%);border-bottom:1px solid var(--border-accent);padding:16px 28px;position:sticky;top:0;z-index:50;}
+.ht{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.htitle{display:flex;align-items:center;gap:14px;}
+.hbadge{background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.3);padding:3px 10px;border-radius:4px;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--accent);letter-spacing:.1em;}
+.htitle h1{font-size:18px;font-weight:700;letter-spacing:.04em;color:#fff;}
+.hright{display:flex;align-items:center;gap:16px;}
+.uinfo{text-align:right;}
+.uname{font-size:12px;font-weight:600;color:var(--text);}
+.urole{font-size:10px;color:var(--text-dim);}
+.sdot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 8px var(--success);animation:psd 2s infinite;}
+@keyframes psd{0%,100%{opacity:1}50%{opacity:.45}}
+.hmet{display:flex;gap:20px;align-items:center;flex-wrap:wrap;}
+.hmi{display:flex;align-items:center;gap:8px;font-size:11px;}
+.hml{color:var(--text-muted);}
+.hmv{font-family:var(--mono);font-weight:600;color:var(--text);}
+.hmv.g{color:var(--success);}.hmv.a{color:var(--warning);}.hmv.r{color:var(--error);}
+.hmd{width:1px;height:20px;background:var(--border);}
+.cert{display:flex;align-items:center;gap:6px;background:rgba(0,200,83,.12);border:1px solid rgba(0,200,83,.3);padding:4px 10px;border-radius:4px;font-size:10px;font-weight:600;color:var(--success);}
+
+/* ── PAGE CONTENT ── */
+.content{padding:24px 28px;}
+
+/* ── SECTION HEADER ── */
+.sech{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sect{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text);}
+.sect::before{content:'';display:inline-block;width:3px;height:16px;background:var(--accent);border-radius:2px;}
+.secsub{font-size:10px;font-weight:500;color:var(--text-muted);letter-spacing:.08em;font-family:var(--mono);}
+.seca{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.btn{padding:6px 14px;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;border:none;transition:all .2s;letter-spacing:.04em;font-family:'Inter',sans-serif;}
+.bto{background:transparent;border:1px solid var(--border);color:var(--text-dim);}
+.bto:hover{border-color:var(--accent);color:var(--accent);}
+.btp{background:var(--secondary);color:#fff;}
+.btp:hover{background:#0090D8;}
+.bta{background:rgba(0,212,255,.14);border:1px solid rgba(0,212,255,.35);color:var(--accent);}
+.bta:hover{background:rgba(0,212,255,.26);}
+
+/* ── FLEET GRID ── */
+.fg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:28px;}
+.ac{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:12px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.ac::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.ac.sg::before{background:var(--success);}
+.ac.sa::before{background:var(--warning);}
+.ac.sr::before{background:var(--error);}
+.ac:hover{background:var(--card-hover);border-color:var(--border-accent);transform:translateY(-1px);}
+.ac.sel{border-color:var(--accent);background:rgba(0,212,255,.07);}
+.act{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);margin-bottom:2px;}
+.actp{font-size:9px;color:var(--text-muted);margin-bottom:8px;font-family:var(--mono);}
+.achr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.achs{font-family:var(--mono);font-size:18px;font-weight:700;}
+.achs.gr{color:var(--success);}.achs.go{color:#8BC34A;}.achs.wa{color:var(--warning);}.achs.ba{color:var(--error);}
+.sb{font-size:8px;font-weight:700;padding:2px 6px;border-radius:3px;letter-spacing:.07em;font-family:var(--mono);}
+.baw{background:rgba(0,200,83,.2);color:var(--success);}
+.bis{background:rgba(0,119,182,.25);color:#4FC3F7;}
+.bma{background:rgba(255,171,0,.2);color:var(--warning);}
+.bag{background:rgba(255,82,82,.25);color:var(--error);animation:blink 1s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
+.ach{font-family:var(--mono);font-size:10px;color:var(--text-muted);margin-bottom:4px;}
+.acnc{font-size:9px;color:var(--text-muted);}
+.achb{height:3px;background:rgba(255,255,255,.1);border-radius:2px;margin-bottom:8px;overflow:hidden;}
+.achf{height:100%;border-radius:2px;transition:width 1.1s cubic-bezier(.4,0,.2,1);}
+
+/* ── PREDICTIVE ALERTS ── */
+.pg{display:grid;gap:12px;margin-bottom:28px;}
+.pa{background:var(--card);border:1px solid var(--border);border-radius:8px;overflow:hidden;}
+.pa.ex .pb{display:block;}
+.pah{padding:14px 16px;display:flex;align-items:center;gap:12px;cursor:pointer;user-select:none;}
+.pah:hover{background:rgba(255,255,255,.03);}
+.pp{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.pp.hi{background:var(--error);box-shadow:0 0 10px var(--error);}
+.pp.me{background:var(--warning);box-shadow:0 0 10px var(--warning);}
+.pp.lo{background:var(--success);box-shadow:0 0 8px var(--success);}
+.pi{flex:1;}
+.pt{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px;}
+.pm{font-size:10px;color:var(--text-dim);font-family:var(--mono);display:flex;gap:14px;flex-wrap:wrap;}
+.pc{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);text-align:right;min-width:36px;}
+.pcl{font-size:9px;color:var(--text-muted);text-align:right;}
+.pb{display:none;padding:0 16px 16px;border-top:1px solid var(--border);}
+.pdg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding-top:14px;}
+.pdl2{font-size:9px;color:var(--text-muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.08em;}
+.pdv{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text);}
+.prec{margin-top:12px;padding:10px 14px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15);border-radius:6px;font-size:11px;color:var(--text-dim);line-height:1.55;}
+.prec strong{color:var(--accent);}
+.pch{color:var(--text-muted);transition:transform .3s;font-size:11px;flex-shrink:0;}
+.pa.ex .pch{transform:rotate(180deg);}
+
+/* ── DIGITAL TWIN ── */
+.twrap{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:28px;display:grid;grid-template-columns:1fr 320px;gap:22px;}
+.twh{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.twid{font-family:var(--mono);font-size:22px;font-weight:700;color:var(--error);}
+.twaog{background:rgba(255,82,82,.2);border:1px solid rgba(255,82,82,.45);padding:4px 14px;border-radius:4px;font-size:11px;font-weight:700;color:var(--error);animation:blink 1s infinite;}
+.schematic{position:relative;width:100%;margin-bottom:18px;}
+.asvg{width:100%;height:165px;}
+.hotspot{cursor:pointer;}
+.hotspot circle:first-child{animation:hpulse 1.6s infinite;}
+@keyframes hpulse{0%,100%{r:12;opacity:.8}50%{r:16;opacity:.3}}
+.fp{display:none;position:absolute;background:#080F1E;border:1px solid var(--error);border-radius:8px;padding:14px 16px;width:230px;z-index:20;font-size:11px;box-shadow:0 8px 32px rgba(0,0,0,.6);}
+.fp.show{display:block;}
+.fp h4{color:var(--error);font-size:12px;font-weight:700;margin-bottom:7px;}
+.fp p{color:var(--text-dim);line-height:1.55;}
+.fp.amber{border-color:var(--warning);}
+.fp.amber h4{color:var(--warning);}
+.sysh{display:grid;gap:9px;}
+.shr{display:grid;grid-template-columns:120px 1fr 42px;align-items:center;gap:10px;}
+.shl{font-size:10px;color:var(--text-dim);}
+.shb{height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden;}
+.shf{height:100%;border-radius:3px;transition:width 1.3s cubic-bezier(.4,0,.2,1);}
+.shf.gr{background:var(--success);}.shf.go{background:#8BC34A;}.shf.wa{background:var(--warning);}.shf.ba{background:var(--error);}
+.shv{font-family:var(--mono);font-size:10px;font-weight:700;text-align:right;}
+.shv.gr{color:var(--success);}.shv.wa{color:var(--warning);}.shv.ba{color:var(--error);}
+.twr{display:flex;flex-direction:column;gap:10px;}
+.twst{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;padding:10px 12px;}
+.tsl{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.tsv{font-family:var(--mono);font-size:13px;font-weight:700;color:var(--text);}
+
+/* ── GANTT ── */
+.gcont{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:28px;overflow-x:auto;}
+.gvb{padding:5px 13px;border-radius:4px;border:1px solid var(--border);font-size:10px;font-weight:600;cursor:pointer;background:transparent;color:var(--text-dim);transition:all .2s;font-family:'Inter',sans-serif;}
+.gvb.active{background:var(--secondary);border-color:var(--secondary);color:#fff;}
+.gbar{position:absolute;height:20px;border-radius:3px;display:flex;align-items:center;padding:0 8px;font-size:9px;font-weight:700;white-space:nowrap;overflow:hidden;}
+.gbar.cc{background:rgba(0,119,182,.75);color:#fff;border:1px solid rgba(0,119,182,.9);}
+.gbar.ac2{background:rgba(255,171,0,.8);color:#000;border:1px solid rgba(255,171,0,.95);}
+.gbar.lm{background:rgba(0,200,83,.75);color:#000;border:1px solid rgba(0,200,83,.9);}
+.gbar.bc{background:rgba(156,39,176,.75);color:#fff;border:1px solid rgba(156,39,176,.9);}
+.gbar.bo{background:rgba(255,193,7,.8);color:#000;border:1px solid rgba(255,193,7,.95);}
+.gbar.gi{background:rgba(0,188,212,.75);color:#000;border:1px solid rgba(0,188,212,.9);}
+
+/* ── DEFECTS TABLE ── */
+.dcont{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;margin-bottom:28px;overflow-x:auto;}
+.dfilters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.fsel{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text-dim);padding:5px 10px;border-radius:5px;font-size:11px;font-family:'Inter',sans-serif;cursor:pointer;}
+.fsel:focus{outline:none;border-color:var(--accent);}
+table.dtbl{width:100%;border-collapse:collapse;}
+.dtbl th{padding:8px 12px;text-align:left;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);border-bottom:1px solid var(--border);cursor:pointer;white-space:nowrap;}
+.dtbl th:hover{color:var(--accent);}
+.dtbl td{padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.04);color:var(--text-dim);font-family:var(--mono);font-size:11px;}
+.dtbl tr:hover td{background:rgba(255,255,255,.03);}
+.dtbl td:first-child{color:var(--accent);}
+.cbt{padding:2px 7px;border-radius:3px;font-size:9px;font-weight:700;}
+.cA{background:rgba(255,82,82,.2);color:var(--error);}
+.cB{background:rgba(255,171,0,.2);color:var(--warning);}
+.cC{background:rgba(255,235,59,.14);color:#FFF176;}
+.cD{background:rgba(0,200,83,.2);color:var(--success);}
+.ackbtn{background:transparent;border:1px solid var(--border);color:var(--text-muted);padding:3px 9px;border-radius:3px;font-size:9px;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;}
+.ackbtn:hover{border-color:var(--success);color:var(--success);}
+.ackbtn.acked{background:rgba(0,200,83,.15);border-color:var(--success);color:var(--success);}
+
+/* ── CHARTS ── */
+.chg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:28px;}
+.chc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:20px;}
+.chct{font-size:12px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.chcs{font-size:10px;color:var(--text-muted);margin-bottom:14px;line-height:1.4;}
+.chw{height:240px;position:relative;}
+
+/* ── COST CARDS ── */
+.cog{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:32px;}
+.coc{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:18px;}
+.col2{font-size:9px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;}
+.cov{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--text);margin-bottom:4px;}
+.cos{font-size:10px;color:var(--text-muted);}
+.cdelta{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;padding:2px 7px;border-radius:3px;margin-top:6px;}
+.dg{background:rgba(0,200,83,.15);color:var(--success);}
+.db{background:rgba(255,82,82,.15);color:var(--error);}
+
+/* ── TOAST ── */
+#toast{position:fixed;bottom:28px;right:28px;background:rgba(0,200,83,.14);border:1px solid rgba(0,200,83,.4);color:var(--success);padding:12px 20px;border-radius:8px;font-size:12px;font-weight:600;z-index:9999;display:none;animation:tup .3s ease;}
+@keyframes tup{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:3px;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1500px){.fg{grid-template-columns:repeat(4,1fr);}}
+@media(max-width:1200px){.cog{grid-template-columns:repeat(2,1fr);}.chg{grid-template-columns:1fr;}.twrap{grid-template-columns:1fr;}}
+@media(max-width:900px){.fg{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR ══ -->
+<nav id="sidebar">
+  <div class="sh2">
+    <div class="slogo">A</div>
+    <span class="slt">AERA AIR</span>
+    <button id="tsb" onclick="toggleSidebar()">&#9776;</button>
+  </div>
+  <div class="snav">
+    <div class="ssl">CUSTOMER</div>
+    <a href="01-customer-experience.html" class="ni"><span class="nic">&#127919;</span><span class="nlabel">Customer Experience</span></a>
+    <a href="02-customer-portal.html" class="ni"><span class="nic">&#127760;</span><span class="nlabel">Customer Portal</span></a>
+    <a href="03-mobile-app.html" class="ni"><span class="nic">&#128241;</span><span class="nlabel">Mobile App</span></a>
+    <div class="ssl">INTELLIGENCE</div>
+    <a href="04-aera-ai.html" class="ni"><span class="nic">&#129302;</span><span class="nlabel">AERA AI</span></a>
+    <a href="05-digital-airport.html" class="ni"><span class="nic">&#127970;</span><span class="nlabel">Digital Airport</span></a>
+    <div class="ssl">OPERATIONS</div>
+    <a href="06-operations-control.html" class="ni"><span class="nic">&#128737;&#65039;</span><span class="nlabel">Operations Control</span></a>
+    <a href="07-crew-management.html" class="ni"><span class="nic">&#9992;&#65039;</span><span class="nlabel">Crew Management</span></a>
+    <a href="08-maintenance.html" class="ni active"><span class="nic">&#128295;</span><span class="nlabel">Maintenance Eng.</span></a>
+    <div class="ssl">COMMERCIAL</div>
+    <a href="09-revenue-management.html" class="ni"><span class="nic">&#128176;</span><span class="nlabel">Revenue Management</span></a>
+    <a href="10-network-planning.html" class="ni"><span class="nic">&#128506;</span><span class="nlabel">Network Planning</span></a>
+    <div class="ssl">ANALYTICS</div>
+    <a href="11-customer-360.html" class="ni"><span class="nic">&#128202;</span><span class="nlabel">Customer 360</span></a>
+    <a href="12-executive-command.html" class="ni"><span class="nic">&#9889;</span><span class="nlabel">Executive Command</span></a>
+    <a href="13-digital-twin.html" class="ni"><span class="nic">&#127760;</span><span class="nlabel">Digital Twin</span></a>
+  </div>
+</nav>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+
+<!-- TOP HEADER -->
+<div class="toph">
+  <div class="ht">
+    <div class="htitle">
+      <span class="hbadge">MRO SYS v4.1</span>
+      <h1>MAINTENANCE &amp; ENGINEERING COMMAND</h1>
+    </div>
+    <div class="hright">
+      <div class="cert">&#10003; EASA / FAA Part 145 Certified</div>
+      <div class="uinfo">
+        <div class="uname">Carlos Reyes</div>
+        <div class="urole">Director of Maintenance</div>
+      </div>
+      <div class="sdot"></div>
+    </div>
+  </div>
+  <div class="hmet">
+    <div class="hmi"><span class="hml">Fleet:</span><span class="hmv">25 Aircraft</span></div>
+    <div class="hmd"></div>
+    <div class="hmi"><span class="hml">Airworthy:</span><span class="hmv g">23</span></div>
+    <div class="hmd"></div>
+    <div class="hmi"><span class="hml">Sched Maint:</span><span class="hmv a">1</span></div>
+    <div class="hmd"></div>
+    <div class="hmi"><span class="hml">AOG:</span><span class="hmv r">1 &mdash; N808AA</span></div>
+    <div class="hmd"></div>
+    <div class="hmi"><span class="hml">Last C-Check:</span><span class="hmv">N803AA (May 12)</span></div>
+    <div class="hmd"></div>
+    <div class="hmi"><span class="hml">Next A-Check:</span><span class="hmv a">N818AA (Jun 2)</span></div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ════════════════════════════════════
+     SECTION 1 — FLEET STATUS
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Fleet Status Dashboard</div>
+    <div class="secsub">REAL-TIME AIRWORTHINESS MONITORING &mdash; 25 AIRCRAFT</div>
+  </div>
+  <div class="seca">
+    <button class="btn bto" onclick="renderFleet('')">All</button>
+    <button class="btn bto" onclick="renderFleet('AIRWORTHY')">Airworthy</button>
+    <button class="btn bto" onclick="renderFleet('IN SERVICE')">In Service</button>
+    <button class="btn bto" onclick="renderFleet('MAINTENANCE')">Maintenance</button>
+    <button class="btn bto" onclick="renderFleet('AOG')">AOG</button>
+    <button class="btn bta" onclick="showToast('Fleet report exported to PDF')">Export Report</button>
+  </div>
+</div>
+<div class="fg" id="fleet-grid"></div>
+
+<!-- ════════════════════════════════════
+     SECTION 2 — PREDICTIVE AI
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Predictive Maintenance AI</div>
+    <div class="secsub">AERA PREDICTIVE ENGINE &mdash; PROGNOSIS AI v2.8 &mdash; UPDATED 2 MIN AGO</div>
+  </div>
+  <div class="seca">
+    <button class="btn bto" onclick="showToast('Model configuration panel opened')">Configure Model</button>
+    <button class="btn btp" onclick="showToast('Predictive analysis running on all 50 engines...')">Run Analysis</button>
+  </div>
+</div>
+
+<div class="pg">
+
+  <!-- HIGH -->
+  <div class="pa ex" id="p1">
+    <div class="pah" onclick="tpred('p1')">
+      <div class="pp hi"></div>
+      <div class="pi">
+        <div class="pt">N808AA &mdash; Hydraulic actuator degradation detected</div>
+        <div class="pm"><span>ATA 29 &middot; MLG Down-lock actuator</span><span style="color:var(--error)">HIGH PRIORITY &middot; AOG ACTIVE</span></div>
+      </div>
+      <div style="text-align:right"><div class="pc">94%</div><div class="pcl">Confidence</div></div>
+      <span class="pch">&#9660;</span>
+    </div>
+    <div class="pb">
+      <div class="pdg">
+        <div><div class="pdl2">Component</div><div class="pdv" style="color:var(--error)">MLG Down-lock Actuator</div></div>
+        <div><div class="pdl2">Failure Window</div><div class="pdv" style="color:var(--error)">CURRENT &mdash; Fault Active</div></div>
+        <div><div class="pdl2">MTTR</div><div class="pdv">4.2 hours</div></div>
+        <div><div class="pdl2">Parts Availability</div><div class="pdv" style="color:var(--success)">IN STOCK &mdash; DFW</div></div>
+        <div><div class="pdl2">Model Triggered By</div><div class="pdv" style="font-size:10px">Pressure oscillation + seal wear</div></div>
+        <div><div class="pdl2">Data Points</div><div class="pdv">1,847 sensor readings</div></div>
+      </div>
+      <div class="prec"><strong>AI RECOMMENDATION:</strong> AOG &mdash; Immediate hydraulic system inspection required. Dispatch A&amp;P technician to N808AA at Gate D14. Estimated return to service 18:00 today pending actuator replacement and full system pressure test.</div>
+    </div>
+  </div>
+
+  <!-- MEDIUM 1 -->
+  <div class="pa" id="p2">
+    <div class="pah" onclick="tpred('p2')">
+      <div class="pp me"></div>
+      <div class="pi">
+        <div class="pt">N813AA &mdash; Engine EGT margin trending downward</div>
+        <div class="pm"><span>ATA 71 &middot; CFM56-1A-32 Engine #1</span><span style="color:var(--warning)">MEDIUM PRIORITY &middot; Monitor &amp; Plan</span></div>
+      </div>
+      <div style="text-align:right"><div class="pc">81%</div><div class="pcl">Confidence</div></div>
+      <span class="pch">&#9660;</span>
+    </div>
+    <div class="pb">
+      <div class="pdg">
+        <div><div class="pdl2">Current EGT Margin</div><div class="pdv" style="color:var(--warning)">18&deg;C (threshold: 15&deg;C)</div></div>
+        <div><div class="pdl2">Trend Rate</div><div class="pdv" style="color:var(--warning)">&minus;0.8&deg;C / flight cycle</div></div>
+        <div><div class="pdl2">Predicted Action Needed</div><div class="pdv">47 cycles (~9 days)</div></div>
+        <div><div class="pdl2">Component</div><div class="pdv">CFM56-1A-32 Eng #1</div></div>
+        <div><div class="pdl2">ATA Chapter</div><div class="pdv">71-00-00</div></div>
+        <div><div class="pdl2">Model Confidence</div><div class="pdv" style="color:var(--warning)">81% &mdash; Trending</div></div>
+      </div>
+      <div class="prec"><strong>AI RECOMMENDATION:</strong> Schedule borescope inspection at next overnight stop (recommended Jun 5&ndash;6). EGT monitor active &mdash; if margin falls below 15&deg;C before inspection, escalate to HIGH priority and ground aircraft immediately.</div>
+    </div>
+  </div>
+
+  <!-- MEDIUM 2 -->
+  <div class="pa" id="p3">
+    <div class="pah" onclick="tpred('p3')">
+      <div class="pp me"></div>
+      <div class="pi">
+        <div class="pt">N818AA &mdash; APU start reliability declining</div>
+        <div class="pm"><span>ATA 49 &middot; GTCP131-9B APU</span><span style="color:var(--warning)">MEDIUM PRIORITY &middot; Check Before Next Flight</span></div>
+      </div>
+      <div style="text-align:right"><div class="pc">77%</div><div class="pcl">Confidence</div></div>
+      <span class="pch">&#9660;</span>
+    </div>
+    <div class="pb">
+      <div class="pdg">
+        <div><div class="pdl2">Start Success Rate</div><div class="pdv" style="color:var(--warning)">94.2% (threshold: 90%)</div></div>
+        <div><div class="pdl2">Component</div><div class="pdv">GTCP131-9B APU</div></div>
+        <div><div class="pdl2">Cycles Since OH</div><div class="pdv">3,214 cycles</div></div>
+        <div><div class="pdl2">EGT Trend (APU)</div><div class="pdv" style="color:var(--warning)">+12&deg;C above baseline</div></div>
+        <div><div class="pdl2">Associated A-Check</div><div class="pdv">Jun 2&ndash;4 (scheduled)</div></div>
+        <div><div class="pdl2">MEL Applicable</div><div class="pdv">MEL-49A (10-day)</div></div>
+      </div>
+      <div class="prec"><strong>AI RECOMMENDATION:</strong> Perform APU ground run check before next departure. Incorporate APU inspection tasks into scheduled A-Check (Jun 2&ndash;4). Pre-order APU start motor as precautionary measure &mdash; lead time 3 days from vendor.</div>
+    </div>
+  </div>
+
+  <!-- LOW -->
+  <div class="pa" id="p4">
+    <div class="pah" onclick="tpred('p4')">
+      <div class="pp lo"></div>
+      <div class="pi">
+        <div class="pt">N822AA &mdash; Carbon brake assembly wear monitoring</div>
+        <div class="pm"><span>ATA 32 &middot; Carbon brake assemblies (all 4 wheels)</span><span style="color:var(--success)">LOW PRIORITY &middot; Plan at Next Heavy Check</span></div>
+      </div>
+      <div style="text-align:right"><div class="pc">68%</div><div class="pcl">Confidence</div></div>
+      <span class="pch">&#9660;</span>
+    </div>
+    <div class="pb">
+      <div class="pdg">
+        <div><div class="pdl2">Remaining Wear</div><div class="pdv" style="color:var(--success)">42%</div></div>
+        <div><div class="pdl2">Expected Replacement</div><div class="pdv">~310 cycles (~60 days)</div></div>
+        <div><div class="pdl2">Brake Pack Unit Cost</div><div class="pdv">$18,400 / set</div></div>
+        <div><div class="pdl2">Component</div><div class="pdv">Carbon brake assy &times;4</div></div>
+        <div><div class="pdl2">Last Replaced</div><div class="pdv">Oct 2025 (450 cycles)</div></div>
+        <div><div class="pdl2">Wear Rate</div><div class="pdv">0.18% / cycle (normal)</div></div>
+      </div>
+      <div class="prec"><strong>AI RECOMMENDATION:</strong> Schedule brake replacement at next B/C-check. Pre-order brake kits now to avoid AOG risk from stock-out. No immediate action required &mdash; within normal wear parameters. Review every 50 cycles.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════════════════════════════
+     SECTION 3 — DIGITAL TWIN
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Aircraft Digital Twin</div>
+    <div class="secsub">N808AA &mdash; AIRBUS A320NEO &mdash; AOG STATUS &mdash; INTERACTIVE SYSTEM SCHEMATIC</div>
+  </div>
+  <div class="seca">
+    <button class="btn bto" onclick="showToast('Generating full diagnostic report...')">Full Report</button>
+    <button class="btn btp" onclick="showToast('Technician dispatched to Gate D14')">Dispatch Technician</button>
+  </div>
+</div>
+
+<div class="twrap">
+  <!-- Left: schematic + health bars -->
+  <div>
+    <div class="twh">
+      <div>
+        <div class="twid">N808AA</div>
+        <div style="font-size:11px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">AIRBUS A320NEO &middot; MSN 8841 &middot; DFW GATE D14</div>
+      </div>
+      <div class="twaog">&#9888; AOG &mdash; HYDRAULIC FAULT</div>
+    </div>
+
+    <!-- SVG Aircraft Schematic -->
+    <div class="schematic">
+      <svg class="asvg" viewBox="0 0 720 165" xmlns="http://www.w3.org/2000/svg">
+        <!-- Fuselage main tube -->
+        <rect x="90" y="64" width="472" height="36" rx="18" fill="rgba(0,70,150,0.22)" stroke="rgba(0,212,255,0.4)" stroke-width="1.5"/>
+        <!-- Nose cone -->
+        <path d="M90,82 Q62,82 46,82 Q59,64 90,64 Z" fill="rgba(0,70,150,0.3)" stroke="rgba(0,212,255,0.4)" stroke-width="1.5"/>
+        <path d="M90,82 Q62,82 46,82 Q59,100 90,100 Z" fill="rgba(0,70,150,0.3)" stroke="rgba(0,212,255,0.4)" stroke-width="1.5"/>
+        <!-- Cockpit windows -->
+        <ellipse cx="96" cy="74" rx="6" ry="4" fill="rgba(0,212,255,0.25)" stroke="rgba(0,212,255,0.3)" stroke-width="0.5"/>
+        <ellipse cx="110" cy="72" rx="5" ry="3.5" fill="rgba(0,212,255,0.2)" stroke="rgba(0,212,255,0.25)" stroke-width="0.5"/>
+        <!-- Tail fin vertical -->
+        <polygon points="534,64 562,18 582,64" fill="rgba(0,70,150,0.28)" stroke="rgba(0,212,255,0.4)" stroke-width="1.5"/>
+        <!-- Tail horizontal stabs -->
+        <rect x="516" y="58" width="60" height="10" rx="5" fill="rgba(0,70,150,0.25)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+        <rect x="516" y="95" width="60" height="10" rx="5" fill="rgba(0,70,150,0.25)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+        <!-- Wings top -->
+        <polygon points="228,82 346,74 392,28 316,28" fill="rgba(0,70,150,0.28)" stroke="rgba(0,212,255,0.42)" stroke-width="1.5"/>
+        <!-- Sharklet top -->
+        <line x1="392" y1="28" x2="400" y2="16" stroke="rgba(0,212,255,0.5)" stroke-width="2"/>
+        <!-- Wings bottom -->
+        <polygon points="228,82 346,90 392,136 316,136" fill="rgba(0,70,150,0.28)" stroke="rgba(0,212,255,0.42)" stroke-width="1.5"/>
+        <!-- Sharklet bottom -->
+        <line x1="392" y1="136" x2="400" y2="148" stroke="rgba(0,212,255,0.5)" stroke-width="2"/>
+        <!-- Engine 1 (top, under wing) -->
+        <rect x="270" y="22" width="62" height="22" rx="11" fill="#050E1C" stroke="rgba(0,212,255,0.55)" stroke-width="1.5"/>
+        <circle cx="271" cy="33" r="8" fill="none" stroke="rgba(0,212,255,0.35)" stroke-width="1"/>
+        <circle cx="271" cy="33" r="3" fill="rgba(0,212,255,0.35)"/>
+        <!-- Engine 2 (bottom, under wing) -->
+        <rect x="270" y="120" width="62" height="22" rx="11" fill="#050E1C" stroke="rgba(0,212,255,0.55)" stroke-width="1.5"/>
+        <circle cx="271" cy="131" r="8" fill="none" stroke="rgba(0,212,255,0.35)" stroke-width="1"/>
+        <circle cx="271" cy="131" r="3" fill="rgba(0,212,255,0.35)"/>
+        <!-- APU exhaust mark on tail -->
+        <circle cx="556" cy="95" r="4" fill="none" stroke="rgba(0,212,255,0.25)" stroke-width="1"/>
+        <!-- MLG strut -->
+        <line x1="338" y1="100" x2="338" y2="124" stroke="rgba(180,190,220,0.5)" stroke-width="2.5"/>
+        <line x1="322" y1="124" x2="354" y2="124" stroke="rgba(180,190,220,0.55)" stroke-width="3"/>
+        <!-- NLG strut -->
+        <line x1="178" y1="100" x2="178" y2="116" stroke="rgba(180,190,220,0.4)" stroke-width="1.5"/>
+        <line x1="168" y1="116" x2="188" y2="116" stroke="rgba(180,190,220,0.45)" stroke-width="2"/>
+        <!-- Cabin windows row -->
+        <rect x="130" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="146" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="162" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="195" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="212" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="390" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="410" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="430" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="450" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <rect x="470" y="73" width="8" height="6" rx="2" fill="rgba(0,212,255,0.16)" stroke="rgba(0,212,255,0.28)" stroke-width="0.5"/>
+        <!-- Door marks -->
+        <rect x="98" y="65" width="5" height="26" rx="1" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+        <rect x="548" y="65" width="5" height="26" rx="1" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+        <!-- Livery text -->
+        <text x="245" y="86" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="rgba(255,255,255,0.45)" letter-spacing="3.5">AERA AIR</text>
+        <!-- Tail registration -->
+        <text x="458" y="78" font-family="'JetBrains Mono',monospace" font-size="8" font-weight="700" fill="rgba(255,255,255,0.3)">N808AA</text>
+
+        <!-- HOTSPOT: MLG fault (red, pulsing) -->
+        <g class="hotspot" id="hs-lg" onclick="showFP('lg')">
+          <circle cx="338" cy="130" r="16" fill="rgba(255,82,82,0.12)" stroke="rgba(255,82,82,0.65)" stroke-width="1.5"/>
+          <circle cx="338" cy="130" r="7" fill="rgba(255,82,82,0.9)"/>
+          <text x="338" y="134" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="900" fill="white">!</text>
+        </g>
+
+        <!-- HOTSPOT: Engine 1 monitoring (amber) -->
+        <g class="hotspot" id="hs-eng" onclick="showFP('eng')" style="animation-delay:0.5s">
+          <circle cx="301" cy="33" r="12" fill="rgba(255,171,0,0.12)" stroke="rgba(255,171,0,0.6)" stroke-width="1.5"/>
+          <circle cx="301" cy="33" r="5" fill="rgba(255,171,0,0.88)"/>
+        </g>
+
+        <!-- Legend bar -->
+        <rect x="40" y="145" width="300" height="16" rx="3" fill="rgba(255,255,255,0.03)"/>
+        <circle cx="54" cy="153" r="5" fill="rgba(255,82,82,0.85)"/>
+        <text x="64" y="157" font-family="Inter,sans-serif" font-size="8" fill="rgba(255,255,255,0.45)">FAULT &mdash; click for detail</text>
+        <circle cx="180" cy="153" r="5" fill="rgba(255,171,0,0.85)"/>
+        <text x="190" y="157" font-family="Inter,sans-serif" font-size="8" fill="rgba(255,255,255,0.45)">MONITOR &mdash; click for detail</text>
+      </svg>
+
+      <!-- Fault popup: MLG -->
+      <div class="fp" id="fp-lg" style="bottom:42px;left:42%">
+        <h4>&#9888; MLG HYDRAULIC FAULT — ATA 29</h4>
+        <p>Down-lock actuator hydraulic pressure loss detected. ATA 29-10-04. DEF-8821 active. Technician J. Martinez en route &mdash; ETA 14:45. Actuator part confirmed in stock at DFW line store. Estimated repair: 4.2h.</p>
+        <div style="margin-top:10px;display:flex;gap:8px">
+          <button class="btn btp" style="font-size:9px" onclick="showToast('Work order WO-8821 opened');closeFP('lg')">Open WO</button>
+          <button class="btn bto" style="font-size:9px" onclick="closeFP('lg')">Close</button>
+        </div>
+      </div>
+
+      <!-- Fault popup: Engine -->
+      <div class="fp amber" id="fp-eng" style="top:6px;left:30%">
+        <h4>&#9711; ENGINE #1 EGT MONITOR</h4>
+        <p>EGT margin currently 18&deg;C (alert threshold 15&deg;C). Trend: &minus;0.8&deg;C/cycle. AI monitoring active. Borescope scheduled Jun 5&ndash;6. No immediate action required unless margin drops below 15&deg;C.</p>
+        <button class="btn bto" style="margin-top:10px;font-size:9px" onclick="closeFP('eng')">Close</button>
+      </div>
+    </div>
+
+    <!-- System Health Bars -->
+    <div style="margin-top:4px">
+      <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:11px">System Health Breakdown</div>
+      <div class="sysh" id="sysh"></div>
+    </div>
+  </div>
+
+  <!-- Right: Aircraft vitals -->
+  <div class="twr">
+    <div style="font-size:10px;font-weight:700;color:var(--text-muted);letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px">Aircraft Vitals &mdash; N808AA</div>
+    <div class="twst">
+      <div class="tsl">Total Flight Hours</div>
+      <div class="tsv">14,284.3 FH</div>
+    </div>
+    <div class="twst">
+      <div class="tsl">Total Flight Cycles</div>
+      <div class="tsv">9,847 FC</div>
+    </div>
+    <div class="twst">
+      <div class="tsl">Last A-Check</div>
+      <div class="tsv" style="font-size:12px">March 15, 2026</div>
+    </div>
+    <div class="twst">
+      <div class="tsl">Next A-Check Due</div>
+      <div class="tsv" style="font-size:12px;color:var(--accent)">Sep 8, 2026</div>
+    </div>
+    <div class="twst">
+      <div class="tsl">Last C-Check</div>
+      <div class="tsv" style="font-size:12px">July 2024 &mdash; MRO Toulouse</div>
+    </div>
+    <div class="twst">
+      <div class="tsl">Aircraft Age / MSN</div>
+      <div class="tsv" style="font-size:12px">6.2 years &middot; MSN 8841</div>
+    </div>
+    <div class="twst" style="border-color:rgba(255,82,82,0.45);background:rgba(255,82,82,0.05)">
+      <div class="tsl" style="color:var(--error)">Active AOG Status</div>
+      <div class="tsv" style="color:var(--error);font-size:14px">HYD SYSTEM &mdash; ATA 29</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:4px;font-family:var(--mono)">ETA Return to Service: 18:00 local</div>
+    </div>
+    <div style="padding:14px;background:rgba(0,119,182,0.08);border:1px solid rgba(0,119,182,0.2);border-radius:6px">
+      <div style="font-size:9px;color:var(--text-muted);margin-bottom:7px;letter-spacing:.09em;text-transform:uppercase">Assigned Technician</div>
+      <div style="font-size:12px;color:var(--text);font-weight:600">J. Martinez &mdash; A&amp;P Cert #4521</div>
+      <div style="font-size:10px;color:var(--text-dim);margin-top:3px">En route to Gate D14 &middot; ETA 14:45</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:3px;font-family:var(--mono)">WO: WO-8821 &middot; PR: PR-2241</div>
+      <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btp" style="font-size:9px" onclick="showToast('Technician contacted via AERA COMM')">Contact Tech</button>
+        <button class="btn bto" style="font-size:9px" onclick="showToast('Work order WO-8821 updated')">Update WO</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SECTION 4 — MAINTENANCE SCHEDULE
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Maintenance Schedule</div>
+    <div class="secsub">30-DAY GANTT VIEW &mdash; MAY 30 &ndash; JUN 28, 2026</div>
+  </div>
+  <div class="seca">
+    <div style="display:flex;gap:6px">
+      <button class="gvb active" id="btn-wk" onclick="setGV('week')">Week</button>
+      <button class="gvb" id="btn-mo" onclick="setGV('month')">Month</button>
+    </div>
+    <button class="btn bto" onclick="showToast('Add maintenance event form opened')">Add Event</button>
+    <button class="btn bta" onclick="showToast('Schedule exported to PDF')">Export Schedule</button>
+  </div>
+</div>
+<div class="gcont" id="gantt-box"></div>
+
+<!-- ════════════════════════════════════
+     SECTION 5 — OPEN DEFECTS
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Open Defects Register</div>
+    <div class="secsub">ACTIVE / DEFERRED DEFECTS &mdash; LIVE SYNC WITH MRO SYSTEM</div>
+  </div>
+  <div class="seca">
+    <button class="btn bto" onclick="showToast('Defect register downloaded as PDF')">Download PDF</button>
+    <button class="btn btp" onclick="showToast('New defect form opened')">Raise Defect</button>
+  </div>
+</div>
+<div class="dcont">
+  <div class="dfilters">
+    <select class="fsel" id="fac" onchange="renderDef()">
+      <option value="">All Aircraft</option>
+      <option>N803AA</option><option>N806AA</option><option>N808AA</option>
+      <option>N809AA</option><option>N811AA</option><option>N813AA</option>
+      <option>N815AA</option><option>N816AA</option><option>N818AA</option><option>N820AA</option>
+    </select>
+    <select class="fsel" id="fcat" onchange="renderDef()">
+      <option value="">All Categories</option>
+      <option value="A">Category A</option><option value="B">Category B</option>
+      <option value="C">Category C</option><option value="D">Category D</option>
+    </select>
+    <select class="fsel" id="fata" onchange="renderDef()">
+      <option value="">All ATA</option>
+      <option>21</option><option>24</option><option>25</option><option>27</option>
+      <option>29</option><option>32</option><option>34</option><option>49</option><option>52</option><option>71</option>
+    </select>
+  </div>
+  <table class="dtbl">
+    <thead>
+      <tr>
+        <th onclick="sortD('id')">Defect # &#8597;</th>
+        <th onclick="sortD('ac')">Aircraft &#8597;</th>
+        <th>ATA</th>
+        <th>Description</th>
+        <th onclick="sortD('cat')">Category &#8597;</th>
+        <th onclick="sortD('opened')">Opened &#8597;</th>
+        <th>MEL</th>
+        <th onclick="sortD('due')">Due &#8597;</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody id="dtbody"></tbody>
+  </table>
+</div>
+
+<!-- ════════════════════════════════════
+     SECTIONS 6 & 7 — CHARTS
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Engine &amp; Fuel Analytics</div>
+    <div class="secsub">EGT MARGIN TRENDING &amp; FUEL EFFICIENCY &mdash; FLEET LEVEL</div>
+  </div>
+</div>
+<div class="chg">
+  <div class="chc">
+    <div class="chct">EGT Margin Trending &mdash; Fleet Engines (Last 30 Days)</div>
+    <div class="chcs">Representative sample of 6 engines &middot; Red dashed line = 15&deg;C alert threshold &middot; N813AA Eng#1 in red (declining &minus;0.8&deg;C/cycle)</div>
+    <div class="chw"><canvas id="egtChart"></canvas></div>
+  </div>
+  <div class="chc">
+    <div class="chct">Fuel Efficiency &mdash; Actual vs. Plan (Last 7 Days)</div>
+    <div class="chcs">Fleet avg: 94.2% vs. target &mdash; saving $14,200/day vs. legacy baseline &middot; Red bars = flights with &gt;2.5% variance</div>
+    <div class="chw"><canvas id="fuelChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════
+     SECTION 8 — COST SUMMARY
+════════════════════════════════════ -->
+<div class="sech">
+  <div>
+    <div class="sect">Maintenance Cost Summary</div>
+    <div class="secsub">MTD &mdash; MAY 2026 &mdash; FINANCIAL PERFORMANCE DASHBOARD</div>
+  </div>
+</div>
+<div class="cog">
+  <div class="coc">
+    <div class="col2">MTD Maintenance Cost</div>
+    <div class="cov">$847,420</div>
+    <div class="cos">Budget: $900,000</div>
+    <div class="cdelta dg">&#10003; $52,580 under budget</div>
+  </div>
+  <div class="coc">
+    <div class="col2">Cost per Cycle</div>
+    <div class="cov">$284</div>
+    <div class="cos">Industry average: $312</div>
+    <div class="cdelta dg">&#10003; 9% below industry avg</div>
+  </div>
+  <div class="coc">
+    <div class="col2">AOG Hours</div>
+    <div class="cov" style="color:var(--error)">7.5h</div>
+    <div class="cos">Today (N808AA) &middot; Monthly total: 23h</div>
+    <div class="cdelta db">&#9888; ~$142,500 revenue impact</div>
+  </div>
+  <div class="coc">
+    <div class="col2">Parts Inventory Value</div>
+    <div class="cov">$4.2M</div>
+    <div class="cos">On hand &middot; DFW, JFK, LAX stores</div>
+    <div class="cdelta dg">&#10003; 98.4% parts availability</div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// DATA: FLEET
+// ══════════════════════════════════════
+const fleet=[
+  {t:'N801AA',tp:'A320neo',h:96,s:'AIRWORTHY',hr:'6.2h today',nx:'A-Check: Jul 14'},
+  {t:'N802AA',tp:'A320neo',h:94,s:'IN SERVICE',hr:'4.8h today',nx:'A-Check: Aug 3'},
+  {t:'N803AA',tp:'A320neo',h:91,s:'AIRWORTHY',hr:'3.1h today',nx:'A-Check: Jun 28'},
+  {t:'N804AA',tp:'A320neo',h:84,s:'MAINTENANCE',hr:'0h (Line Maint – DFW)',nx:'Tire change: 16:30'},
+  {t:'N805AA',tp:'A320neo',h:97,s:'IN SERVICE',hr:'7.4h today',nx:'A-Check: Sep 12'},
+  {t:'N806AA',tp:'A320neo',h:93,s:'AIRWORTHY',hr:'5.9h today',nx:'A-Check: Jul 30'},
+  {t:'N807AA',tp:'A320neo',h:75,s:'MAINTENANCE',hr:'0h (C-Check MRO)',nx:'Return: Jun 15'},
+  {t:'N808AA',tp:'A320neo',h:62,s:'AOG',hr:'0h — HYD fault',nx:'ETA: 18:00 TODAY'},
+  {t:'N809AA',tp:'A320neo',h:98,s:'IN SERVICE',hr:'5.2h today',nx:'A-Check: Oct 5'},
+  {t:'N810AA',tp:'A320neo',h:95,s:'AIRWORTHY',hr:'4.1h today',nx:'A-Check: Aug 18'},
+  {t:'N811AA',tp:'A320neo',h:88,s:'AIRWORTHY',hr:'3.8h today',nx:'A-Check: Jul 22'},
+  {t:'N812AA',tp:'A320neo',h:92,s:'IN SERVICE',hr:'6.6h today',nx:'B-Check: Jun 18'},
+  {t:'N813AA',tp:'A320neo',h:87,s:'IN SERVICE',hr:'5.5h today',nx:'Borescope: Jun 8'},
+  {t:'N814AA',tp:'A320neo',h:99,s:'AIRWORTHY',hr:'2.9h today',nx:'A-Check: Nov 3'},
+  {t:'N815AA',tp:'A320neo',h:90,s:'AIRWORTHY',hr:'4.4h today',nx:'Gear Insp: Jun 25'},
+  {t:'N816AA',tp:'A320neo',h:96,s:'IN SERVICE',hr:'7.1h today',nx:'A-Check: Sep 28'},
+  {t:'N817AA',tp:'A320neo',h:93,s:'AIRWORTHY',hr:'3.6h today',nx:'A-Check: Oct 14'},
+  {t:'N818AA',tp:'A320neo',h:85,s:'AIRWORTHY',hr:'2.2h today',nx:'A-Check: Jun 2 ⚡'},
+  {t:'N819AA',tp:'A320neo',h:91,s:'IN SERVICE',hr:'5.8h today',nx:'A-Check: Aug 30'},
+  {t:'N820AA',tp:'A320neo',h:78,s:'AIRWORTHY',hr:'1.5h today',nx:'A-Check: Jul 8'},
+  {t:'N821AA',tp:'A321neo',h:97,s:'IN SERVICE',hr:'8.3h today',nx:'A-Check: Dec 1'},
+  {t:'N822AA',tp:'A321neo',h:94,s:'AIRWORTHY',hr:'4.7h today',nx:'Brake repl: ~60d'},
+  {t:'N823AA',tp:'A321neo',h:89,s:'IN SERVICE',hr:'6.9h today',nx:'Borescope: Jun 8'},
+  {t:'N824AA',tp:'A321neo',h:96,s:'AIRWORTHY',hr:'3.3h today',nx:'A-Check: Oct 22'},
+  {t:'N825AA',tp:'A321neo',h:92,s:'IN SERVICE',hr:'5.6h today',nx:'A-Check: Sep 15'}
+];
+
+function hcls(h){return h>=95?'gr':h>=85?'go':h>=70?'wa':'ba';}
+function hclr(h){return h>=90?'#00C853':h>=80?'#8BC34A':h>=65?'#FFAB00':'#FF5252';}
+function bcls(h){return h>=90?'sg':h>=75?'sa':'sr';}
+function sbcls(s){return s==='AIRWORTHY'?'baw':s==='IN SERVICE'?'bis':s==='MAINTENANCE'?'bma':'bag';}
+
+function renderFleet(filter){
+  const g=document.getElementById('fleet-grid');
+  g.innerHTML='';
+  fleet.forEach(ac=>{
+    if(filter&&ac.s!==filter)return;
+    const sel=ac.t==='N808AA'?' sel':'';
+    g.innerHTML+=`<div class="ac ${bcls(ac.h)}${sel}" onclick="selAC('${ac.t}')" id="c${ac.t}">
+      <div class="act">${ac.t}</div>
+      <div class="actp">${ac.tp}</div>
+      <div class="achb"><div class="achf" style="width:0%;background:${hclr(ac.h)}" data-t="${ac.h}"></div></div>
+      <div class="achr">
+        <div class="achs ${hcls(ac.h)}">${ac.h}%</div>
+        <span class="sb ${sbcls(ac.s)}">${ac.s}</span>
+      </div>
+      <div class="ach">${ac.hr}</div>
+      <div class="acnc">&#128197; ${ac.nx}</div>
+    </div>`;
+  });
+  setTimeout(()=>{
+    document.querySelectorAll('.achf').forEach(el=>{el.style.width=el.dataset.t+'%';});
+  },80);
+}
+
+function selAC(t){
+  document.querySelectorAll('.ac').forEach(c=>c.classList.remove('sel'));
+  const el=document.getElementById('c'+t);
+  if(el)el.classList.add('sel');
+  showToast('Digital Twin loaded: '+t);
+}
+renderFleet('');
+
+// ══════════════════════════════════════
+// PREDICTIVE TOGGLE
+// ══════════════════════════════════════
+function tpred(id){document.getElementById(id).classList.toggle('ex');}
+
+// ══════════════════════════════════════
+// SYSTEM HEALTH BARS
+// ══════════════════════════════════════
+const sys=[
+  {n:'Airframe Structure',p:98,c:'gr'},{n:'Engines',p:91,c:'go'},
+  {n:'Hydraulics ⚠',p:62,c:'ba'},{n:'Avionics',p:97,c:'gr'},
+  {n:'Landing Gear',p:74,c:'wa'},{n:'Fuel System',p:96,c:'gr'},
+  {n:'Electrics',p:99,c:'gr'},{n:'Pneumatics',p:94,c:'gr'},
+  {n:'Cabin Systems',p:88,c:'go'}
+];
+(function renderSys(){
+  const c=document.getElementById('sysh');
+  c.innerHTML=sys.map(s=>`<div class="shr">
+    <div class="shl">${s.n}</div>
+    <div class="shb"><div class="shf ${s.c}" style="width:0%" data-t="${s.p}"></div></div>
+    <div class="shv ${s.c}">${s.p}%</div>
+  </div>`).join('');
+  setTimeout(()=>{document.querySelectorAll('.shf').forEach(el=>{el.style.width=el.dataset.t+'%';});},280);
+})();
+
+function showFP(type){
+  document.querySelectorAll('.fp').forEach(p=>p.classList.remove('show'));
+  const el=document.getElementById('fp-'+type);
+  if(el)el.classList.add('show');
+}
+function closeFP(type){const el=document.getElementById('fp-'+type);if(el)el.classList.remove('show');}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.hotspot')&&!e.target.closest('.fp'))
+    document.querySelectorAll('.fp').forEach(p=>p.classList.remove('show'));
+});
+
+// ══════════════════════════════════════
+// GANTT CALENDAR
+// ══════════════════════════════════════
+const ganttItems=[
+  {ac:'N807AA',label:'C-Check @ MRO',cls:'cc',s:0,sp:16},
+  {ac:'N804AA',label:'Line Maint (DFW)',cls:'lm',s:0,sp:1},
+  {ac:'N818AA',label:'A-Check',cls:'ac2',s:3,sp:3},
+  {ac:'N823AA',label:'Eng Borescope',cls:'bo',s:9,sp:1},
+  {ac:'N812AA',label:'B-Check',cls:'bc',s:19,sp:3},
+  {ac:'N815AA',label:'Gear Bay Insp.',cls:'gi',s:26,sp:2}
+];
+const d30=['30','31','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21','22','23','24','25','26','27','28'];
+const mo=i=>i<2?'May':'Jun';
+const CW=28,ACW=94;
+
+function renderGantt(){
+  const box=document.getElementById('gantt-box');
+  let h=`<div style="min-width:${ACW+30*CW}px">`;
+  // day headers
+  h+=`<div style="display:flex;margin-left:${ACW}px;border-bottom:1px solid rgba(255,255,255,0.07);padding-bottom:6px;margin-bottom:6px">`;
+  d30.forEach((d,i)=>{
+    h+=`<div style="width:${CW}px;flex-shrink:0;text-align:center;border-left:1px solid rgba(255,255,255,0.05)">
+      <div style="font-size:9px;font-family:'JetBrains Mono',monospace;color:${i===0?'var(--accent)':'var(--text-muted)'};font-weight:${i===0?700:400}">${d}</div>
+      <div style="font-size:7px;color:rgba(255,255,255,0.28)">${mo(i)}</div>
+    </div>`;
+  });
+  h+=`</div>`;
+  // rows
+  ganttItems.forEach(item=>{
+    h+=`<div style="display:flex;align-items:center;height:40px;border-bottom:1px solid rgba(255,255,255,0.04)">
+      <div style="width:${ACW}px;flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;color:var(--text-dim)">${item.ac}</div>
+      <div style="position:relative;width:${30*CW}px;height:100%;display:flex;align-items:center">
+        <div style="position:absolute;left:0;top:0;height:100%;width:2px;background:rgba(0,212,255,0.5)"></div>
+        <div class="gbar ${item.cls}" style="left:${item.s*CW}px;width:${Math.max(item.sp*CW,CW*1.6)}px">${item.label}</div>
+      </div>
+    </div>`;
+  });
+  h+=`</div>`;
+  box.innerHTML=h;
+}
+renderGantt();
+function setGV(v){
+  document.getElementById('btn-wk').classList.toggle('active',v==='week');
+  document.getElementById('btn-mo').classList.toggle('active',v==='month');
+  showToast('Gantt view switched to: '+v.charAt(0).toUpperCase()+v.slice(1));
+}
+
+// ══════════════════════════════════════
+// DEFECTS TABLE
+// ══════════════════════════════════════
+const defects=[
+  {id:'DEF-8821',ac:'N808AA',ata:'29',desc:'Hydraulic pressure fault — MLG down-lock actuator',cat:'A',opened:'May 30',mel:'N/A',due:'TODAY',acked:false},
+  {id:'DEF-8820',ac:'N813AA',ata:'71',desc:'EGT margin monitoring — Eng #1 trending low',cat:'C',opened:'May 28',mel:'MEL-29B',due:'Jun 27',acked:false},
+  {id:'DEF-8819',ac:'N818AA',ata:'49',desc:'APU start reliability declining — monitor',cat:'B',opened:'May 25',mel:'MEL-49A',due:'Jun 14',acked:false},
+  {id:'DEF-8818',ac:'N803AA',ata:'25',desc:'Static wick missing — R wing tip (1 off)',cat:'D',opened:'May 20',mel:'Cosmetic',due:'Jun 30',acked:false},
+  {id:'DEF-8817',ac:'N806AA',ata:'27',desc:'Fuel qty gauge discrepancy — tank 2',cat:'B',opened:'May 15',mel:'MEL-27C',due:'Jun 14',acked:false},
+  {id:'DEF-8816',ac:'N811AA',ata:'32',desc:'Brake wear sensor inop — R/H MLG outer',cat:'B',opened:'May 12',mel:'MEL-32A',due:'Jun 11',acked:false},
+  {id:'DEF-8815',ac:'N820AA',ata:'34',desc:'Weather radar advisory — antenna seal worn',cat:'C',opened:'May 8',mel:'MEL-34C',due:'Jun 7',acked:false},
+  {id:'DEF-8814',ac:'N815AA',ata:'52',desc:'Cargo door seal wear — fwd lower',cat:'D',opened:'May 3',mel:'Cosmetic',due:'Jul 15',acked:false},
+  {id:'DEF-8813',ac:'N809AA',ata:'24',desc:'Battery charger #2 output low',cat:'C',opened:'Apr 28',mel:'MEL-24B',due:'May 28',acked:true},
+  {id:'DEF-8812',ac:'N816AA',ata:'21',desc:'ECS pack cooling duct minor wear',cat:'D',opened:'Apr 20',mel:'Cosmetic',due:'Jun 30',acked:false}
+];
+let sdir={};
+
+function renderDef(){
+  const ac=document.getElementById('fac').value;
+  const cat=document.getElementById('fcat').value;
+  const ata=document.getElementById('fata').value;
+  const rows=defects.filter(d=>{
+    if(ac&&d.ac!==ac)return false;
+    if(cat&&d.cat!==cat)return false;
+    if(ata&&d.ata!==ata)return false;
+    return true;
+  });
+  const tb=document.getElementById('dtbody');
+  tb.innerHTML=rows.map(d=>{
+    const ds=d.due==='TODAY'?'style="color:var(--error);font-weight:700"':'';
+    const ak=d.acked?' acked':'';
+    const at=d.acked?'&#10003; Acked':'Acknowledge';
+    const idx=defects.indexOf(d);
+    return `<tr>
+      <td>${d.id}</td>
+      <td>${d.ac}</td>
+      <td>${d.ata}</td>
+      <td style="font-family:'Inter',sans-serif;color:var(--text-dim);font-size:11px">${d.desc}</td>
+      <td><span class="cbt c${d.cat}">Cat ${d.cat}</span></td>
+      <td>${d.opened}</td>
+      <td>${d.mel}</td>
+      <td ${ds}>${d.due}</td>
+      <td><button class="ackbtn${ak}" data-i="${idx}" onclick="ackD(this)">${at}</button></td>
+    </tr>`;
+  }).join('');
+}
+renderDef();
+
+function ackD(btn){
+  const i=parseInt(btn.dataset.i);
+  defects[i].acked=true;
+  btn.classList.add('acked');
+  btn.innerHTML='&#10003; Acked';
+  showToast('Defect '+defects[i].id+' acknowledged in MRO system');
+}
+function sortD(col){
+  sdir[col]=!sdir[col];
+  defects.sort((a,b)=>sdir[col]?a[col].localeCompare(b[col]):b[col].localeCompare(a[col]));
+  renderDef();
+}
+
+// ══════════════════════════════════════
+// CHARTS
+// ══════════════════════════════════════
+(function(){
+  const N=30;
+  const lbl=Array.from({length:N},(_,i)=>{
+    const d=new Date(2026,4,1+i);
+    return(d.getMonth()===4?'May':'Jun')+' '+d.getDate();
+  });
+  const rnd=(b,a)=>Array.from({length:N},()=>+(b+a*(Math.random()-.5)).toFixed(1));
+  const egt813=Array.from({length:N},(_,i)=>+(30.5-i*0.39+(Math.random()-.5)*1.1).toFixed(1));
+
+  new Chart(document.getElementById('egtChart'),{
+    type:'line',
+    data:{
+      labels:lbl,
+      datasets:[
+        {label:'N801AA Eng#1',data:rnd(33,5),borderColor:'rgba(100,210,120,0.38)',borderWidth:1,pointRadius:0,tension:.4},
+        {label:'N805AA Eng#1',data:rnd(36,4),borderColor:'rgba(100,185,240,0.38)',borderWidth:1,pointRadius:0,tension:.4},
+        {label:'N809AA Eng#1',data:rnd(29,5),borderColor:'rgba(185,120,240,0.38)',borderWidth:1,pointRadius:0,tension:.4},
+        {label:'N814AA Eng#1',data:rnd(34,5),borderColor:'rgba(240,195,100,0.38)',borderWidth:1,pointRadius:0,tension:.4},
+        {label:'N816AA Eng#1',data:rnd(31,4),borderColor:'rgba(100,230,205,0.38)',borderWidth:1,pointRadius:0,tension:.4},
+        {label:'N813AA Eng#1 ⚠',data:egt813,borderColor:'rgba(255,82,82,1)',borderWidth:2.5,pointRadius:0,tension:.4},
+        {label:'Alert Threshold (15°C)',data:Array(N).fill(15),borderColor:'rgba(255,82,82,0.6)',borderDash:[6,4],borderWidth:1.5,pointRadius:0,tension:0}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:{duration:1400},
+      plugins:{legend:{position:'bottom',labels:{color:'#94A3B8',font:{size:9},boxWidth:12,padding:8}}},
+      scales:{
+        x:{ticks:{color:'#64748B',font:{size:8},maxTicksLimit:8},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{title:{display:true,text:'EGT Margin (°C)',color:'#64748B',font:{size:9}},
+           ticks:{color:'#64748B',font:{size:9}},grid:{color:'rgba(255,255,255,0.06)'},min:5,max:55}
+      }
+    }
+  });
+
+  const d7=['May 23','May 24','May 25','May 26','May 27','May 28','May 29'];
+  const plan=[18400,19100,17800,20200,18900,19600,18200];
+  const act= [18630,19075,17980,21220,18820,19560,19870];
+  const actClr=act.map((a,i)=>Math.abs(a-plan[i])/plan[i]>0.025?'rgba(255,82,82,0.78)':'rgba(0,200,83,0.68)');
+
+  new Chart(document.getElementById('fuelChart'),{
+    type:'bar',
+    data:{
+      labels:d7,
+      datasets:[
+        {label:'Planned (kg)',data:plan,backgroundColor:'rgba(0,119,182,0.65)',borderRadius:3,borderSkipped:false},
+        {label:'Actual (kg)',data:act,backgroundColor:actClr,borderRadius:3,borderSkipped:false}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,animation:{duration:1200},
+      plugins:{legend:{position:'bottom',labels:{color:'#94A3B8',font:{size:9},boxWidth:12,padding:8}}},
+      scales:{
+        x:{ticks:{color:'#64748B',font:{size:9}},grid:{color:'rgba(255,255,255,0.04)'}},
+        y:{title:{display:true,text:'Fuel (kg)',color:'#64748B',font:{size:9}},
+           ticks:{color:'#64748B',font:{size:9}},grid:{color:'rgba(255,255,255,0.06)'}}
+      }
+    }
+  });
+})();
+
+// ══════════════════════════════════════
+// SIDEBAR
+// ══════════════════════════════════════
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.getElementById('main').classList.toggle('exp');
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+let _tt;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent='✓ '+msg;
+  t.style.display='block';
+  clearTimeout(_tt);
+  _tt=setTimeout(()=>{t.style.display='none';},3200);
+}
+setTimeout(()=>showToast('AERA MRO System connected — All sensor feeds live'),850);
+</script>
+</body>
+</html>

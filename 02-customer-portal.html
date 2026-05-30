@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR – My Account | Customer Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#002B5B;--secondary:#0077B6;--accent:#00D4FF;
+  --success:#00C853;--warning:#FFAB00;--error:#FF5252;
+  --bg:#F8FAFC;--dark:#0F172A;--surface:#FFFFFF;
+  --border:#E2E8F0;--text:#1E293B;--muted:#64748B;--subtle:#94A3B8;
+  --gold-1:#F59E0B;--gold-2:#D97706;--gold-3:#FDE68A;
+  --radius-sm:6px;--radius-md:10px;--radius-lg:16px;--radius-xl:24px;
+  --sidebar:240px;
+  --shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.14);
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;font-size:14px;line-height:1.6}
+a{text-decoration:none;color:inherit}
+
+/* ─── SIDEBAR ─── */
+.sidebar{width:var(--sidebar);background:var(--primary);min-height:100vh;position:fixed;top:0;left:0;z-index:100;display:flex;flex-direction:column;overflow-y:auto}
+.sidebar-logo{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-logo .brand{font-size:20px;font-weight:700;color:#fff;letter-spacing:.5px}
+.sidebar-logo .brand span{color:var(--accent)}
+.sidebar-logo .tagline{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.sidebar-nav{padding:12px 0;flex:1}
+.nav-section{padding:16px 20px 6px;font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.3)}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 20px;color:rgba(255,255,255,.6);font-size:12.5px;font-weight:500;transition:all .2s;cursor:pointer;position:relative;border-left:3px solid transparent}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(0,212,255,.12);color:var(--accent);border-left-color:var(--accent)}
+.nav-item .nav-num{font-size:10px;font-family:'JetBrains Mono',monospace;opacity:.45;min-width:20px}
+.sidebar-footer{padding:16px 20px;border-top:1px solid rgba(255,255,255,.1)}
+.sidebar-footer .version{font-size:10px;color:rgba(255,255,255,.25);font-family:'JetBrains Mono',monospace}
+
+/* ─── MAIN ─── */
+.main{margin-left:var(--sidebar);flex:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* ─── PROFILE HEADER ─── */
+.profile-header{background:linear-gradient(135deg,#001d40 0%,var(--primary) 45%,#004a8f 100%);padding:32px 40px 0;color:#fff;position:relative;overflow:hidden}
+.ph-glow-1{position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:rgba(0,212,255,.05);pointer-events:none}
+.ph-glow-2{position:absolute;left:30%;bottom:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.03);pointer-events:none}
+.profile-top{display:flex;align-items:flex-start;gap:20px;margin-bottom:24px;position:relative;z-index:1}
+.avatar-wrap{position:relative;flex-shrink:0}
+.avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold-1),var(--gold-2));display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#fff;border:3px solid rgba(253,230,138,.4)}
+.avatar-online{position:absolute;bottom:3px;right:3px;width:14px;height:14px;border-radius:50%;background:var(--success);border:2px solid #001d40}
+.profile-info{flex:1}
+.profile-greeting{font-size:13px;color:rgba(255,255,255,.55);margin-bottom:4px}
+.profile-name{font-size:26px;font-weight:700;letter-spacing:-.3px;margin-bottom:8px}
+.badge-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.gold-badge{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase}
+.member-since{font-size:12px;color:rgba(255,255,255,.5)}
+.progress-label-row{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.55);margin-bottom:6px}
+.progress-bar-outer{height:5px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden;max-width:340px}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,var(--gold-1),var(--accent));border-radius:3px;width:56.67%;transition:width .8s ease}
+.progress-hint{font-size:11px;color:rgba(255,255,255,.4);margin-top:5px}
+.profile-stats-row{display:flex;gap:32px;align-items:center;margin-left:auto;text-align:right;flex-shrink:0}
+.pstat .pstat-val{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.pstat .pstat-lbl{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.5px;margin-top:2px}
+
+/* ─── TABS BAR ─── */
+.tabs-bar{display:flex;padding:0 40px;position:relative;z-index:2;background:rgba(0,0,0,.18)}
+.tab-btn{padding:14px 22px;font-size:13px;font-weight:500;color:rgba(255,255,255,.5);cursor:pointer;border:none;border-bottom:2px solid transparent;background:none;transition:all .2s;white-space:nowrap;font-family:'Inter',sans-serif}
+.tab-btn:hover{color:rgba(255,255,255,.85)}
+.tab-btn.active{color:#fff;border-bottom-color:var(--accent)}
+
+/* ─── CONTENT ─── */
+.content{padding:32px 40px;flex:1}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ─── GENERIC COMPONENTS ─── */
+.card{background:var(--surface);border-radius:var(--radius-lg);border:1px solid var(--border)}
+.card-padded{padding:20px 24px}
+.section-heading{font-size:16px;font-weight:600;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.section-heading .sh-sub{font-size:13px;font-weight:400;color:var(--muted);margin-left:auto}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:var(--radius-md);font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;border:none;font-family:'Inter',sans-serif}
+.btn-primary{background:var(--accent);color:var(--primary)}
+.btn-primary:hover{background:#00bde6;transform:translateY(-1px)}
+.btn-outline-white{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+.btn-outline-white:hover{background:rgba(255,255,255,.18)}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-secondary{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg)}
+.btn-danger{background:var(--error);color:#fff}
+
+.badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.badge-success{background:#dcfce7;color:#15803d}
+.badge-warning{background:#fef3c7;color:#92400e}
+.badge-info{background:#dbeafe;color:#1d4ed8}
+.badge-gold{background:linear-gradient(135deg,var(--gold-1),var(--gold-2));color:#fff}
+.badge-muted{background:var(--bg);color:var(--muted);border:1px solid var(--border)}
+
+/* ─── DROPDOWN ─── */
+.dropdown-wrap{position:relative;display:inline-block}
+.dropdown-menu{position:absolute;top:calc(100% + 6px);left:0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);min-width:190px;z-index:60;display:none;overflow:hidden}
+.dropdown-menu.open{display:block}
+.dd-item{padding:10px 16px;font-size:13px;color:var(--text);cursor:pointer;transition:background .12s}
+.dd-item:hover{background:var(--bg)}
+.dd-item.dd-danger{color:var(--error)}
+
+/* ─── MODAL ─── */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:200;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border-radius:var(--radius-xl);width:560px;max-width:95vw;max-height:88vh;overflow-y:auto;position:relative;box-shadow:var(--shadow-lg)}
+.modal-hdr{padding:24px 28px 0;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:18px;font-weight:700}
+.modal-close-btn{width:32px;height:32px;border-radius:50%;background:var(--bg);border:1px solid var(--border);cursor:pointer;font-size:18px;color:var(--muted);display:flex;align-items:center;justify-content:center;transition:all .15s;font-family:'Inter',sans-serif}
+.modal-close-btn:hover{background:var(--border)}
+.modal-body{padding:0 28px 28px}
+
+/* ─── TOAST ─── */
+.toast-container{position:fixed;bottom:24px;right:28px;z-index:400;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.toast{background:var(--dark);color:#fff;padding:13px 18px;border-radius:var(--radius-lg);font-size:13px;font-weight:500;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:10px;pointer-events:none;opacity:0;transform:translateY(14px);transition:all .28s cubic-bezier(.34,1.56,.64,1);max-width:330px}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast .t-icon{font-size:16px}
+.toast.success .t-icon{color:var(--success)}
+.toast.error .t-icon{color:var(--error)}
+.toast.info .t-icon{color:var(--accent)}
+
+/* ─── TRIP HERO ─── */
+.trip-hero{background:linear-gradient(135deg,var(--primary) 0%,#005a9e 100%);border-radius:var(--radius-lg);padding:28px 32px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden}
+.trip-hero-glow{position:absolute;right:-30px;bottom:-30px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.04);pointer-events:none}
+.th-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px}
+.th-route{display:flex;align-items:center;gap:18px}
+.th-iata{font-size:38px;font-weight:800;letter-spacing:-2px}
+.th-route-mid{display:flex;flex-direction:column;align-items:center;gap:2px}
+.th-arrow{font-size:20px;color:var(--accent)}
+.th-nonstop{font-size:9px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.8px}
+.th-city{font-size:11px;color:rgba(255,255,255,.5);margin-top:3px}
+.th-meta{font-size:13px;color:rgba(255,255,255,.65);margin-top:8px}
+.th-meta strong{color:#fff}
+.status-pill-on-time{background:rgba(0,200,83,.18);border:1px solid rgba(0,200,83,.35);color:#4ade80;font-size:11px;font-weight:700;padding:4px 13px;border-radius:20px;letter-spacing:.5px}
+.th-details{display:flex;gap:24px;flex-wrap:wrap;margin-bottom:20px}
+.th-detail{display:flex;flex-direction:column;gap:2px}
+.th-detail .td-lbl{font-size:10px;color:rgba(255,255,255,.45);text-transform:uppercase;letter-spacing:.6px}
+.th-detail .td-val{font-size:14px;font-weight:600;color:#fff}
+.th-actions{display:flex;gap:12px;flex-wrap:wrap}
+
+/* ─── STATS ROW ─── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc-blue::before{background:linear-gradient(90deg,var(--secondary),var(--accent))}
+.sc-gold::before{background:linear-gradient(90deg,var(--gold-1),var(--gold-2))}
+.sc-green::before{background:var(--success)}
+.sc-purple::before{background:#8B5CF6}
+.stat-val{font-size:28px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;letter-spacing:-1px}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:4px}
+.stat-change{font-size:11px;margin-top:6px;display:flex;align-items:center;gap:3px}
+.stat-change.up{color:var(--success)}
+.stat-change.gold-c{color:var(--gold-1)}
+
+/* ─── ACTIVITY FEED ─── */
+.activity-list{display:flex;flex-direction:column}
+.activity-item{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--border)}
+.activity-item:last-child{border-bottom:none}
+.act-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.act-icon.earn{background:#dcfce7;color:#16a34a}
+.act-icon.charge{background:#fee2e2;color:#dc2626}
+.act-icon.status{background:#fef3c7;color:#d97706}
+.act-icon.upgrade{background:#ede9fe;color:#7c3aed}
+.act-body{flex:1}
+.act-title{font-size:13px;font-weight:500;color:var(--text)}
+.act-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.act-amt{font-size:13px;font-weight:600}
+.act-amt.pos{color:var(--success)}
+.act-amt.neg{color:var(--error)}
+.act-date{font-size:11px;color:var(--subtle)}
+
+/* ─── TWO COLUMN ─── */
+.two-col{display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+
+/* ─── COUNTDOWN ─── */
+.cd-unit{text-align:center}
+.cd-num{font-size:28px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.cd-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+.cd-sep{font-size:28px;font-weight:800;color:var(--border);line-height:1;margin-top:2px}
+
+/* ─── MY TRIPS ─── */
+.trip-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px 24px;margin-bottom:14px;transition:box-shadow .2s}
+.trip-card:hover{box-shadow:var(--shadow)}
+.tc-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.tc-route-main{font-size:22px;font-weight:700;color:var(--text)}
+.tc-date{font-size:12px;color:var(--muted);margin-top:2px}
+.tc-badges{display:flex;gap:8px;align-items:center}
+.tc-meta-row{display:flex;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.tc-meta{display:flex;flex-direction:column;gap:2px}
+.tc-meta .tl{font-size:10px;color:var(--subtle);text-transform:uppercase;letter-spacing:.5px}
+.tc-meta .tv{font-size:13px;font-weight:500;color:var(--text)}
+
+/* ─── TABLE ─── */
+.table-wrap{overflow-x:auto;border-radius:var(--radius-lg);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;background:var(--surface)}
+thead th{background:var(--bg);padding:11px 16px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;cursor:pointer;user-select:none}
+thead th.sort-asc::after{content:' ↑'}
+thead th.sort-desc::after{content:' ↓'}
+thead th:hover{background:#f1f5f9}
+tbody td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text)}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:#f8fafc}
+.stars-display{color:var(--gold-1);letter-spacing:-1px;font-size:14px;cursor:pointer;transition:transform .1s}
+.stars-display:hover{transform:scale(1.1)}
+.filter-bar{display:flex;gap:10px;margin-bottom:14px;align-items:center;flex-wrap:wrap}
+.filter-bar select,.filter-bar input[type=text]{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--text);font-family:'Inter',sans-serif}
+.filter-bar select:focus,.filter-bar input:focus{outline:none;border-color:var(--secondary)}
+
+/* ─── REWARDS ─── */
+.status-gold-card{background:linear-gradient(135deg,#160a00 0%,#3a1d00 60%,#5b2d00 100%);border-radius:var(--radius-xl);padding:32px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden}
+.sgc-watermark{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:88px;font-weight:900;color:rgba(255,255,255,.03);letter-spacing:-2px;pointer-events:none;font-family:'Inter',sans-serif}
+.sgc-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold-3);margin-bottom:8px}
+.sgc-tier{font-size:40px;font-weight:800;background:linear-gradient(135deg,var(--gold-1),var(--gold-3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px}
+.sgc-sub{font-size:14px;color:rgba(255,255,255,.55);margin-bottom:20px}
+.sgc-progress-outer{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-bottom:8px}
+.sgc-progress-inner{height:100%;background:linear-gradient(90deg,var(--gold-1),var(--gold-3));border-radius:4px;width:56.67%}
+.sgc-progress-labels{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.45)}
+.sgc-meta-row{display:flex;gap:32px;margin-top:20px}
+.sgc-meta .sgc-ml{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:rgba(255,255,255,.4)}
+.sgc-meta .sgc-mv{font-size:14px;font-weight:600;color:#fff;margin-top:2px}
+
+.benefits-table th,.benefits-table td{text-align:center;vertical-align:middle}
+.benefits-table th:first-child,.benefits-table td:first-child{text-align:left}
+.benefits-table .your-col{background:rgba(245,158,11,.07)}
+.benefit-check{color:var(--success);font-weight:700}
+.benefit-cross{color:#CBD5E1}
+
+.chart-wrap{position:relative;height:220px;margin:16px 0 4px}
+.redeem-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.redeem-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;text-align:center;transition:all .2s;cursor:default}
+.redeem-card:hover{border-color:var(--secondary);box-shadow:var(--shadow);transform:translateY(-2px)}
+.redeem-emoji{font-size:30px;margin-bottom:10px}
+.redeem-title{font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.redeem-pts{font-size:13px;color:var(--secondary);font-weight:500;margin-bottom:14px}
+
+/* ─── WALLET ─── */
+.wallet-card{background:linear-gradient(135deg,#0a0f1a 0%,#0f2744 50%,#0a1e3d 100%);border-radius:var(--radius-xl);padding:30px 32px;color:#fff;margin-bottom:24px;position:relative;overflow:hidden}
+.wc-glow{position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:rgba(0,212,255,.07);pointer-events:none}
+.wc-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:6px}
+.wc-amount{font-size:46px;font-weight:800;letter-spacing:-2px;margin-bottom:20px;font-variant-numeric:tabular-nums}
+.wc-actions{display:flex;gap:12px}
+.pm-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;transition:border-color .2s}
+.pm-card:hover{border-color:var(--secondary)}
+.pm-chip{width:46px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:800;letter-spacing:.5px;flex-shrink:0}
+.pm-visa{background:linear-gradient(135deg,#1a3fa0,#0e277a)}
+.pm-mc{background:linear-gradient(135deg,#eb001b,#f79e1b)}
+.pm-ap{background:#000}
+.pm-info{flex:1}
+.pm-name{font-size:13px;font-weight:600;color:var(--text)}
+.pm-exp{font-size:11px;color:var(--muted)}
+.credit-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cr-amount{font-size:16px;font-weight:700;color:var(--success)}
+.cr-desc{font-size:12px;color:var(--muted);margin-top:2px}
+.cr-exp{font-size:11px;color:var(--subtle)}
+.add-card-form{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-lg);padding:20px;margin-top:14px;display:none}
+.add-card-form.open{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group.full-width{grid-column:1/-1}
+.form-group label{font-size:12px;font-weight:500;color:var(--muted)}
+.form-group input{padding:9px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;transition:border-color .15s}
+.form-group input:focus{outline:none;border-color:var(--secondary);box-shadow:0 0 0 3px rgba(0,119,182,.1)}
+
+/* ─── SETTINGS ─── */
+.settings-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:20px;overflow:hidden}
+.settings-hdr{padding:16px 24px;border-bottom:1px solid var(--border);font-size:14px;font-weight:600;color:var(--text)}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.sr-info{flex:1;margin-right:16px}
+.sr-title{font-size:13px;font-weight:500;color:var(--text)}
+.sr-sub{font-size:12px;color:var(--muted);margin-top:2px}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:#cbd5e1;border-radius:11px;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle input:checked+.toggle-slider{background:var(--secondary)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+.select-pref{padding:8px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);font-size:13px;background:var(--surface);color:var(--text);font-family:'Inter',sans-serif;cursor:pointer}
+.traveler-row{display:flex;align-items:center;gap:12px;padding:13px 24px;border-bottom:1px solid var(--border)}
+.traveler-row:last-child{border-bottom:none}
+.traveler-avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff;flex-shrink:0}
+
+/* ─── BOARDING PASS ─── */
+.boarding-pass{background:linear-gradient(135deg,var(--primary),#005a9e);border-radius:var(--radius-lg);padding:28px;color:#fff;position:relative;overflow:hidden}
+.bp-glow{position:absolute;right:-20px;top:-20px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.05);pointer-events:none}
+.bp-airline-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.bp-route-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.bp-iata{font-size:42px;font-weight:800;letter-spacing:-2px}
+.bp-city-name{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.bp-mid-arrow{font-size:24px;color:rgba(255,255,255,.4)}
+.bp-fields{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.bp-field .bpf-lbl{font-size:9px;text-transform:uppercase;letter-spacing:.8px;color:rgba(255,255,255,.45);margin-bottom:3px}
+.bp-field .bpf-val{font-size:14px;font-weight:600;color:#fff}
+.bp-barcode{background:rgba(255,255,255,.96);border-radius:8px;padding:16px 20px;text-align:center}
+.bp-bars{font-size:30px;font-family:'JetBrains Mono',monospace;letter-spacing:-2px;line-height:1;color:var(--primary)}
+.bp-ref{font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--muted);margin-top:8px}
+
+/* ─── AERA AI WIDGET ─── */
+.ai-float{position:fixed;bottom:28px;right:28px;z-index:150}
+.ai-bubble-btn{width:52px;height:52px;background:linear-gradient(135deg,var(--secondary),var(--accent));border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 20px rgba(0,119,182,.4);transition:transform .2s;color:#fff;font-size:20px;border:none;font-family:'Inter',sans-serif}
+.ai-bubble-btn:hover{transform:scale(1.08)}
+.ai-panel{position:absolute;bottom:64px;right:0;width:316px;background:var(--surface);border-radius:var(--radius-xl);border:1px solid var(--border);box-shadow:var(--shadow-lg);display:none;overflow:hidden;animation:slideUp .2s ease}
+.ai-panel.open{display:block}
+@keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.ai-panel-hdr{background:linear-gradient(135deg,var(--primary),var(--secondary));padding:14px 18px;color:#fff;display:flex;align-items:center;gap:10px}
+.ai-hdr-icon{width:30px;height:30px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.ai-hdr-name{font-size:13px;font-weight:600}
+.ai-hdr-status{font-size:11px;color:rgba(255,255,255,.55)}
+.ai-msgs{padding:14px;height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
+.ai-msg{padding:10px 13px;border-radius:14px;font-size:13px;line-height:1.5;max-width:92%}
+.ai-msg.bot{background:var(--bg);color:var(--text);align-self:flex-start;border:1px solid var(--border)}
+.ai-msg.usr{background:var(--secondary);color:#fff;align-self:flex-end}
+.ai-input-row{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--border)}
+.ai-input-row input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:20px;font-size:13px;font-family:'Inter',sans-serif;background:var(--bg);color:var(--text)}
+.ai-input-row input:focus{outline:none;border-color:var(--secondary)}
+.ai-send-btn{width:32px;height:32px;border-radius:50%;background:var(--secondary);border:none;color:#fff;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Inter',sans-serif}
+.ai-close-x{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.55);cursor:pointer;font-size:18px;font-family:'Inter',sans-serif;display:flex;align-items:center;padding:0}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:1100px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .redeem-grid{grid-template-columns:repeat(2,1fr)}
+  .two-col{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+  .sidebar{display:none}
+  .main{margin-left:0}
+  .profile-stats-row{display:none}
+  .profile-header{padding:24px 20px 0}
+  .content{padding:20px}
+  .tabs-bar{padding:0 20px}
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .th-actions{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<nav class="sidebar" role="navigation" aria-label="Platform navigation">
+  <div class="sidebar-logo">
+    <div class="brand">AERA<span>AIR</span></div>
+    <div class="tagline">Platform Suite</div>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-section">Customer</div>
+    <a href="01-customer-experience.html" class="nav-item"><span class="nav-num">01</span>Customer Experience</a>
+    <a href="02-customer-portal.html" class="nav-item active"><span class="nav-num">02</span>Customer Portal</a>
+    <a href="03-mobile-app.html" class="nav-item"><span class="nav-num">03</span>Mobile App</a>
+    <a href="04-aera-ai.html" class="nav-item"><span class="nav-num">04</span>AERA AI</a>
+    <a href="05-digital-airport.html" class="nav-item"><span class="nav-num">05</span>Digital Airport</a>
+    <div class="nav-section">Operations</div>
+    <a href="06-operations-control.html" class="nav-item"><span class="nav-num">06</span>Operations Control</a>
+    <a href="07-crew-management.html" class="nav-item"><span class="nav-num">07</span>Crew Management</a>
+    <a href="08-maintenance.html" class="nav-item"><span class="nav-num">08</span>Maintenance</a>
+    <div class="nav-section">Commercial</div>
+    <a href="09-revenue-management.html" class="nav-item"><span class="nav-num">09</span>Revenue Management</a>
+    <a href="10-network-planning.html" class="nav-item"><span class="nav-num">10</span>Network Planning</a>
+    <div class="nav-section">Intelligence</div>
+    <a href="11-customer-360.html" class="nav-item"><span class="nav-num">11</span>Customer 360</a>
+    <a href="12-executive-command.html" class="nav-item"><span class="nav-num">12</span>Executive Command</a>
+    <a href="13-digital-twin.html" class="nav-item"><span class="nav-num">13</span>Digital Twin</a>
+  </div>
+  <div class="sidebar-footer"><div class="version">v2.4.1 · build 2026.05</div></div>
+</nav>
+
+<!-- ═══ MAIN ═══ -->
+<div class="main">
+
+  <!-- PROFILE HEADER -->
+  <header class="profile-header">
+    <div class="ph-glow-1"></div>
+    <div class="ph-glow-2"></div>
+    <div class="profile-top">
+      <div class="avatar-wrap">
+        <div class="avatar" aria-label="Alex Johnson avatar">AJ</div>
+        <div class="avatar-online" title="Online"></div>
+      </div>
+      <div class="profile-info">
+        <div class="profile-greeting">Welcome back</div>
+        <div class="profile-name">Alex Johnson</div>
+        <div class="badge-row">
+          <span class="gold-badge">✦ Gold Member</span>
+          <span class="member-since">Member since March 2023</span>
+        </div>
+        <div class="progress-label-row" style="max-width:340px">
+          <span>42,500 pts &middot; Gold</span>
+          <span>75,000 pts Platinum</span>
+        </div>
+        <div class="progress-bar-outer"><div class="progress-bar-inner"></div></div>
+        <div class="progress-hint">32,500 more points to Platinum status</div>
+      </div>
+      <div class="profile-stats-row">
+        <div class="pstat"><div class="pstat-val">42,500</div><div class="pstat-lbl">Total Points</div></div>
+        <div class="pstat"><div class="pstat-val">14</div><div class="pstat-lbl">Flights YTD</div></div>
+        <div class="pstat"><div class="pstat-val">24,847</div><div class="pstat-lbl">Miles Flown</div></div>
+      </div>
+    </div>
+    <div class="tabs-bar" role="tablist">
+      <button class="tab-btn active" role="tab" aria-selected="true"  onclick="switchTab('overview',this)">Overview</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('trips',this)">My Trips</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('rewards',this)">Rewards</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('wallet',this)">Wallet</button>
+      <button class="tab-btn" role="tab" aria-selected="false" onclick="switchTab('settings',this)">Settings</button>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- ══════════════════════════════════ TAB: OVERVIEW ══════════════════════════════════ -->
+    <div id="tab-overview" class="tab-panel active" role="tabpanel">
+
+      <!-- UPCOMING TRIP HERO -->
+      <div class="trip-hero" aria-label="Upcoming flight details">
+        <div class="trip-hero-glow"></div>
+        <div class="th-top">
+          <div>
+            <div style="font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:10px">Next Flight</div>
+            <div class="th-route">
+              <div>
+                <div class="th-iata">DFW</div>
+                <div class="th-city">Dallas Fort Worth</div>
+              </div>
+              <div class="th-route-mid">
+                <div class="th-arrow">&#8594;</div>
+                <div class="th-nonstop">Non-stop</div>
+              </div>
+              <div>
+                <div class="th-iata">MIA</div>
+                <div class="th-city">Miami International</div>
+              </div>
+            </div>
+            <div class="th-meta" style="margin-top:10px"><strong>May 31, 2026</strong> &nbsp;&middot;&nbsp; AA001 &nbsp;&middot;&nbsp; Departure <strong>06:30 AM</strong></div>
+          </div>
+          <div style="text-align:right">
+            <div class="status-pill-on-time" style="margin-bottom:10px">&#10003; ON TIME</div>
+            <div style="font-size:11px;color:rgba(255,255,255,.4)">Updates in real-time</div>
+          </div>
+        </div>
+        <div class="th-details">
+          <div class="th-detail"><div class="td-lbl">Seat</div><div class="td-val">12A &middot; Window</div></div>
+          <div class="th-detail"><div class="td-lbl">Gate</div><div class="td-val">B14</div></div>
+          <div class="th-detail"><div class="td-lbl">Terminal</div><div class="td-val">E</div></div>
+          <div class="th-detail"><div class="td-lbl">Class</div><div class="td-val">Economy</div></div>
+          <div class="th-detail"><div class="td-lbl">Booking Ref</div><div class="td-val" style="font-family:'JetBrains Mono',monospace;font-size:13px">AERA-4XK9P</div></div>
+        </div>
+        <div class="th-actions">
+          <button class="btn btn-primary" onclick="openCheckin()">&#9992; Check In Now</button>
+          <button class="btn btn-outline-white" onclick="openBoarding()">&#127903; View Boarding Pass</button>
+          <div class="dropdown-wrap">
+            <button class="btn btn-outline-white" onclick="toggleDropdown('manage-dd')">Manage Booking &#9660;</button>
+            <div class="dropdown-menu" id="manage-dd">
+              <div class="dd-item" onclick="showToast('Seat selection opened','info');closeDropdowns()">Change Seat</div>
+              <div class="dd-item" onclick="showToast('Baggage options loaded','info');closeDropdowns()">Add Baggage</div>
+              <div class="dd-item" onclick="showToast('Meal preference saved','success');closeDropdowns()">Select Meal</div>
+              <div class="dd-item" onclick="showToast('Upgrade request submitted','success');closeDropdowns()">Request Upgrade</div>
+              <div class="dd-item" onclick="showToast('Itinerary sent to alex@email.com','success');closeDropdowns()">Email Itinerary</div>
+              <div class="dd-item dd-danger" onclick="showToast('Please contact support to cancel','info');closeDropdowns()">Cancel Booking</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUICK STATS -->
+      <div class="stats-grid">
+        <div class="stat-card sc-blue">
+          <div class="stat-val">14</div>
+          <div class="stat-lbl">Flights This Year</div>
+          <div class="stat-change up">&#8593; 3 more than last year</div>
+        </div>
+        <div class="stat-card sc-gold">
+          <div class="stat-val">24,847</div>
+          <div class="stat-lbl">Miles Flown</div>
+          <div class="stat-change up">&#8593; 12% ahead of YTD pace</div>
+        </div>
+        <div class="stat-card sc-green">
+          <div class="stat-val">8,420</div>
+          <div class="stat-lbl">Points Earned (YTD)</div>
+          <div class="stat-change up">&#8593; 1,200 earned last month</div>
+        </div>
+        <div class="stat-card sc-purple">
+          <div class="stat-val">4.6<span style="font-size:17px;font-weight:400;color:var(--muted)">/5</span></div>
+          <div class="stat-lbl">Avg Trip Rating</div>
+          <div class="stat-change gold-c">&#9733; Excellent rating</div>
+        </div>
+      </div>
+
+      <!-- TWO COLUMN: ACTIVITY + WIDGETS -->
+      <div class="two-col">
+        <!-- ACTIVITY -->
+        <div class="card card-padded">
+          <div class="section-heading">Recent Activity <span class="sh-sub"><a href="#" style="color:var(--secondary)" onclick="switchTab('rewards',document.querySelectorAll('.tab-btn')[2]);return false">View all &rarr;</a></span></div>
+          <div class="activity-list">
+            <div class="activity-item">
+              <div class="act-icon earn">+</div>
+              <div class="act-body"><div class="act-title">850 points earned</div><div class="act-sub">AA003 &middot; MIA &rarr; DFW</div></div>
+              <div style="text-align:right"><div class="act-amt pos">+850 pts</div><div class="act-date">May 28</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon charge">$</div>
+              <div class="act-body"><div class="act-title">Checked bag fee</div><div class="act-sub">AA003 &middot; MIA &rarr; DFW</div></div>
+              <div style="text-align:right"><div class="act-amt neg">&minus;$35.00</div><div class="act-date">May 15</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon earn">+</div>
+              <div class="act-body"><div class="act-title">750 points earned</div><div class="act-sub">AA412 &middot; DFW &rarr; DEN</div></div>
+              <div style="text-align:right"><div class="act-amt pos">+750 pts</div><div class="act-date">May 5</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon status">&#9733;</div>
+              <div class="act-body"><div class="act-title">Gold status retained</div><div class="act-sub">Annual review completed</div></div>
+              <div style="text-align:right"><div class="act-amt" style="color:var(--gold-1)">GOLD &#10003;</div><div class="act-date">Apr 28</div></div>
+            </div>
+            <div class="activity-item">
+              <div class="act-icon upgrade">&#8679;</div>
+              <div class="act-body"><div class="act-title">Business class upgrade</div><div class="act-sub">AA001 &middot; DFW &rarr; MIA</div></div>
+              <div style="text-align:right"><div class="act-amt neg">&minus;$89.00</div><div class="act-date">Apr 15</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div style="display:flex;flex-direction:column;gap:18px">
+          <!-- POINTS BALANCE -->
+          <div class="card card-padded">
+            <div class="section-heading">Points Balance</div>
+            <div style="font-size:38px;font-weight:800;color:var(--primary);letter-spacing:-2px;font-variant-numeric:tabular-nums">42,500</div>
+            <div style="font-size:12px;color:var(--muted);margin:4px 0 14px">Available to redeem</div>
+            <div style="height:4px;background:var(--border);border-radius:2px;margin-bottom:6px"><div style="height:100%;width:56.67%;background:linear-gradient(90deg,var(--gold-1),var(--gold-2));border-radius:2px"></div></div>
+            <div style="font-size:11px;color:var(--muted);display:flex;justify-content:space-between"><span>Gold: 0</span><span>Platinum: 75,000</span></div>
+            <button class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:14px" onclick="switchTab('rewards',document.querySelectorAll('.tab-btn')[2])">Redeem Points &rarr;</button>
+          </div>
+
+          <!-- COUNTDOWN -->
+          <div class="card card-padded">
+            <div class="section-heading">Next Flight Countdown</div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0">
+              <div class="cd-unit"><div class="cd-num" id="cd-h">--</div><div class="cd-lbl">Hours</div></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><div class="cd-num" id="cd-m">--</div><div class="cd-lbl">Mins</div></div>
+              <div class="cd-sep">:</div>
+              <div class="cd-unit"><div class="cd-num" id="cd-s">--</div><div class="cd-lbl">Secs</div></div>
+            </div>
+            <div style="font-size:11px;text-align:center;color:var(--muted)">AA001 &middot; DFW &rarr; MIA &middot; May 31, 06:30 AM</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ TAB: MY TRIPS ══════════════════════════════════ -->
+    <div id="tab-trips" class="tab-panel" role="tabpanel">
+      <h2 class="section-heading" style="font-size:18px;margin-bottom:18px">Upcoming Trips</h2>
+
+      <!-- TRIP 1 -->
+      <div class="trip-card">
+        <div class="tc-header">
+          <div>
+            <div class="tc-route-main">DFW &rarr; MIA</div>
+            <div class="tc-date">May 31, 2026 &middot; AA001 &middot; 06:30 AM</div>
+          </div>
+          <div class="tc-badges">
+            <span class="badge badge-success">&#10003; ON TIME</span>
+            <span class="badge badge-muted">Economy &middot; 12A</span>
+          </div>
+        </div>
+        <div class="tc-meta-row">
+          <div class="tc-meta"><div class="tl">Gate</div><div class="tv">B14</div></div>
+          <div class="tc-meta"><div class="tl">Terminal</div><div class="tv">E</div></div>
+          <div class="tc-meta"><div class="tl">Arrives</div><div class="tv">10:15 AM</div></div>
+          <div class="tc-meta"><div class="tl">Duration</div><div class="tv">2h 45m</div></div>
+          <div class="tc-meta"><div class="tl">Booking</div><div class="tv" style="font-family:'JetBrains Mono',monospace;font-size:12px">AERA-4XK9P</div></div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn btn-primary btn-sm" onclick="openCheckin()">Check In</button>
+            <button class="btn btn-secondary btn-sm" onclick="openBoarding()">Boarding Pass</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRIP 2 -->
+      <div class="trip-card">
+        <div class="tc-header">
+          <div>
+            <div class="tc-route-main">DFW &rarr; CUN</div>
+            <div class="tc-date">Jun 15, 2026 &middot; AA201 &middot; 08:00 AM</div>
+          </div>
+          <div class="tc-badges">
+            <span class="badge badge-warning">Check-in opens Jun 14</span>
+            <span class="badge badge-muted">Economy &middot; 18C</span>
+          </div>
+        </div>
+        <div class="tc-meta-row">
+          <div class="tc-meta"><div class="tl">Terminal</div><div class="tv">D</div></div>
+          <div class="tc-meta"><div class="tl">Arrives</div><div class="tv">12:30 PM</div></div>
+          <div class="tc-meta"><div class="tl">Duration</div><div class="tv">3h 30m</div></div>
+          <div class="tc-meta"><div class="tl">Booking</div><div class="tv" style="font-family:'JetBrains Mono',monospace;font-size:12px">AERA-7MN3R</div></div>
+          <div style="margin-left:auto">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Reminder set for June 14, 2026','success')">Set Reminder</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRIP 3 (UPGRADED) -->
+      <div class="trip-card" style="border-color:rgba(245,158,11,.3);background:linear-gradient(to right,rgba(253,230,138,.04),var(--surface))">
+        <div class="tc-header">
+          <div>
+            <div class="tc-route-main">DFW &rarr; LAX</div>
+            <div class="tc-date">Jul 4, 2026 &middot; AA301 &middot; 09:00 AM</div>
+          </div>
+          <div class="tc-badges">
+            <span class="badge badge-gold">&#9733; Upgrade Applied</span>
+            <span class="badge badge-info">Business &middot; 3A</span>
+          </div>
+        </div>
+        <div class="tc-meta-row">
+          <div class="tc-meta"><div class="tl">Class</div><div class="tv" style="color:var(--gold-2);font-weight:600">Business</div></div>
+          <div class="tc-meta"><div class="tl">Terminal</div><div class="tv">E</div></div>
+          <div class="tc-meta"><div class="tl">Arrives</div><div class="tv">10:45 AM</div></div>
+          <div class="tc-meta"><div class="tl">Duration</div><div class="tv">2h 45m</div></div>
+          <div class="tc-meta"><div class="tl">Booking</div><div class="tv" style="font-family:'JetBrains Mono',monospace;font-size:12px">AERA-9QZ1W</div></div>
+          <div style="margin-left:auto">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Booking details loaded','info')">Manage</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PAST TRIPS -->
+      <h2 class="section-heading" style="font-size:18px;margin-top:32px;margin-bottom:14px">Past Trips</h2>
+      <div class="filter-bar">
+        <select id="filter-year" onchange="filterTrips()">
+          <option value="all">All years</option>
+          <option value="2026" selected>2026</option>
+        </select>
+        <select id="filter-status" onchange="filterTrips()">
+          <option value="all">All statuses</option>
+          <option value="completed">Completed</option>
+          <option value="delayed">Delayed</option>
+        </select>
+        <input type="text" id="filter-route" placeholder="Search route (e.g. MIA)" oninput="filterTrips()" style="min-width:150px">
+        <button class="btn btn-secondary btn-sm" onclick="clearFilters()">Clear Filters</button>
+      </div>
+      <div class="table-wrap">
+        <table id="trips-table">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)" id="th-0">Date</th>
+              <th onclick="sortTable(1)" id="th-1">Route</th>
+              <th onclick="sortTable(2)" id="th-2">Flight</th>
+              <th>Seat</th>
+              <th>Status</th>
+              <th>Rating</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="trips-tbody">
+            <tr data-year="2026" data-status="completed" data-route="MIA DFW" data-sortdate="20260528">
+              <td>May 28, 2026</td>
+              <td><strong>MIA &rarr; DFW</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px">AA101</td>
+              <td>14B</td>
+              <td><span class="badge badge-success">&#10003; Completed</span></td>
+              <td><span class="stars-display" data-r="5" onclick="rateTrip(this)">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showToast('Trip details opened','info')">Details</button></td>
+            </tr>
+            <tr data-year="2026" data-status="delayed" data-route="DFW DEN" data-sortdate="20260505">
+              <td>May 5, 2026</td>
+              <td><strong>DFW &rarr; DEN</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px">AA301</td>
+              <td>22A</td>
+              <td><span class="badge badge-warning">&#9888; Delayed 47 min</span></td>
+              <td><span class="stars-display" data-r="4" onclick="rateTrip(this)">&#9733;&#9733;&#9733;&#9733;&#9734;</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showToast('Trip details opened','info')">Details</button></td>
+            </tr>
+            <tr data-year="2026" data-status="completed" data-route="DEN DFW" data-sortdate="20260428">
+              <td>Apr 28, 2026</td>
+              <td><strong>DEN &rarr; DFW</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px">AA202</td>
+              <td>8C</td>
+              <td><span class="badge badge-success">&#10003; Completed</span></td>
+              <td><span class="stars-display" data-r="5" onclick="rateTrip(this)">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showToast('Trip details opened','info')">Details</button></td>
+            </tr>
+            <tr data-year="2026" data-status="completed" data-route="DFW MIA" data-sortdate="20260415">
+              <td>Apr 15, 2026</td>
+              <td><strong>DFW &rarr; MIA</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px">AA001</td>
+              <td><span style="color:var(--gold-2);font-weight:600">2A &middot; Business</span></td>
+              <td><span class="badge badge-success">&#10003; Completed</span></td>
+              <td><span class="stars-display" data-r="5" onclick="rateTrip(this)">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showToast('Trip details opened','info')">Details</button></td>
+            </tr>
+            <tr data-year="2026" data-status="completed" data-route="DFW CUN" data-sortdate="20260322">
+              <td>Mar 22, 2026</td>
+              <td><strong>DFW &rarr; CUN</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px">AA201</td>
+              <td>20D</td>
+              <td><span class="badge badge-success">&#10003; Completed</span></td>
+              <td><span class="stars-display" data-r="5" onclick="rateTrip(this)">&#9733;&#9733;&#9733;&#9733;&#9733;</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showToast('Trip details opened','info')">Details</button></td>
+            </tr>
+            <tr data-year="2026" data-status="completed" data-route="MIA DFW" data-sortdate="20260305">
+              <td>Mar 5, 2026</td>
+              <td><strong>MIA &rarr; DFW</strong></td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:12px">AA101</td>
+              <td>15C</td>
+              <td><span class="badge badge-success">&#10003; Completed</span></td>
+              <td><span class="stars-display" data-r="4" onclick="rateTrip(this)">&#9733;&#9733;&#9733;&#9733;&#9734;</span></td>
+              <td><button class="btn btn-secondary btn-sm" onclick="showToast('Trip details opened','info')">Details</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ TAB: REWARDS ══════════════════════════════════ -->
+    <div id="tab-rewards" class="tab-panel" role="tabpanel">
+
+      <!-- GOLD STATUS CARD -->
+      <div class="status-gold-card" aria-label="Gold membership status">
+        <div class="sgc-watermark">GOLD</div>
+        <div class="sgc-label">Membership Status</div>
+        <div class="sgc-tier">Gold</div>
+        <div class="sgc-sub">32,500 more points needed to reach Platinum</div>
+        <div class="sgc-progress-outer"><div class="sgc-progress-inner"></div></div>
+        <div class="sgc-progress-labels"><span>42,500 pts current</span><span>75,000 pts Platinum</span></div>
+        <div class="sgc-meta-row">
+          <div class="sgc-meta"><div class="sgc-ml">Status Since</div><div class="sgc-mv">March 2024</div></div>
+          <div class="sgc-meta"><div class="sgc-ml">Next Review</div><div class="sgc-mv">March 2027</div></div>
+          <div class="sgc-meta"><div class="sgc-ml">Bonus Miles</div><div class="sgc-mv">50% &#10003;</div></div>
+          <div class="sgc-meta"><div class="sgc-ml">Upgrade Priority</div><div class="sgc-mv">2nd &#10003;</div></div>
+        </div>
+      </div>
+
+      <!-- BENEFITS TABLE -->
+      <div class="card" style="margin-bottom:24px;overflow:hidden">
+        <div style="padding:16px 24px;font-size:15px;font-weight:600;border-bottom:1px solid var(--border)">Status Benefits Comparison</div>
+        <div style="overflow-x:auto">
+          <table class="benefits-table" style="min-width:580px">
+            <thead>
+              <tr>
+                <th style="text-align:left;padding-left:24px">Benefit</th>
+                <th>Blue</th><th>Silver</th>
+                <th style="background:rgba(245,158,11,.08);color:var(--gold-2)">Gold &#9733; Yours</th>
+                <th>Platinum</th><th>Diamond</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="padding-left:24px;font-weight:500">Free checked bags</td>
+                <td>0</td><td>1</td>
+                <td class="your-col" style="font-weight:700;color:var(--gold-2)">2 &#10003;</td>
+                <td>3</td><td>Unlimited</td>
+              </tr>
+              <tr>
+                <td style="padding-left:24px;font-weight:500">Priority boarding</td>
+                <td><span class="benefit-cross">&mdash;</span></td><td><span class="benefit-cross">&mdash;</span></td>
+                <td class="your-col"><span class="benefit-check">&#10003;</span></td>
+                <td><span class="benefit-check">&#10003;</span></td><td><span class="benefit-check">&#10003;</span></td>
+              </tr>
+              <tr>
+                <td style="padding-left:24px;font-weight:500">Lounge access</td>
+                <td><span class="benefit-cross">&mdash;</span></td><td><span class="benefit-cross">&mdash;</span></td>
+                <td class="your-col"><span class="benefit-check">&#10003;</span></td>
+                <td><span class="benefit-check">&#10003;</span></td><td><span class="benefit-check">&#10003; + guest</span></td>
+              </tr>
+              <tr>
+                <td style="padding-left:24px;font-weight:500">Bonus miles</td>
+                <td>0%</td><td>25%</td>
+                <td class="your-col" style="font-weight:700;color:var(--gold-2)">50% &#10003;</td>
+                <td>75%</td><td>100%</td>
+              </tr>
+              <tr>
+                <td style="padding-left:24px;font-weight:500">Upgrade priority</td>
+                <td>4th</td><td>3rd</td>
+                <td class="your-col" style="font-weight:700;color:var(--gold-2)">2nd &#10003;</td>
+                <td>1st</td><td>First</td>
+              </tr>
+              <tr>
+                <td style="padding-left:24px;font-weight:500">Partner benefits</td>
+                <td>Basic</td><td>Standard</td>
+                <td class="your-col" style="font-weight:700;color:var(--gold-2)">Enhanced &#10003;</td>
+                <td>Premium</td><td>Elite</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- POINTS ACTIVITY CHART -->
+      <div class="card card-padded" style="margin-bottom:24px">
+        <div class="section-heading">Points Activity &mdash; Last 12 Months</div>
+        <div class="chart-wrap"><canvas id="pointsChart"></canvas></div>
+      </div>
+
+      <!-- REDEEM -->
+      <div class="section-heading" style="font-size:16px;margin-bottom:4px">Redeem Points</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Available balance: <strong style="color:var(--text)">42,500 pts</strong></p>
+      <div class="redeem-grid">
+        <div class="redeem-card">
+          <div class="redeem-emoji">&#9992;&#65039;</div>
+          <div class="redeem-title">Free Flight from DFW</div>
+          <div class="redeem-pts">From 15,000 pts</div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="redeemPts('Free Flight')">Redeem</button>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-emoji">&#11014;&#65039;</div>
+          <div class="redeem-title">Upgrade to Business</div>
+          <div class="redeem-pts">From 12,000 pts</div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="redeemPts('Business Upgrade')">Redeem</button>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-emoji">&#128716;</div>
+          <div class="redeem-title">Lounge Day Pass</div>
+          <div class="redeem-pts">3,500 pts</div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="redeemPts('Lounge Day Pass')">Redeem</button>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-emoji">&#127963;&#65039;</div>
+          <div class="redeem-title">Partner Hotels</div>
+          <div class="redeem-pts">From 8,000 pts / night</div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="redeemPts('Partner Hotel')">Redeem</button>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-emoji">&#127873;</div>
+          <div class="redeem-title">Gift Card</div>
+          <div class="redeem-pts">From 5,000 pts</div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="redeemPts('Gift Card')">Redeem</button>
+        </div>
+        <div class="redeem-card">
+          <div class="redeem-emoji">&#128663;</div>
+          <div class="redeem-title">Car Rental</div>
+          <div class="redeem-pts">From 4,000 pts</div>
+          <button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="redeemPts('Car Rental')">Redeem</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ TAB: WALLET ══════════════════════════════════ -->
+    <div id="tab-wallet" class="tab-panel" role="tabpanel">
+
+      <!-- BALANCE CARD -->
+      <div class="wallet-card">
+        <div class="wc-glow"></div>
+        <div class="wc-label">AERA Travel Wallet</div>
+        <div class="wc-amount">$125.00</div>
+        <div class="wc-actions">
+          <button class="btn btn-outline-white" onclick="showToast('Add funds dialog opened','info')">+ Add Funds</button>
+          <button class="btn btn-outline-white" onclick="showToast('Transfer initiated','info')">&#8644; Transfer</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px">
+        <!-- LEFT -->
+        <div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px">Payment Methods</div>
+          <div class="pm-card">
+            <div class="pm-chip pm-visa">VISA</div>
+            <div class="pm-info"><div class="pm-name">Visa &bull;&bull;&bull;&bull; 4242</div><div class="pm-exp">Expires 08/27</div></div>
+            <span class="badge badge-success">Primary</span>
+          </div>
+          <div class="pm-card">
+            <div class="pm-chip pm-mc" style="font-size:8px;line-height:1.1;text-align:center">MASTER<br>CARD</div>
+            <div class="pm-info"><div class="pm-name">Mastercard &bull;&bull;&bull;&bull; 8891</div><div class="pm-exp">Expires 03/26</div></div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Set as primary payment','success')">Set Primary</button>
+          </div>
+          <div class="pm-card">
+            <div class="pm-chip pm-ap" style="font-size:16px"></div>
+            <div class="pm-info"><div class="pm-name">Apple Pay</div><div class="pm-exp">Enabled &amp; verified</div></div>
+            <span class="badge badge-success">Active</span>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="toggleAddCard()">+ Add Payment Method</button>
+          <div class="add-card-form" id="add-card-form">
+            <div style="font-size:13px;font-weight:600;margin-bottom:14px">New Card Details</div>
+            <div class="form-row">
+              <div class="form-group full-width"><label>Cardholder Name</label><input type="text" placeholder="Alex Johnson"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group full-width"><label>Card Number</label><input type="text" placeholder="1234 5678 9012 3456" maxlength="19"></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Expiry Date</label><input type="text" placeholder="MM/YY" maxlength="5"></div>
+              <div class="form-group"><label>CVV</label><input type="text" placeholder="123" maxlength="4"></div>
+            </div>
+            <div style="display:flex;gap:10px">
+              <button class="btn btn-primary btn-sm" onclick="showToast('Card added successfully','success');toggleAddCard()">Save Card</button>
+              <button class="btn btn-secondary btn-sm" onclick="toggleAddCard()">Cancel</button>
+            </div>
+          </div>
+
+          <!-- TRANSACTIONS -->
+          <div style="font-size:15px;font-weight:600;margin:24px 0 14px">Transaction History</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Date</th><th>Description</th><th style="text-align:right">Amount</th></tr></thead>
+              <tbody>
+                <tr><td style="font-size:12px;color:var(--muted);white-space:nowrap">May 28</td><td>AA003 MIA&rarr;DFW flight</td><td style="text-align:right;font-weight:600;color:var(--success)">+$0.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">May 28</td><td>Checked bag fee</td><td style="text-align:right;font-weight:600;color:var(--error)">&minus;$35.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">May 15</td><td>AA001 DFW&rarr;MIA ticket</td><td style="text-align:right;font-weight:600;color:var(--error)">&minus;$248.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Apr 28</td><td>Customer service credit</td><td style="text-align:right;font-weight:600;color:var(--success)">+$75.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Apr 15</td><td>Business upgrade DFW&rarr;MIA</td><td style="text-align:right;font-weight:600;color:var(--error)">&minus;$89.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Apr 15</td><td>AA001 DFW&rarr;MIA ticket</td><td style="text-align:right;font-weight:600;color:var(--error)">&minus;$198.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Mar 22</td><td>AA201 DFW&rarr;CUN ticket</td><td style="text-align:right;font-weight:600;color:var(--error)">&minus;$312.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Mar 10</td><td>Promotional credit applied</td><td style="text-align:right;font-weight:600;color:var(--success)">+$50.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Mar 5</td><td>AA101 MIA&rarr;DFW ticket</td><td style="text-align:right;font-weight:600;color:var(--error)">&minus;$185.00</td></tr>
+                <tr><td style="font-size:12px;color:var(--muted)">Feb 28</td><td>Gift card redemption</td><td style="text-align:right;font-weight:600;color:var(--success)">+$50.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div>
+          <div style="font-size:15px;font-weight:600;margin-bottom:14px">Travel Credits</div>
+          <div class="credit-row">
+            <div><div class="cr-amount">$75.00</div><div class="cr-desc">Customer service credit</div><div class="cr-exp">Expires Aug 2026</div></div>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Credit applied to next booking','success')">Apply</button>
+          </div>
+          <div class="credit-row">
+            <div><div class="cr-amount">$50.00</div><div class="cr-desc">Promotional credit</div><div class="cr-exp">Expires Jul 2026</div></div>
+            <button class="btn btn-primary btn-sm" onclick="showToast('Credit applied to next booking','success')">Apply</button>
+          </div>
+
+          <div style="font-size:15px;font-weight:600;margin:24px 0 14px">Gift Cards</div>
+          <div class="credit-row">
+            <div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--text)">AERA-GIFT-2847</div>
+              <div class="cr-amount" style="margin-top:4px">$50.00</div>
+              <div class="cr-desc">Available balance</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Gift card added to wallet','success')">Redeem</button>
+          </div>
+          <button class="btn btn-secondary btn-sm" style="margin-top:8px" onclick="showToast('Gift card entry opened','info')">+ Add Gift Card</button>
+
+          <!-- WALLET SUMMARY -->
+          <div class="card card-padded" style="margin-top:22px;background:var(--bg)">
+            <div style="font-size:13px;font-weight:600;margin-bottom:14px">Wallet Summary</div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Main balance</span><span style="font-weight:600">$125.00</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Travel credits</span><span style="font-weight:600;color:var(--success)">$125.00</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Gift card balance</span><span style="font-weight:600;color:var(--success)">$50.00</span></div>
+              <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;justify-content:space-between;font-size:14px;font-weight:700"><span>Total available</span><span style="color:var(--primary)">$300.00</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════ TAB: SETTINGS ══════════════════════════════════ -->
+    <div id="tab-settings" class="tab-panel" role="tabpanel">
+      <div style="max-width:720px">
+
+        <div class="settings-section">
+          <div class="settings-hdr">Travel Preferences</div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Seat Preference</div><div class="sr-sub">Your default seat selection</div></div>
+            <select class="select-pref" onchange="showToast('Seat preference saved','success')">
+              <option selected>Window seat</option>
+              <option>Aisle seat</option>
+              <option>Middle seat</option>
+              <option>No preference</option>
+            </select>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Exit Row When Available</div><div class="sr-sub">Request exit row seating automatically</div></div>
+            <label class="toggle"><input type="checkbox" checked onchange="showToast('Exit row preference updated','success')"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Meal Preference</div><div class="sr-sub">Dietary requirements for all flights</div></div>
+            <select class="select-pref" onchange="showToast('Meal preference saved','success')">
+              <option selected>No dietary restrictions</option>
+              <option>Vegetarian</option>
+              <option>Vegan</option>
+              <option>Halal</option>
+              <option>Kosher</option>
+              <option>Gluten-free</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-hdr">Communication Preferences</div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Email Notifications</div><div class="sr-sub">Flight updates, check-in reminders, receipts</div></div>
+            <label class="toggle"><input type="checkbox" checked onchange="showToast('Email preference updated','success')"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">App Push Notifications</div><div class="sr-sub">Real-time alerts on your device</div></div>
+            <label class="toggle"><input type="checkbox" checked onchange="showToast('Push notifications updated','success')"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">SMS Alerts</div><div class="sr-sub">Text messages for critical flight changes</div></div>
+            <label class="toggle"><input type="checkbox" onchange="showToast('SMS preference updated','success')"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Marketing Emails</div><div class="sr-sub">Deals, promotions, and AERA news</div></div>
+            <label class="toggle"><input type="checkbox" checked onchange="showToast('Marketing preference saved','success')"><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-hdr">Saved Travelers</div>
+          <div class="traveler-row">
+            <div class="traveler-avatar" style="background:linear-gradient(135deg,var(--gold-1),var(--gold-2))">AJ</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">Alex Johnson</div>
+              <div style="font-size:12px;color:var(--muted)">Primary traveler &middot; TSA PreCheck &#10003; &middot; KTN: 4729831</div>
+            </div>
+            <span class="badge badge-info">Self</span>
+          </div>
+          <div class="traveler-row">
+            <div class="traveler-avatar" style="background:linear-gradient(135deg,#8B5CF6,#6D28D9)">SJ</div>
+            <div style="flex:1">
+              <div style="font-size:13px;font-weight:600">Sarah Johnson</div>
+              <div style="font-size:12px;color:var(--muted)">Spouse &middot; Date of birth on file</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <span class="badge badge-muted">Spouse</span>
+              <button class="btn btn-secondary btn-sm" onclick="showToast('Traveler profile opened','info')">Edit</button>
+            </div>
+          </div>
+          <div style="padding:13px 24px;border-top:1px solid var(--border)">
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Add traveler form opened','info')">+ Add Traveler</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-hdr">Security</div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Password</div><div class="sr-sub">Last changed 3 months ago</div></div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Password change email sent to alex@email.com','success')">Change Password</button>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Two-Factor Authentication</div><div class="sr-sub">Authenticator app enabled</div></div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="badge badge-success">Enabled</span>
+              <button class="btn btn-secondary btn-sm" onclick="showToast('2FA settings opened','info')">Manage</button>
+            </div>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Connected Apps</div><div class="sr-sub">Google, Apple Sign-In connected</div></div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Connected apps manager opened','info')">Manage</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-hdr">Privacy</div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Marketing Data Consent</div><div class="sr-sub">Allow AERA to use data for personalized offers</div></div>
+            <label class="toggle"><input type="checkbox" checked onchange="showToast('Privacy preference updated','success')"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Third-Party Data Sharing</div><div class="sr-sub">Share anonymized data with airline partners</div></div>
+            <label class="toggle"><input type="checkbox" onchange="showToast('Data sharing preference saved','success')"><span class="toggle-slider"></span></label>
+          </div>
+          <div class="settings-row">
+            <div class="sr-info"><div class="sr-title">Download My Data</div><div class="sr-sub">Request a copy of your complete AERA account data</div></div>
+            <button class="btn btn-secondary btn-sm" onclick="showToast('Data export requested. You will receive an email within 48 hours.','info')">Request Export</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ═══ CHECK-IN MODAL ═══ -->
+<div class="modal-overlay" id="modal-checkin" onclick="closeModal('modal-checkin')" role="dialog" aria-modal="true" aria-label="Check in for AA001">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="modal-title">Check In &mdash; AA001</div>
+      <button class="modal-close-btn" onclick="closeModal('modal-checkin')" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;gap:12px;margin-bottom:20px">
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 16px;flex:1;text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">From</div>
+          <div style="font-size:24px;font-weight:800;color:var(--primary)">DFW</div>
+          <div style="font-size:12px;color:var(--muted)">06:30 AM</div>
+        </div>
+        <div style="display:flex;align-items:center;color:var(--muted);font-size:22px">&rarr;</div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:12px 16px;flex:1;text-align:center">
+          <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px">To</div>
+          <div style="font-size:24px;font-weight:800;color:var(--primary)">MIA</div>
+          <div style="font-size:12px;color:var(--muted)">10:15 AM</div>
+        </div>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:20px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;text-align:center">
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px">Passenger</div><div style="font-size:13px;font-weight:600">Alex Johnson</div></div>
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px">Seat</div><div style="font-size:13px;font-weight:600">12A &middot; Window</div></div>
+          <div><div style="font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin-bottom:4px">Gate</div><div style="font-size:13px;font-weight:600">B14 &middot; Term. E</div></div>
+        </div>
+      </div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:12px">Baggage Selection</div>
+      <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px">
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer"><input type="checkbox" checked disabled> Carry-on bag &mdash; included</label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="bag1" onchange="updateBagTotal()"> First checked bag &mdash; +$35.00 <span style="color:var(--muted);font-size:11px">(Gold: 2nd free)</span></label>
+        <label style="display:flex;align-items:center;gap:10px;font-size:13px;cursor:pointer"><input type="checkbox" id="bag2" onchange="updateBagTotal()"> Second checked bag &mdash; free (Gold benefit) &#10003;</label>
+      </div>
+      <div id="bag-total" style="font-size:13px;color:var(--muted);margin-bottom:16px">Total: $0.00</div>
+      <div style="display:flex;gap:12px">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="completeCheckin()">Complete Check-In</button>
+        <button class="btn btn-secondary" onclick="closeModal('modal-checkin')">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ BOARDING PASS MODAL ═══ -->
+<div class="modal-overlay" id="modal-boarding" onclick="closeModal('modal-boarding')" role="dialog" aria-modal="true" aria-label="Boarding pass for AA001">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-hdr">
+      <div class="modal-title">Boarding Pass</div>
+      <button class="modal-close-btn" onclick="closeModal('modal-boarding')" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="boarding-pass">
+        <div class="bp-glow"></div>
+        <div class="bp-airline-label">AERA AIR &middot; BOARDING PASS</div>
+        <div class="bp-route-row">
+          <div><div class="bp-iata">DFW</div><div class="bp-city-name">Dallas Fort Worth</div></div>
+          <div class="bp-mid-arrow">&rarr;</div>
+          <div style="text-align:right"><div class="bp-iata">MIA</div><div class="bp-city-name" style="text-align:right">Miami International</div></div>
+        </div>
+        <div class="bp-fields">
+          <div class="bp-field"><div class="bpf-lbl">Passenger</div><div class="bpf-val">Alex Johnson</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Flight</div><div class="bpf-val" style="font-family:'JetBrains Mono',monospace">AA001</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Date</div><div class="bpf-val">May 31, 2026</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Departs</div><div class="bpf-val">06:30 AM</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Seat</div><div class="bpf-val" style="font-size:22px;font-weight:800">12A</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Gate</div><div class="bpf-val" style="font-size:22px;font-weight:800">B14</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Terminal</div><div class="bpf-val" style="font-size:22px;font-weight:800">E</div></div>
+          <div class="bp-field"><div class="bpf-lbl">Class</div><div class="bpf-val">Economy</div></div>
+        </div>
+        <div class="bp-barcode">
+          <div class="bp-bars">||||| || ||| ||||| || ||| || |||||</div>
+          <div class="bp-ref">AERA-4XK9P &middot; 1234 5678 9012</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:16px">
+        <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="showToast('Boarding pass added to Apple Wallet','success')">Add to Wallet</button>
+        <button class="btn btn-secondary" onclick="showToast('Boarding pass PDF downloaded','success')">Download PDF</button>
+        <button class="btn btn-secondary" onclick="showToast('Boarding pass shared','success')">Share</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TOAST CONTAINER ═══ -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+<!-- ═══ AERA AI WIDGET ═══ -->
+<div class="ai-float">
+  <div class="ai-panel" id="ai-panel" role="complementary" aria-label="AERA AI Assistant">
+    <div class="ai-panel-hdr">
+      <div class="ai-hdr-icon">&#10006;</div>
+      <div><div class="ai-hdr-name">AERA AI Assistant</div><div class="ai-hdr-status">Online &middot; Gold member service</div></div>
+      <button class="ai-close-x" onclick="toggleAI()" aria-label="Close AI assistant">&times;</button>
+    </div>
+    <div class="ai-msgs" id="ai-msgs">
+      <div class="ai-msg bot">Hi Alex! I'm your personal AERA AI. I can help with your upcoming DFW&rarr;MIA flight, rewards redemption, or anything else. How can I help?</div>
+    </div>
+    <div class="ai-input-row">
+      <input type="text" placeholder="Ask me anything..." id="ai-input" onkeydown="if(event.key==='Enter')sendAI()" aria-label="Message AERA AI">
+      <button class="ai-send-btn" onclick="sendAI()" aria-label="Send message">&rarr;</button>
+    </div>
+  </div>
+  <button class="ai-bubble-btn" onclick="toggleAI()" title="AERA AI Assistant" aria-label="Open AERA AI Assistant">&#10006;</button>
+</div>
+
+<script>
+// ── TAB SWITCHING ──
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('active'); b.setAttribute('aria-selected','false'); });
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) { btn.classList.add('active'); btn.setAttribute('aria-selected','true'); }
+  if (name === 'rewards') setTimeout(initPointsChart, 80);
+}
+
+// ── MODALS ──
+function openCheckin() { document.getElementById('modal-checkin').classList.add('open'); }
+function openBoarding() { document.getElementById('modal-boarding').classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function completeCheckin() {
+  closeModal('modal-checkin');
+  showToast('Check-in complete! Boarding pass ready.', 'success');
+  setTimeout(openBoarding, 700);
+}
+
+function updateBagTotal() {
+  const b1 = document.getElementById('bag1').checked ? 35 : 0;
+  document.getElementById('bag-total').textContent = 'Total: $' + b1.toFixed(2);
+}
+
+// ── DROPDOWN ──
+function toggleDropdown(id) {
+  const m = document.getElementById(id);
+  const isOpen = m.classList.contains('open');
+  document.querySelectorAll('.dropdown-menu').forEach(x => x.classList.remove('open'));
+  if (!isOpen) m.classList.add('open');
+}
+function closeDropdowns() {
+  document.querySelectorAll('.dropdown-menu').forEach(x => x.classList.remove('open'));
+}
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.dropdown-wrap')) closeDropdowns();
+});
+
+// ── TOAST ──
+function showToast(msg, type) {
+  type = type || 'info';
+  var icons = { success: '&#10003;', error: '&#10007;', info: '&#9432;' };
+  var tc = document.getElementById('toast-container');
+  var t = document.createElement('div');
+  t.className = 'toast ' + type;
+  t.innerHTML = '<span class="t-icon">' + icons[type] + '</span><span>' + msg + '</span>';
+  tc.appendChild(t);
+  setTimeout(function() { t.classList.add('show'); }, 10);
+  setTimeout(function() { t.classList.remove('show'); setTimeout(function() { t.remove(); }, 300); }, 3800);
+}
+
+// ── REDEEM POINTS ──
+function redeemPts(item) {
+  showToast(item + ' redemption submitted! Confirmation email incoming.', 'success');
+}
+
+// ── ADD CARD TOGGLE ──
+function toggleAddCard() {
+  document.getElementById('add-card-form').classList.toggle('open');
+}
+
+// ── CHART.JS POINTS CHART ──
+var pointsChartInst = null;
+function initPointsChart() {
+  var ctx = document.getElementById('pointsChart');
+  if (!ctx || pointsChartInst) return;
+  pointsChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'],
+      datasets: [{
+        label: 'Points Earned',
+        data: [3200,2800,4100,3600,5200,4800,6100,2800,4200,5100,3700,6420],
+        fill: true,
+        backgroundColor: 'rgba(0,200,83,.1)',
+        borderColor: '#00C853',
+        borderWidth: 2.5,
+        pointBackgroundColor: '#00C853',
+        pointBorderColor: '#fff',
+        pointBorderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        tension: 0.4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1E293B',
+          padding: 10,
+          cornerRadius: 8,
+          callbacks: {
+            label: function(c) { return ' ' + c.parsed.y.toLocaleString() + ' pts'; }
+          }
+        }
+      },
+      scales: {
+        y: {
+          beginAtZero: true,
+          grid: { color: 'rgba(0,0,0,.05)' },
+          ticks: {
+            font: { family: 'Inter', size: 11 },
+            color: '#64748B',
+            callback: function(v) { return v.toLocaleString(); }
+          }
+        },
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'Inter', size: 11 }, color: '#64748B' }
+        }
+      }
+    }
+  });
+}
+
+// ── FILTER & SORT TRIPS TABLE ──
+var sortDirections = {};
+function sortTable(colIdx) {
+  var tbody = document.getElementById('trips-tbody');
+  var rows = Array.from(tbody.querySelectorAll('tr'));
+  sortDirections[colIdx] = !sortDirections[colIdx];
+  var headers = document.querySelectorAll('#trips-table thead th');
+  headers.forEach(function(h, i) { h.classList.remove('sort-asc','sort-desc'); });
+  headers[colIdx].classList.add(sortDirections[colIdx] ? 'sort-asc' : 'sort-desc');
+  rows.sort(function(a, b) {
+    var va, vb;
+    if (colIdx === 0) {
+      va = a.dataset.sortdate || '';
+      vb = b.dataset.sortdate || '';
+    } else {
+      va = a.cells[colIdx].textContent.trim();
+      vb = b.cells[colIdx].textContent.trim();
+    }
+    return sortDirections[colIdx] ? va.localeCompare(vb) : vb.localeCompare(va);
+  });
+  rows.forEach(function(r) { tbody.appendChild(r); });
+}
+
+function filterTrips() {
+  var yr = document.getElementById('filter-year').value;
+  var st = document.getElementById('filter-status').value;
+  var rt = document.getElementById('filter-route').value.toUpperCase().trim();
+  document.querySelectorAll('#trips-tbody tr').forEach(function(row) {
+    var yrOk = yr === 'all' || row.dataset.year === yr;
+    var stOk = st === 'all' || row.dataset.status === st;
+    var rtOk = !rt || row.dataset.route.indexOf(rt) !== -1;
+    row.style.display = (yrOk && stOk && rtOk) ? '' : 'none';
+  });
+}
+
+function clearFilters() {
+  document.getElementById('filter-year').value = 'all';
+  document.getElementById('filter-status').value = 'all';
+  document.getElementById('filter-route').value = '';
+  document.querySelectorAll('#trips-tbody tr').forEach(function(r) { r.style.display = ''; });
+}
+
+// ── STAR RATING ──
+function rateTrip(el) {
+  showToast('Rating updated — thank you for your feedback!', 'success');
+}
+
+// ── COUNTDOWN TIMER ──
+function updateCountdown() {
+  var flight = new Date('2026-05-31T06:30:00');
+  var now = new Date();
+  var diff = flight - now;
+  if (diff <= 0) {
+    document.getElementById('cd-h').textContent = '00';
+    document.getElementById('cd-m').textContent = '00';
+    document.getElementById('cd-s').textContent = '00';
+    return;
+  }
+  var h = Math.floor(diff / 3600000);
+  var m = Math.floor((diff % 3600000) / 60000);
+  var s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cd-h').textContent = String(h).padStart(2,'0');
+  document.getElementById('cd-m').textContent = String(m).padStart(2,'0');
+  document.getElementById('cd-s').textContent = String(s).padStart(2,'0');
+}
+updateCountdown();
+setInterval(updateCountdown, 1000);
+
+// ── AI CHAT WIDGET ──
+var aiOpen = false;
+function toggleAI() {
+  aiOpen = !aiOpen;
+  document.getElementById('ai-panel').classList.toggle('open', aiOpen);
+}
+
+var aiReplies = [
+  "Your AA001 DFW→MIA flight departs May 31 at 06:30 AM from Gate B14, Terminal E. Currently on time!",
+  "You have 42,500 points. You're 32,500 away from Platinum — roughly 4–5 more qualifying flights.",
+  "As a Gold member you receive 2 free checked bags, priority boarding, and lounge access on every flight.",
+  "I can help you change your seat, add baggage, select a meal, or request an upgrade for any booking.",
+  "Based on your travel history, the DFW→MIA Business upgrade is available for 12,000 points this trip.",
+  "Your Lounge Day Pass redemption (3,500 pts) includes access at all AERA partner lounges at DFW."
+];
+var aiIdx = 0;
+
+function sendAI() {
+  var input = document.getElementById('ai-input');
+  var msg = input.value.trim();
+  if (!msg) return;
+  var msgs = document.getElementById('ai-msgs');
+  var uMsg = document.createElement('div');
+  uMsg.className = 'ai-msg usr';
+  uMsg.textContent = msg;
+  msgs.appendChild(uMsg);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(function() {
+    var bMsg = document.createElement('div');
+    bMsg.className = 'ai-msg bot';
+    bMsg.textContent = aiReplies[aiIdx % aiReplies.length];
+    aiIdx++;
+    msgs.appendChild(bMsg);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 650);
+}
+</script>
+</body>
+</html>

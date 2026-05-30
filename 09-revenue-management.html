@@ -1,0 +1,2584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Revenue Management Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --error: #FF5252;
+  --bg: #0F172A;
+  --bg2: #1E293B;
+  --bg3: #263548;
+  --card: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.08);
+  --card-hover: rgba(255,255,255,0.07);
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+  --sidebar-width: 220px;
+  --header-height: 70px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  line-height: 1.5;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--secondary); }
+
+/* ─── SIDEBAR ─── */
+#sidebar {
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: #0A1628;
+  border-right: 1px solid var(--card-border);
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  overflow-y: auto;
+  transition: transform 0.25s ease;
+}
+
+#sidebar.collapsed { transform: translateX(-100%); }
+
+.sidebar-logo {
+  padding: 18px 16px 14px;
+  border-bottom: 1px solid var(--card-border);
+  flex-shrink: 0;
+}
+
+.sidebar-logo .brand {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.sidebar-logo .brand-sub {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.sidebar-section-label {
+  padding: 14px 16px 6px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 16px;
+  text-decoration: none;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  transition: all 0.15s;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+
+.nav-item:hover {
+  background: var(--card);
+  color: var(--text);
+  border-left-color: var(--secondary);
+}
+
+.nav-item.active {
+  background: rgba(0,212,255,0.08);
+  color: var(--accent);
+  border-left-color: var(--accent);
+  font-weight: 600;
+}
+
+.nav-item .nav-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  min-width: 18px;
+}
+
+.nav-item.active .nav-num { color: var(--accent); opacity: 0.7; }
+
+.nav-item .nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--text-dim);
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+/* ─── MAIN LAYOUT ─── */
+#main {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.25s ease;
+}
+
+#main.full { margin-left: 0; }
+
+/* ─── HEADER ─── */
+#header {
+  position: sticky;
+  top: 0;
+  z-index: 90;
+  background: rgba(15,23,42,0.97);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--card-border);
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+}
+
+.sidebar-toggle {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  color: var(--text-muted);
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.sidebar-toggle:hover { background: var(--card-hover); color: var(--text); }
+
+.header-title { flex: 1; }
+
+.header-title h1 {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+.header-title .header-sub {
+  font-size: 10px;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 1px;
+}
+
+.header-metrics {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+}
+
+.hdr-metric {
+  text-align: right;
+}
+.hdr-metric .hm-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+.hdr-metric .hm-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--success);
+}
+
+.status-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: rgba(0,200,83,0.1);
+  border: 1px solid rgba(0,200,83,0.25);
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--success);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pulse-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: pulse 1.8s ease-in-out infinite;
+  flex-shrink: 0;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,200,83,0.5); }
+  50% { opacity: 0.7; box-shadow: 0 0 0 5px rgba(0,200,83,0); }
+}
+
+.header-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+}
+
+.user-avatar {
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--secondary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 11px; color: white;
+  flex-shrink: 0;
+}
+
+.user-name { font-weight: 600; font-size: 12px; }
+.user-role { font-size: 10px; color: var(--text-dim); }
+
+/* ─── CONTENT ─── */
+#content {
+  padding: 20px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+  padding: 18px 20px;
+}
+
+.card-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .ct-icon {
+  font-size: 13px;
+}
+
+.card-title .ct-badge {
+  margin-left: auto;
+  font-size: 9px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(0,212,255,0.12);
+  color: var(--accent);
+  letter-spacing: 0.06em;
+}
+
+.card-title .ct-badge.amber {
+  background: rgba(255,171,0,0.12);
+  color: var(--warning);
+}
+
+.card-title .ct-badge.green {
+  background: rgba(0,200,83,0.12);
+  color: var(--success);
+}
+
+/* ─── SECTION HEADERS ─── */
+.section-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--card-border);
+  margin-bottom: 16px;
+}
+
+.section-heading h2 {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.section-heading .sh-line {
+  flex: 1;
+  height: 1px;
+  background: var(--card-border);
+}
+
+.section-heading .sh-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+/* ─── GRID UTILITIES ─── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.grid4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; }
+
+/* ─── KPI CARDS ─── */
+.kpi-card {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  position: relative;
+  overflow: hidden;
+}
+
+.kpi-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+}
+
+.kpi-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 8px;
+}
+
+.kpi-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.kpi-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.kpi-delta.up { color: var(--success); }
+.kpi-delta.down { color: var(--error); }
+
+.kpi-sub {
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* ─── TABLES ─── */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.data-table thead th {
+  padding: 8px 10px;
+  text-align: left;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--card-border);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+
+.data-table thead th:hover { color: var(--text-muted); }
+.data-table thead th.sorted { color: var(--accent); }
+
+.data-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+}
+
+.data-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+.data-table td {
+  padding: 8px 10px;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+
+.data-table td.mono {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.data-table td.num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  text-align: right;
+}
+
+/* ─── FARE BUCKET TABLE ─── */
+.fare-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+.fare-table thead th {
+  padding: 7px 10px;
+  text-align: left;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--card-border);
+  white-space: nowrap;
+}
+
+.fare-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.1s;
+}
+
+.fare-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+.fare-table tbody tr.highlight-amber { background: rgba(255,171,0,0.05); }
+.fare-table tbody tr.highlight-green { background: rgba(0,200,83,0.04); }
+
+.fare-table td {
+  padding: 7px 10px;
+  vertical-align: middle;
+}
+
+.class-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(255,255,255,0.07);
+  color: var(--text);
+  display: inline-block;
+}
+
+.class-badge.business { background: rgba(0,119,182,0.2); color: var(--secondary); }
+.class-badge.economy { background: rgba(0,212,255,0.1); color: var(--accent); }
+
+.fare-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.status-pill.open { background: rgba(0,200,83,0.12); color: var(--success); }
+.status-pill.closed { background: rgba(255,82,82,0.12); color: var(--error); }
+.status-pill.close-action { background: rgba(255,171,0,0.12); color: var(--warning); }
+
+.ai-action {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+.ai-action.hold { background: rgba(0,200,83,0.1); color: var(--success); }
+.ai-action.reduce { background: rgba(255,171,0,0.1); color: var(--warning); }
+.ai-action.close-action { background: rgba(255,82,82,0.1); color: var(--error); }
+
+.lf-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lf-bar {
+  width: 60px;
+  height: 5px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.lf-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+  transition: width 0.8s ease;
+}
+
+.lf-fill.high { background: linear-gradient(90deg, var(--warning), var(--error)); }
+
+.lf-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.toggle-btn {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid;
+  text-transform: uppercase;
+}
+
+.toggle-btn.open-btn {
+  background: rgba(0,200,83,0.08);
+  border-color: rgba(0,200,83,0.3);
+  color: var(--success);
+}
+
+.toggle-btn.open-btn:hover { background: rgba(0,200,83,0.18); }
+
+.toggle-btn.close-btn {
+  background: rgba(255,82,82,0.08);
+  border-color: rgba(255,82,82,0.3);
+  color: var(--error);
+}
+
+.toggle-btn.close-btn:hover { background: rgba(255,82,82,0.18); }
+
+/* ─── ROUTE SELECTOR ─── */
+.route-selector-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  background: rgba(0,0,0,0.2);
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+}
+
+.route-selector-bar label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.route-select {
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 12px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.route-select:focus { border-color: var(--accent); }
+.route-select option { background: var(--bg2); }
+
+.route-meta {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+
+.route-meta-item {
+  text-align: right;
+}
+.rmi-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+.rmi-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+.rmi-value.green { color: var(--success); }
+.rmi-value.amber { color: var(--warning); }
+
+/* ─── PRICING FEED ─── */
+.pricing-feed {
+  height: 340px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.feed-entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  transition: background 0.1s;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.feed-entry:hover { background: rgba(255,255,255,0.03); border-color: var(--card-border); }
+
+.feed-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  white-space: nowrap;
+  min-width: 70px;
+}
+
+.feed-flight {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent);
+  min-width: 70px;
+}
+
+.feed-route {
+  font-size: 11px;
+  color: var(--text-muted);
+  min-width: 110px;
+}
+
+.feed-action {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text);
+}
+
+.feed-type {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.feed-type.close { background: rgba(255,82,82,0.12); color: var(--error); }
+.feed-type.match { background: rgba(255,171,0,0.12); color: var(--warning); }
+.feed-type.raise { background: rgba(0,200,83,0.12); color: var(--success); }
+.feed-type.open { background: rgba(0,119,182,0.15); color: var(--secondary); }
+.feed-type.promo { background: rgba(0,212,255,0.1); color: var(--accent); }
+
+/* ─── PRICING LEVERS ─── */
+.lever-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.lever-item { }
+
+.lever-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.lever-name {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+.lever-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.lever-range {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+.lever-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(0,212,255,0.5);
+  transition: box-shadow 0.15s;
+}
+
+.lever-range::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 14px rgba(0,212,255,0.8);
+}
+
+.toggle-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.switch {
+  position: relative;
+  width: 36px; height: 18px;
+  flex-shrink: 0;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.slider-track {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background: rgba(255,255,255,0.1);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.switch input:checked + .slider-track { background: var(--success); }
+
+.slider-track::before {
+  content: '';
+  position: absolute;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: white;
+  top: 3px; left: 3px;
+  transition: transform 0.2s;
+}
+
+.switch input:checked + .slider-track::before { transform: translateX(18px); }
+
+.autonomy-selector {
+  display: flex;
+  gap: 4px;
+}
+
+.auto-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-align: center;
+}
+
+.auto-btn.selected {
+  background: rgba(0,200,83,0.12);
+  border-color: rgba(0,200,83,0.4);
+  color: var(--success);
+}
+
+.auto-btn:hover:not(.selected) { background: var(--card); color: var(--text-muted); }
+
+.price-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.price-input-wrap {
+  position: relative;
+}
+
+.price-input-wrap .pi-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.price-input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--card-border);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 5px 10px;
+  outline: none;
+}
+
+.price-input:focus { border-color: var(--accent); }
+
+/* ─── COMPETITOR TABLE ─── */
+.comp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+
+.comp-table thead th {
+  padding: 8px 10px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--card-border);
+}
+
+.comp-table thead th:first-child { text-align: left; }
+
+.comp-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  transition: background 0.12s;
+}
+
+.comp-table tbody tr:hover { background: rgba(255,255,255,0.03); }
+
+.comp-table td {
+  padding: 9px 10px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.comp-table td:first-child { text-align: left; font-family: 'Inter', sans-serif; font-size: 12px; color: var(--text); font-weight: 500; }
+
+.comp-price { display: inline-block; }
+.comp-price.our { color: var(--accent); font-weight: 700; }
+.comp-price.below { color: var(--warning); }
+.comp-price.above { color: var(--text-dim); }
+.comp-price.lowest { color: var(--error); }
+.check-mark { font-size: 9px; color: var(--warning); vertical-align: super; }
+
+.ai-rec-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: rgba(255,171,0,0.06);
+  border: 1px solid rgba(255,171,0,0.2);
+  border-radius: 8px;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.ai-rec-icon {
+  font-size: 18px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ai-rec-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.ai-rec-text strong { color: var(--warning); font-weight: 700; }
+.ai-rec-text .impact { color: var(--success); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+/* ─── MARGIN COLORS ─── */
+.margin-green { color: var(--success); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.margin-amber { color: var(--warning); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.margin-red { color: var(--error); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+.trend-up { color: var(--success); }
+.trend-flat { color: var(--text-dim); }
+.trend-down { color: var(--error); }
+
+/* ─── CHART CONTAINERS ─── */
+.chart-wrap {
+  position: relative;
+  height: 240px;
+}
+
+.chart-wrap.tall { height: 280px; }
+.chart-wrap.medium { height: 200px; }
+
+/* ─── ANCILLARY ─── */
+.ancillary-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.donut-wrap {
+  position: relative;
+  width: 220px;
+  height: 220px;
+  margin: 0 auto;
+}
+
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.donut-total {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+
+.donut-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+.anc-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.anc-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.anc-dot {
+  width: 8px; height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.anc-name {
+  flex: 1;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.anc-amount {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  min-width: 60px;
+  text-align: right;
+}
+
+.anc-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  min-width: 38px;
+  text-align: right;
+}
+
+.attach-rates {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--card-border);
+}
+
+.attach-header {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+
+.attach-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+
+.attach-item {
+  text-align: center;
+}
+
+.attach-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+
+.attach-name {
+  font-size: 9px;
+  color: var(--text-dim);
+  margin-top: 3px;
+  line-height: 1.3;
+}
+
+/* ─── TOAST ─── */
+#toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 18px;
+  background: var(--bg2);
+  border: 1px solid rgba(0,200,83,0.4);
+  border-radius: 8px;
+  color: var(--success);
+  font-size: 12px;
+  font-weight: 500;
+  z-index: 9999;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+  transform: translateY(100px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+}
+
+#toast.show { transform: translateY(0); opacity: 1; }
+
+/* ─── EXPORT BUTTON ─── */
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(0,119,182,0.1);
+  border: 1px solid rgba(0,119,182,0.35);
+  border-radius: 7px;
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+
+.export-btn:hover {
+  background: rgba(0,119,182,0.2);
+  border-color: rgba(0,119,182,0.6);
+  color: var(--accent);
+}
+
+.apply-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  background: rgba(0,200,83,0.1);
+  border: 1px solid rgba(0,200,83,0.35);
+  border-radius: 7px;
+  color: var(--success);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+
+.apply-btn:hover { background: rgba(0,200,83,0.2); }
+
+/* ─── SUMMARY ROW ─── */
+.fare-summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 10px 14px;
+  background: rgba(0,212,255,0.05);
+  border-top: 1px solid rgba(0,212,255,0.15);
+  border-radius: 0 0 8px 8px;
+  margin-top: 4px;
+}
+
+.fare-sum-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.fare-sum-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.fare-sum-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.fare-sum-val.highlight { color: var(--accent); }
+
+/* ─── MINI METRICS ─── */
+.mini-metrics {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.mm-item {
+  text-align: center;
+}
+.mm-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--success);
+}
+.mm-label {
+  font-size: 9px;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+/* ─── CHART LABELS ─── */
+.chart-legend {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+
+.cl-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.cl-dot {
+  width: 10px; height: 3px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.cl-dot.dashed {
+  background: repeating-linear-gradient(90deg, var(--accent) 0, var(--accent) 4px, transparent 4px, transparent 8px);
+}
+
+/* ─── SECTION CONTAINER ─── */
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+/* ─── LIVE INDICATOR ─── */
+.live-ind {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--success);
+}
+
+.live-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  animation: livePulse 1.5s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+/* ─── TABS ─── */
+.tab-bar {
+  display: flex;
+  gap: 2px;
+  margin-bottom: 16px;
+  background: rgba(0,0,0,0.2);
+  padding: 3px;
+  border-radius: 8px;
+  width: fit-content;
+}
+
+.tab-btn {
+  padding: 5px 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-dim);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.15s;
+  text-transform: uppercase;
+}
+
+.tab-btn.active {
+  background: var(--secondary);
+  color: white;
+}
+
+.tab-btn:hover:not(.active) { background: var(--card); color: var(--text-muted); }
+
+/* SEPARATOR */
+.sep { height: 1px; background: var(--card-border); margin: 4px 0; }
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════
+     SIDEBAR
+═══════════════════════════════════════ -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">AERA AIR</div>
+    <div class="brand-sub">Intelligent Operations Suite</div>
+  </div>
+
+  <div class="sidebar-section-label">Customer</div>
+  <a class="nav-item" href="01-customer-experience.html">
+    <span class="nav-num">01</span><span class="nav-dot"></span>Customer Experience
+  </a>
+  <a class="nav-item" href="02-customer-portal.html">
+    <span class="nav-num">02</span><span class="nav-dot"></span>Customer Portal
+  </a>
+  <a class="nav-item" href="03-mobile-app.html">
+    <span class="nav-num">03</span><span class="nav-dot"></span>Mobile App
+  </a>
+
+  <div class="sidebar-section-label">Intelligence</div>
+  <a class="nav-item" href="04-aera-ai.html">
+    <span class="nav-num">04</span><span class="nav-dot"></span>AERA AI
+  </a>
+  <a class="nav-item" href="05-digital-airport.html">
+    <span class="nav-num">05</span><span class="nav-dot"></span>Digital Airport
+  </a>
+
+  <div class="sidebar-section-label">Operations</div>
+  <a class="nav-item" href="06-operations-control.html">
+    <span class="nav-num">06</span><span class="nav-dot"></span>Operations Control
+  </a>
+  <a class="nav-item" href="07-crew-management.html">
+    <span class="nav-num">07</span><span class="nav-dot"></span>Crew Management
+  </a>
+  <a class="nav-item" href="08-maintenance.html">
+    <span class="nav-num">08</span><span class="nav-dot"></span>Maintenance
+  </a>
+
+  <div class="sidebar-section-label">Revenue</div>
+  <a class="nav-item active" href="09-revenue-management.html">
+    <span class="nav-num">09</span><span class="nav-dot"></span>Revenue Management
+  </a>
+  <a class="nav-item" href="10-network-planning.html">
+    <span class="nav-num">10</span><span class="nav-dot"></span>Network Planning
+  </a>
+
+  <div class="sidebar-section-label">Analytics</div>
+  <a class="nav-item" href="11-customer-360.html">
+    <span class="nav-num">11</span><span class="nav-dot"></span>Customer 360
+  </a>
+  <a class="nav-item" href="12-executive-command.html">
+    <span class="nav-num">12</span><span class="nav-dot"></span>Executive Command
+  </a>
+  <a class="nav-item" href="13-digital-twin.html">
+    <span class="nav-num">13</span><span class="nav-dot"></span>Digital Twin
+  </a>
+</nav>
+
+<!-- ═══════════════════════════════════════
+     MAIN AREA
+═══════════════════════════════════════ -->
+<div id="main">
+
+  <!-- HEADER -->
+  <header id="header">
+    <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle Sidebar">&#9776;</button>
+
+    <div class="header-title">
+      <h1>AERA AIR &mdash; REVENUE MANAGEMENT INTELLIGENCE</h1>
+      <div class="header-sub">AI Pricing Engine v5.2 &nbsp;&bull;&nbsp; 4,847 price changes made today &nbsp;&bull;&nbsp; Real-time dynamic yield optimization</div>
+    </div>
+
+    <div class="header-metrics">
+      <div class="hdr-metric">
+        <div class="hm-label">Revenue Today</div>
+        <div class="hm-value">$1,247,890</div>
+      </div>
+      <div class="hdr-metric">
+        <div class="hm-label">YTD Revenue</div>
+        <div class="hm-value">$287.6M</div>
+      </div>
+    </div>
+
+    <div class="status-badge">
+      <span class="pulse-dot"></span>
+      DYNAMIC PRICING: ACTIVE
+    </div>
+
+    <div class="header-user">
+      <div class="user-avatar">MP</div>
+      <div>
+        <div class="user-name">Michelle Park</div>
+        <div class="user-role">VP Revenue Management</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <main id="content">
+
+    <!-- ═══ SECTION 1: REAL-TIME PRICING DASHBOARD ═══ -->
+    <div>
+      <div class="section-heading">
+        <span class="sh-num">01</span>
+        <h2>Real-Time Pricing Dashboard</h2>
+        <div class="sh-line"></div>
+        <span class="live-ind"><span class="live-dot"></span>Live</span>
+      </div>
+
+      <!-- Route Selector Bar -->
+      <div class="route-selector-bar">
+        <label>Route</label>
+        <select class="route-select" id="routeSelect" onchange="updateRoute()">
+          <option value="DFW-MIA" selected>DFW &rarr; MIA (Dallas &rarr; Miami)</option>
+          <option value="DFW-CUN">DFW &rarr; CUN (Dallas &rarr; Cancun)</option>
+          <option value="DFW-LAX">DFW &rarr; LAX (Dallas &rarr; Los Angeles)</option>
+          <option value="DFW-JFK">DFW &rarr; JFK (Dallas &rarr; New York)</option>
+          <option value="DFW-DEN">DFW &rarr; DEN (Dallas &rarr; Denver)</option>
+          <option value="DFW-ORD">DFW &rarr; ORD (Dallas &rarr; Chicago)</option>
+          <option value="MIA-DEN">MIA &rarr; DEN (Miami &rarr; Denver)</option>
+          <option value="MIA-CUN">MIA &rarr; CUN (Miami &rarr; Cancun)</option>
+        </select>
+
+        <div style="margin-left: 16px; display:flex; gap:8px; align-items:center;">
+          <div style="width:8px;height:8px;border-radius:50%;background:var(--warning);animation:pulse 1.8s infinite;"></div>
+          <span style="font-size:10px;color:var(--warning);font-weight:700;letter-spacing:0.08em;">AI ACTIVE</span>
+        </div>
+
+        <div class="route-meta" id="routeMeta">
+          <div class="route-meta-item">
+            <div class="rmi-label">Total Seats</div>
+            <div class="rmi-value" id="totalSeats">162</div>
+          </div>
+          <div class="route-meta-item">
+            <div class="rmi-label">Booked</div>
+            <div class="rmi-value" id="totalBooked">145</div>
+          </div>
+          <div class="route-meta-item">
+            <div class="rmi-label">Load Factor</div>
+            <div class="rmi-value green" id="totalLF">89.3%</div>
+          </div>
+          <div class="route-meta-item">
+            <div class="rmi-label">Next Dep.</div>
+            <div class="rmi-value amber">06:45 CDT</div>
+          </div>
+        </div>
+
+        <button class="export-btn" onclick="exportReport()" style="margin-left:8px;">&#8681; Export Report</button>
+      </div>
+
+      <!-- Fare Bucket Table -->
+      <div class="card" style="padding: 0; overflow: hidden;">
+        <div style="padding: 14px 18px 10px; border-bottom: 1px solid var(--card-border); display:flex; align-items:center; gap:10px;">
+          <span class="card-title" style="margin:0;">&#127974; Fare Bucket Inventory — DFW&rarr;MIA</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--text-dim);" id="fareFlightNum">AA003 &nbsp;|&nbsp; Jun 3, 2026</span>
+          <div style="margin-left:auto; display:flex; gap:8px; align-items:center;">
+            <span style="font-size:9px;color:var(--text-dim);">AI recommendations:</span>
+            <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(255,171,0,0.12);color:var(--warning);">3 REDUCE</span>
+            <span style="font-size:9px;font-weight:700;padding:2px 8px;border-radius:10px;background:rgba(255,82,82,0.12);color:var(--error);">1 CLOSE</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="fare-table" id="fareTable">
+            <thead>
+              <tr>
+                <th>Class</th>
+                <th>Fare</th>
+                <th>Seats Avail</th>
+                <th>Sold</th>
+                <th>Load Factor</th>
+                <th>Status</th>
+                <th>AI Action</th>
+                <th>Control</th>
+              </tr>
+            </thead>
+            <tbody id="fareTbody">
+              <!-- Filled by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div class="fare-summary" id="fareSummary">
+          <div class="fare-sum-item">
+            <span class="fare-sum-label">Total Capacity:</span>
+            <span class="fare-sum-val" id="sumCapacity">162 seats</span>
+          </div>
+          <div class="fare-sum-item">
+            <span class="fare-sum-label">Booked:</span>
+            <span class="fare-sum-val" id="sumBooked">145 pax</span>
+          </div>
+          <div class="fare-sum-item">
+            <span class="fare-sum-label">Load Factor:</span>
+            <span class="fare-sum-val highlight" id="sumLF">89.3%</span>
+          </div>
+          <div class="fare-sum-item">
+            <span class="fare-sum-label">Avg Fare:</span>
+            <span class="fare-sum-val" id="sumAvgFare">$261.80</span>
+          </div>
+          <div class="fare-sum-item" style="margin-left:auto;">
+            <button class="apply-btn" onclick="applyAI()">&#9889; Apply All AI Recommendations</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Demand Forecast Chart -->
+      <div class="card" style="margin-top:16px;">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+          <div class="card-title" style="margin:0;">&#128200; Demand Forecast &amp; Booking Curve — <span id="forecastRoute" style="color:var(--accent);">DFW&rarr;MIA</span></div>
+          <div class="chart-legend" style="margin-left:auto; margin-bottom:0;">
+            <div class="cl-item"><div class="cl-dot" style="background:var(--accent); height:3px;"></div>Actual Bookings</div>
+            <div class="cl-item"><div class="cl-dot dashed"></div>Forecast</div>
+            <div class="cl-item"><div class="cl-dot" style="background:#475569; height:3px;"></div>LY Same Period</div>
+          </div>
+        </div>
+        <div class="chart-wrap tall">
+          <canvas id="demandChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION 2: DYNAMIC PRICING ENGINE ═══ -->
+    <div>
+      <div class="section-heading">
+        <span class="sh-num">02</span>
+        <h2>Dynamic Pricing Engine</h2>
+        <div class="sh-line"></div>
+        <span class="live-ind"><span class="live-dot"></span>Live Feed</span>
+      </div>
+
+      <div class="grid2">
+        <!-- Live Feed -->
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+            <div class="card-title" style="margin:0;">AI Price Decisions &mdash; Last 60 Minutes</div>
+            <div class="live-ind" style="margin-left:auto;"><span class="live-dot"></span>Auto-updating</div>
+          </div>
+          <div class="pricing-feed" id="pricingFeed">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+
+        <!-- Pricing Levers -->
+        <div class="card">
+          <div class="card-title">&#9965; Pricing Control Levers</div>
+          <div class="lever-panel">
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">Demand Sensitivity</span>
+                <span class="lever-val" id="demandSensVal">80%</span>
+              </div>
+              <input type="range" class="lever-range" min="0" max="100" value="80" oninput="updateLever('demandSensVal', this.value, '%')">
+            </div>
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">Competition Tracking</span>
+              </div>
+              <div class="toggle-switch">
+                <label class="switch">
+                  <input type="checkbox" checked onchange="leverChanged('Competition tracking')">
+                  <span class="slider-track"></span>
+                </label>
+                <span style="font-size:10px;color:var(--success);font-weight:700;">ON &mdash; Monitoring 6 carriers</span>
+              </div>
+            </div>
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">Scarcity Pricing Trigger (LF Threshold)</span>
+                <span class="lever-val" id="scarcityVal">40%</span>
+              </div>
+              <input type="range" class="lever-range" min="10" max="90" value="40" oninput="updateLever('scarcityVal', this.value, '%')">
+            </div>
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">Price Ceiling / Floor — Economy</span>
+              </div>
+              <div class="price-inputs">
+                <div class="price-input-wrap">
+                  <div class="pi-label">Max Ceiling</div>
+                  <input class="price-input" type="text" value="$689" onchange="leverChanged('Economy price ceiling')">
+                </div>
+                <div class="price-input-wrap">
+                  <div class="pi-label">Min Floor</div>
+                  <input class="price-input" type="text" value="$99" onchange="leverChanged('Economy price floor')">
+                </div>
+              </div>
+            </div>
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">Price Ceiling / Floor — Business</span>
+              </div>
+              <div class="price-inputs">
+                <div class="price-input-wrap">
+                  <div class="pi-label">Max Ceiling</div>
+                  <input class="price-input" type="text" value="$1,289" onchange="leverChanged('Business price ceiling')">
+                </div>
+                <div class="price-input-wrap">
+                  <div class="pi-label">Min Floor</div>
+                  <input class="price-input" type="text" value="$349" onchange="leverChanged('Business price floor')">
+                </div>
+              </div>
+            </div>
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">AI Autonomy Level</span>
+              </div>
+              <div class="autonomy-selector">
+                <button class="auto-btn" onclick="setAutonomy(this)">Suggest Only</button>
+                <button class="auto-btn" onclick="setAutonomy(this)">Semi-Auto</button>
+                <button class="auto-btn selected" onclick="setAutonomy(this)">Full Auto</button>
+              </div>
+            </div>
+
+            <div class="lever-item">
+              <div class="lever-header">
+                <span class="lever-name">Override Sensitivity</span>
+                <span class="lever-val" id="overrideVal">65%</span>
+              </div>
+              <input type="range" class="lever-range" min="0" max="100" value="65" oninput="updateLever('overrideVal', this.value, '%')">
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION 3: COMPETITOR MONITORING ═══ -->
+    <div>
+      <div class="section-heading">
+        <span class="sh-num">03</span>
+        <h2>Competitor Price Monitoring</h2>
+        <div class="sh-line"></div>
+        <span style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">Updated 14:34:12 CDT</span>
+      </div>
+
+      <div class="card">
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px;">
+          <div class="card-title" style="margin:0;">&#128202; Market Position by Route</div>
+          <div style="margin-left:auto; display:flex; gap:12px; font-size:10px; color:var(--text-dim);">
+            <span><span style="color:var(--warning);font-weight:700;">&#10003;</span> = Below AERA</span>
+            <span><span style="color:var(--error);font-weight:700;">&#9650;</span> = AERA Most Expensive</span>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="comp-table" id="compTable">
+            <thead>
+              <tr>
+                <th onclick="sortComp(0)" style="text-align:left;cursor:pointer;">Route &#8597;</th>
+                <th style="color:var(--accent);">AERA</th>
+                <th>Spirit</th>
+                <th>Southwest</th>
+                <th>United</th>
+                <th>Delta</th>
+                <th>American</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DFW &rarr; MIA</td>
+                <td><span class="comp-price our">$189</span></td>
+                <td><span class="comp-price below">$149&#10003;</span></td>
+                <td><span class="comp-price below">$179&#10003;</span></td>
+                <td><span class="comp-price above">$219</span></td>
+                <td><span class="comp-price above">$234</span></td>
+                <td><span class="comp-price above">$227</span></td>
+              </tr>
+              <tr>
+                <td>DFW &rarr; CUN</td>
+                <td><span class="comp-price our">$249</span></td>
+                <td><span class="comp-price below">$229&#10003;</span></td>
+                <td><span class="comp-price above">&mdash;</span></td>
+                <td><span class="comp-price above">$289</span></td>
+                <td><span class="comp-price above">$279</span></td>
+                <td><span class="comp-price below">$269&#10003;</span></td>
+              </tr>
+              <tr>
+                <td>DFW &rarr; LAX</td>
+                <td><span class="comp-price our">$179</span></td>
+                <td><span class="comp-price below">$159&#10003;</span></td>
+                <td><span class="comp-price below">$169&#10003;</span></td>
+                <td><span class="comp-price above">$199</span></td>
+                <td><span class="comp-price above">$209</span></td>
+                <td><span class="comp-price above">$199</span></td>
+              </tr>
+              <tr>
+                <td>DFW &rarr; JFK</td>
+                <td><span class="comp-price our">$249</span></td>
+                <td><span class="comp-price below">$199&#10003;</span></td>
+                <td><span class="comp-price below">$229&#10003;</span></td>
+                <td><span class="comp-price below">$239&#10003;</span></td>
+                <td><span class="comp-price above">$259</span></td>
+                <td><span class="comp-price above">$244</span></td>
+              </tr>
+              <tr>
+                <td>DFW &rarr; DEN</td>
+                <td><span class="comp-price our">$149</span></td>
+                <td><span class="comp-price below">$129&#10003;</span></td>
+                <td><span class="comp-price below">$139&#10003;</span></td>
+                <td><span class="comp-price above">$169</span></td>
+                <td><span class="comp-price above">$179</span></td>
+                <td><span class="comp-price above">$169</span></td>
+              </tr>
+              <tr>
+                <td>DFW &rarr; ORD</td>
+                <td><span class="comp-price our">$169</span></td>
+                <td><span class="comp-price below">$149&#10003;</span></td>
+                <td><span class="comp-price below">$159&#10003;</span></td>
+                <td><span class="comp-price above">$189</span></td>
+                <td><span class="comp-price above">$199</span></td>
+                <td><span class="comp-price above">$184</span></td>
+              </tr>
+              <tr>
+                <td>MIA &rarr; DEN</td>
+                <td><span class="comp-price our">$219</span></td>
+                <td><span class="comp-price below">$189&#10003;</span></td>
+                <td><span class="comp-price above">&mdash;</span></td>
+                <td><span class="comp-price above">$249</span></td>
+                <td><span class="comp-price above">$239</span></td>
+                <td><span class="comp-price above">$229</span></td>
+              </tr>
+              <tr>
+                <td>MIA &rarr; CUN</td>
+                <td><span class="comp-price our">$189</span></td>
+                <td><span class="comp-price below">$169&#10003;</span></td>
+                <td><span class="comp-price above">&mdash;</span></td>
+                <td><span class="comp-price above">$209</span></td>
+                <td><span class="comp-price above">$219</span></td>
+                <td><span class="comp-price above">$199</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="ai-rec-box">
+          <span class="ai-rec-icon">&#129504;</span>
+          <div class="ai-rec-text">
+            <strong>AI Recommendation:</strong> DFW&rarr;MIA — Spirit is <strong>21% below</strong> AERA's L fare.
+            Consider adjusting L fare <strong>$169&rarr;$149</strong> on off-peak departures (06:45, 11:20 CDT).
+            Estimated revenue impact: <span class="impact">+$8,400/week</span> via volume recapture.
+            DFW&rarr;JFK: 3 of 5 competitors below AERA — <strong>high recapture opportunity</strong> at $229 match.
+            <span class="impact">+$12,200/week</span> projected.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION 4: ROUTE PROFITABILITY ═══ -->
+    <div>
+      <div class="section-heading">
+        <span class="sh-num">04</span>
+        <h2>Route Profitability Analyzer</h2>
+        <div class="sh-line"></div>
+        <span style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">RASM / CASM in $ per ASM</span>
+      </div>
+
+      <div class="grid2">
+        <!-- Table -->
+        <div class="card">
+          <div class="card-title">&#128176; Route Economics &mdash; Week of May 26</div>
+          <div style="overflow-x:auto;">
+            <table class="data-table" id="profitTable">
+              <thead>
+                <tr>
+                  <th onclick="sortProfit(0)">Route &#8597;</th>
+                  <th onclick="sortProfit(1)" style="text-align:right;">Flt/Wk &#8597;</th>
+                  <th onclick="sortProfit(2)" style="text-align:right;">Avg Pax &#8597;</th>
+                  <th onclick="sortProfit(3)" style="text-align:right;">RASM &#8597;</th>
+                  <th onclick="sortProfit(4)" style="text-align:right;">CASM &#8597;</th>
+                  <th onclick="sortProfit(5)" style="text-align:right;">Margin &#8597;</th>
+                  <th onclick="sortProfit(6)" style="text-align:right;">Load % &#8597;</th>
+                  <th style="text-align:center;">Trend</th>
+                </tr>
+              </thead>
+              <tbody id="profitTbody">
+                <!-- Filled by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Horizontal Bar Chart -->
+        <div class="card">
+          <div class="card-title">&#128202; Route Margin Comparison</div>
+          <div class="chart-wrap tall">
+            <canvas id="routeMarginChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION 5: ANCILLARY REVENUE ═══ -->
+    <div>
+      <div class="section-heading">
+        <span class="sh-num">05</span>
+        <h2>Ancillary Revenue Engine</h2>
+        <div class="sh-line"></div>
+        <span style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">Today's ancillary: <span style="color:var(--success);font-weight:700;">$187,420</span></span>
+      </div>
+
+      <div class="card">
+        <div class="ancillary-grid">
+          <!-- Donut -->
+          <div>
+            <div class="donut-wrap">
+              <canvas id="ancillaryChart" width="220" height="220"></canvas>
+              <div class="donut-center">
+                <div class="donut-total">$187K</div>
+                <div class="donut-label">Today</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown -->
+          <div>
+            <div style="font-size:9px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;">Revenue Breakdown</div>
+            <div class="anc-breakdown" id="ancBreakdown">
+              <!-- Filled by JS -->
+            </div>
+
+            <div class="attach-rates">
+              <div class="attach-header">Ancillary Attach Rates &mdash; Per Passenger</div>
+              <div class="attach-grid">
+                <div class="attach-item">
+                  <div class="attach-pct">67%</div>
+                  <div class="attach-name">Any Ancillary</div>
+                </div>
+                <div class="attach-item">
+                  <div class="attach-pct">58%</div>
+                  <div class="attach-name">Bag Fee</div>
+                </div>
+                <div class="attach-item">
+                  <div class="attach-pct" style="color:var(--warning);">34%</div>
+                  <div class="attach-name">2+ Ancillaries</div>
+                </div>
+                <div class="attach-item">
+                  <div class="attach-pct" style="color:var(--warning);">28%</div>
+                  <div class="attach-name">Insurance</div>
+                </div>
+                <div class="attach-item">
+                  <div class="attach-pct" style="color:var(--error);">11%</div>
+                  <div class="attach-name">Seat Upgrade</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ai-rec-box" style="margin-top:14px;">
+              <span class="ai-rec-icon">&#9889;</span>
+              <div class="ai-rec-text">
+                <strong>Top Upsell Opportunity:</strong> Increase seat upgrade attach rate from
+                <strong>11% &rarr; 15%</strong> → projected <span class="impact">+$4.2M annual revenue</span>.
+                Recommend A/B testing dynamic seat pricing at <strong>$69&ndash;$89</strong> vs current static $89.
+                Highest leverage segment: DFW&rarr;MIA business corridor passengers booking Y class within D-14.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SECTION 6: YIELD MANAGEMENT KPIs ═══ -->
+    <div>
+      <div class="section-heading">
+        <span class="sh-num">06</span>
+        <h2>Yield Management KPIs</h2>
+        <div class="sh-line"></div>
+        <span style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">YTD vs Prior Year Comparison</span>
+      </div>
+
+      <div class="grid4">
+        <div class="kpi-card">
+          <div class="kpi-label">RASM</div>
+          <div style="font-size:9px;color:var(--text-dim);margin-bottom:8px;font-family:'JetBrains Mono',monospace;">Revenue / Available Seat Mile</div>
+          <div class="kpi-value">$0.138</div>
+          <div class="kpi-delta up">&#9650; +2.1% YoY</div>
+          <div class="kpi-sub">vs $0.135 prior year</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">CASM</div>
+          <div style="font-size:9px;color:var(--text-dim);margin-bottom:8px;font-family:'JetBrains Mono',monospace;">Cost / Available Seat Mile</div>
+          <div class="kpi-value">$0.121</div>
+          <div class="kpi-delta up">&#9660; &minus;0.8% YoY</div>
+          <div class="kpi-sub">vs $0.122 prior year</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Yield</div>
+          <div style="font-size:9px;color:var(--text-dim);margin-bottom:8px;font-family:'JetBrains Mono',monospace;">Revenue / Revenue Pax Mile</div>
+          <div class="kpi-value">$0.164</div>
+          <div class="kpi-delta up">&#9650; +3.4% YoY</div>
+          <div class="kpi-sub">vs $0.159 prior year</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Rev / Passenger</div>
+          <div style="font-size:9px;color:var(--text-dim);margin-bottom:8px;font-family:'JetBrains Mono',monospace;">Total Revenue per Boarding</div>
+          <div class="kpi-value">$168.40</div>
+          <div class="kpi-delta up">&#9650; +8.2% YoY</div>
+          <div class="kpi-sub">vs $155.60 prior year</div>
+        </div>
+      </div>
+
+      <!-- Trend Chart -->
+      <div class="card" style="margin-top:16px;">
+        <div class="card-title">&#128200; Monthly Revenue KPI Trends &mdash; YTD 2026</div>
+        <div class="chart-wrap">
+          <canvas id="kpiTrendChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Toast -->
+<div id="toast">
+  <span id="toastIcon">&#10003;</span>
+  <span id="toastMsg">Action completed successfully</span>
+</div>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════ -->
+<script>
+
+/* ── SIDEBAR TOGGLE ── */
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const mn = document.getElementById('main');
+  sb.classList.toggle('collapsed');
+  mn.classList.toggle('full');
+}
+
+/* ── TOAST ── */
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  const ico = document.getElementById('toastIcon');
+  const tm = document.getElementById('toastMsg');
+  tm.textContent = msg;
+  if (type === 'success') {
+    t.style.borderColor = 'rgba(0,200,83,0.4)';
+    t.style.color = 'var(--success)';
+    ico.textContent = '✓';
+  } else if (type === 'info') {
+    t.style.borderColor = 'rgba(0,212,255,0.4)';
+    t.style.color = 'var(--accent)';
+    ico.textContent = '⚡';
+  } else {
+    t.style.borderColor = 'rgba(255,171,0,0.4)';
+    t.style.color = 'var(--warning)';
+    ico.textContent = '⚠';
+  }
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+/* ── FARE BUCKET DATA ── */
+const fareData = {
+  'DFW-MIA': {
+    seats: 162, booked: 145, avgFare: 261.80, flightNum: 'AA003 | Jun 3, 2026',
+    buckets: [
+      { cls:'J', name:'Business Full', fare:689, avail:4, sold:8, lf:66.7, status:'OPEN', action:'Hold', biz:true },
+      { cls:'C', name:'Business Flex', fare:549, avail:2, sold:10, lf:null, status:'OPEN', action:'Reduce', biz:true },
+      { cls:'D', name:'Business Saver', fare:469, avail:0, sold:8, lf:null, status:'CLOSED', action:'—', biz:true },
+      { cls:'Y', name:'Full Economy', fare:389, avail:8, sold:12, lf:60, status:'OPEN', action:'Hold', biz:false },
+      { cls:'B', name:'Economy Flex', fare:329, avail:6, sold:18, lf:null, status:'OPEN', action:'Hold', biz:false },
+      { cls:'M', name:'Economy Plus', fare:289, avail:4, sold:22, lf:null, status:'OPEN', action:'Reduce', biz:false },
+      { cls:'K', name:'Economy Std', fare:249, avail:3, sold:28, lf:null, status:'OPEN', action:'Reduce', biz:false },
+      { cls:'H', name:'Economy Lite', fare:219, avail:2, sold:34, lf:null, status:'CLOSE', action:'Close', biz:false },
+      { cls:'Q', name:'Saver Plus', fare:189, avail:0, sold:41, lf:null, status:'CLOSED', action:'—', biz:false },
+      { cls:'V', name:'Saver', fare:169, avail:0, sold:38, lf:null, status:'CLOSED', action:'—', biz:false },
+      { cls:'L', name:'Saver Basic', fare:149, avail:0, sold:28, lf:null, status:'CLOSED', action:'—', biz:false },
+    ]
+  },
+  'DFW-CUN': {
+    seats: 179, booked: 163, avgFare: 298.50, flightNum: 'AA201 | Jun 8, 2026',
+    buckets: [
+      { cls:'J', name:'Business Full', fare:789, avail:3, sold:10, lf:71.4, status:'OPEN', action:'Hold', biz:true },
+      { cls:'C', name:'Business Flex', fare:649, avail:4, sold:8, lf:null, status:'OPEN', action:'Hold', biz:true },
+      { cls:'D', name:'Business Saver', fare:549, avail:0, sold:9, lf:null, status:'CLOSED', action:'—', biz:true },
+      { cls:'Y', name:'Full Economy', fare:449, avail:10, sold:15, lf:65, status:'OPEN', action:'Hold', biz:false },
+      { cls:'B', name:'Economy Flex', fare:379, avail:8, sold:22, lf:null, status:'OPEN', action:'Hold', biz:false },
+      { cls:'M', name:'Economy Plus', fare:329, avail:5, sold:28, lf:null, status:'OPEN', action:'Reduce', biz:false },
+      { cls:'K', name:'Economy Std', fare:289, avail:2, sold:35, lf:null, status:'OPEN', action:'Reduce', biz:false },
+      { cls:'H', name:'Economy Lite', fare:249, avail:0, sold:44, lf:null, status:'CLOSED', action:'—', biz:false },
+      { cls:'Q', name:'Saver Plus', fare:229, avail:0, sold:38, lf:null, status:'CLOSED', action:'—', biz:false },
+      { cls:'V', name:'Saver', fare:199, avail:0, sold:32, lf:null, status:'CLOSED', action:'—', biz:false },
+      { cls:'L', name:'Saver Basic', fare:169, avail:0, sold:14, lf:null, status:'CLOSED', action:'—', biz:false },
+    ]
+  },
+  'DFW-LAX': {
+    seats: 160, booked: 125, avgFare: 218.40, flightNum: 'AA301 | Jun 1, 2026',
+    buckets: [
+      { cls:'J', name:'Business Full', fare:689, avail:6, sold:6, lf:50, status:'OPEN', action:'Hold', biz:true },
+      { cls:'C', name:'Business Flex', fare:549, avail:4, sold:7, lf:null, status:'OPEN', action:'Hold', biz:true },
+      { cls:'D', name:'Business Saver', fare:469, avail:2, sold:5, lf:null, status:'OPEN', action:'Hold', biz:true },
+      { cls:'Y', name:'Full Economy', fare:349, avail:14, sold:10, lf:45, status:'OPEN', action:'Hold', biz:false },
+      { cls:'B', name:'Economy Flex', fare:299, avail:10, sold:16, lf:null, status:'OPEN', action:'Hold', biz:false },
+      { cls:'M', name:'Economy Plus', fare:259, avail:8, sold:19, lf:null, status:'OPEN', action:'Hold', biz:false },
+      { cls:'K', name:'Economy Std', fare:219, avail:6, sold:22, lf:null, status:'OPEN', action:'Reduce', biz:false },
+      { cls:'H', name:'Economy Lite', fare:189, avail:4, sold:28, lf:null, status:'OPEN', action:'Reduce', biz:false },
+      { cls:'Q', name:'Saver Plus', fare:169, avail:2, sold:30, lf:null, status:'OPEN', action:'Hold', biz:false },
+      { cls:'V', name:'Saver', fare:149, avail:0, sold:24, lf:null, status:'CLOSED', action:'—', biz:false },
+      { cls:'L', name:'Saver Basic', fare:129, avail:0, sold:14, lf:null, status:'CLOSED', action:'—', biz:false },
+    ]
+  }
+};
+
+/* ── RENDER FARE TABLE ── */
+let currentRoute = 'DFW-MIA';
+let fareStates = {};
+
+function renderFareTable(route) {
+  const data = fareData[route] || fareData['DFW-MIA'];
+  const tbody = document.getElementById('fareTbody');
+  tbody.innerHTML = '';
+
+  if (!fareStates[route]) {
+    fareStates[route] = {};
+    data.buckets.forEach(b => {
+      fareStates[route][b.cls] = b.status;
+    });
+  }
+
+  data.buckets.forEach(b => {
+    const curStatus = fareStates[route][b.cls];
+    const isClosed = (curStatus === 'CLOSED');
+    const isCloseAction = (curStatus === 'CLOSE');
+
+    const rowClass = (b.action === 'Reduce' || isCloseAction) ? 'highlight-amber' : (b.action === 'Hold' && !isClosed ? 'highlight-green' : '');
+
+    const actionHtml = b.action === '—' ? '<span style="color:var(--text-dim);">—</span>'
+      : b.action === 'Hold' ? `<span class="ai-action hold">Hold</span>`
+      : b.action === 'Reduce' ? `<span class="ai-action reduce">Reduce</span>`
+      : b.action === 'Close' ? `<span class="ai-action close-action">Close</span>` : '';
+
+    const statusHtml = isClosed
+      ? `<span class="status-pill closed">Closed</span>`
+      : isCloseAction
+      ? `<span class="status-pill close-action">⚠ Close</span>`
+      : `<span class="status-pill open">Open</span>`;
+
+    const lfHtml = b.lf != null
+      ? `<div class="lf-bar-wrap"><div class="lf-bar"><div class="lf-fill ${b.lf>80?'high':''}" style="width:${b.lf}%"></div></div><span class="lf-num">${b.lf}%</span></div>`
+      : `<span style="color:var(--text-dim);font-size:11px;">—</span>`;
+
+    const ctrlHtml = isClosed
+      ? `<button class="toggle-btn open-btn" onclick="toggleBucket('${route}','${b.cls}','open')">Open</button>`
+      : `<button class="toggle-btn close-btn" onclick="toggleBucket('${route}','${b.cls}','close')">Close</button>`;
+
+    const clsBadge = b.biz
+      ? `<span class="class-badge business">${b.cls}</span>`
+      : `<span class="class-badge economy">${b.cls}</span>`;
+
+    tbody.innerHTML += `
+      <tr class="${rowClass}" id="row-${b.cls}">
+        <td>${clsBadge} <span style="font-size:10px;color:var(--text-dim);margin-left:4px;">${b.name}</span></td>
+        <td><span class="fare-price ${isClosed?'style="opacity:0.5"':''}">${isClosed?'<span style="opacity:0.5">':''}$${b.fare}${isClosed?'</span>':''}</span></td>
+        <td class="mono" style="text-align:center;">${isClosed?'<span style="color:var(--error);">0</span>':`<strong style="color:var(--success);">${b.avail}</strong>`}</td>
+        <td class="num">${b.sold}</td>
+        <td>${lfHtml}</td>
+        <td>${statusHtml}</td>
+        <td>${actionHtml}</td>
+        <td>${ctrlHtml}</td>
+      </tr>`;
+  });
+
+  document.getElementById('totalSeats').textContent = data.seats;
+  document.getElementById('totalBooked').textContent = data.booked;
+  document.getElementById('totalLF').textContent = ((data.booked/data.seats)*100).toFixed(1)+'%';
+  document.getElementById('fareFlightNum').textContent = data.flightNum;
+  document.getElementById('sumCapacity').textContent = data.seats + ' seats';
+  document.getElementById('sumBooked').textContent = data.booked + ' pax';
+  document.getElementById('sumLF').textContent = ((data.booked/data.seats)*100).toFixed(1)+'%';
+  document.getElementById('sumAvgFare').textContent = '$' + data.avgFare.toFixed(2);
+  document.getElementById('forecastRoute').textContent = route.replace('-','→');
+}
+
+function toggleBucket(route, cls, action) {
+  if (!fareStates[route]) fareStates[route] = {};
+  if (action === 'open') {
+    fareStates[route][cls] = 'OPEN';
+    showToast(`Fare class ${cls} opened — revenue engine updated`, 'success');
+  } else {
+    fareStates[route][cls] = 'CLOSED';
+    showToast(`Fare class ${cls} closed — affects 24 upcoming flights`, 'info');
+  }
+  renderFareTable(route);
+}
+
+function updateRoute() {
+  const sel = document.getElementById('routeSelect');
+  currentRoute = sel.value;
+  renderFareTable(currentRoute);
+  updateDemandChart(currentRoute);
+  showToast(`Route switched to ${currentRoute} — data refreshed`, 'info');
+}
+
+/* ── DEMAND FORECAST CHART ── */
+let demandChart;
+
+function buildDemandChart() {
+  const ctx = document.getElementById('demandChart').getContext('2d');
+  const labels = ['D-90','D-80','D-70','D-60','D-50','D-45','D-40','D-35','D-30','D-25','D-21','D-18','D-14','D-12','D-10','D-9','D-8','D-7','D-6','D-5','D-4','D-3','D-2','D-1'];
+
+  const actual =   [12, 18, 28, 38, 48, 56, 62, 68, 75, 82, 87, 92, 98, 103, 107, 112, 116, 119, 122, 127, 133, 139, 144, 145];
+  const forecast = [null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,147,149,152,155,158,162];
+  const forecastFull = [...actual.map((_,i)=>i<18?null:actual[i]), 147,149,152,155,158,162];
+  const forecastPlot = actual.map((v,i)=>i===actual.length-1?v:null).concat([147,149,152,155,158,162]);
+  const lastYear =   [10, 14, 22, 31, 40, 46, 52, 58, 64, 70, 74, 78, 83, 87, 90, 94, 97, 101, 104, 108, 113, 118, 122, 124];
+
+  const fcLabels = [...labels,'D+1','D+2','D+3','D+4','D+5','D+6'];
+  const fcActual = [...actual, null,null,null,null,null,null];
+  const fcForecast = [...actual.map((v,i)=>i<actual.length-1?null:v), 147,149,152,155,158,162];
+  const fcLY = [...lastYear, null,null,null,null,null,null];
+
+  demandChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: fcLabels,
+      datasets: [
+        {
+          label: 'Actual Bookings',
+          data: fcActual,
+          borderColor: '#00D4FF',
+          backgroundColor: 'rgba(0,212,255,0.06)',
+          borderWidth: 2,
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          fill: true,
+          tension: 0.4
+        },
+        {
+          label: 'Forecast',
+          data: fcForecast,
+          borderColor: '#00D4FF',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [6, 4],
+          pointRadius: 2,
+          pointHoverRadius: 5,
+          fill: false,
+          tension: 0.4
+        },
+        {
+          label: 'Last Year',
+          data: fcLY,
+          borderColor: '#475569',
+          backgroundColor: 'transparent',
+          borderWidth: 1.5,
+          pointRadius: 1,
+          fill: false,
+          tension: 0.4
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode:'index', intersect:false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.95)',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#94A3B8',
+          bodyColor: '#F1F5F9',
+          padding: 10,
+          callbacks: {
+            label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y != null ? ctx.parsed.y + ' bookings' : '—'}`
+          }
+        },
+        annotation: {}
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+          ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 }, maxTicksLimit: 12 }
+        },
+        y: {
+          min: 0, max: 175,
+          grid: { color: 'rgba(255,255,255,0.04)', drawBorder: false },
+          ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 }, callback: v => v }
+        }
+      }
+    }
+  });
+}
+
+function updateDemandChart(route) {
+  if (!demandChart) return;
+  const offsets = { 'DFW-MIA':0, 'DFW-CUN':8, 'DFW-LAX':-5, 'DFW-JFK':3, 'DFW-DEN':-10, 'DFW-ORD':-20, 'MIA-DEN':-15, 'MIA-CUN':5 };
+  const off = offsets[route] || 0;
+  const base = [12,18,28,38,48,56,62,68,75,82,87,92,98,103,107,112,116,119,122,127,133,139,144,145];
+  const newActual = base.map(v => Math.max(0,v+off+Math.round((Math.random()-0.5)*4)));
+  newActual.push(null,null,null,null,null,null);
+  const last = newActual.filter(v=>v!=null).pop();
+  const newForecast = Array(24).fill(null);
+  newForecast.push(last+2,last+4,last+6,last+8,last+10,last+12);
+  demandChart.data.datasets[0].data = newActual;
+  demandChart.data.datasets[1].data = newForecast;
+  demandChart.update();
+}
+
+/* ── PRICING FEED ── */
+const feedEntries = [
+  { time:'14:32:47', flight:'AA003', route:'DFW→MIA', action:'Fare H $219 → <strong>CLOSED</strong> (LF reached 78%)', type:'close' },
+  { time:'14:31:22', flight:'AA201', route:'DFW→CUN', action:'Fare Q reopened $269 → <strong>$249</strong> (competition match)', type:'match' },
+  { time:'14:29:55', flight:'AA001', route:'DFW→MIA', action:'Fare Y raised <strong>$389 → $419</strong> (scarcity +4 seats)', type:'raise' },
+  { time:'14:28:11', flight:'AA301', route:'DFW→LAX', action:'Business C opened <strong>2 seats</strong> (upgrade bid accepted)', type:'open' },
+  { time:'14:25:04', flight:'AA401', route:'DFW→JFK', action:'Promo fare activated: <strong>$169</strong> (demand lag trigger)', type:'promo' },
+  { time:'14:23:51', flight:'AA502', route:'DFW→DEN', action:'Fare K <strong>closed</strong> — LF threshold 82% exceeded', type:'close' },
+  { time:'14:22:18', flight:'AA103', route:'MIA→DEN', action:'Fare M adjusted $289 → <strong>$269</strong> (leisure demand shift)', type:'match' },
+  { time:'14:20:44', flight:'AA003', route:'DFW→MIA', action:'Business J raised <strong>$689 → $729</strong> (last 4 seats scarcity)', type:'raise' },
+  { time:'14:19:02', flight:'AA601', route:'DFW→ORD', action:'Saver L opened — 8 seats released (D-21 demand miss)', type:'open' },
+  { time:'14:17:33', flight:'AA201', route:'DFW→CUN', action:'Fare B <strong>closed</strong> — June 8 flight now >90% LF', type:'close' },
+  { time:'14:15:11', flight:'AA701', route:'MIA→CUN', action:'Weekend promo $189 → <strong>$169</strong> (compete Spirit $169)', type:'promo' },
+  { time:'14:13:58', flight:'AA002', route:'DFW→MIA', action:'Fare Y raised <strong>$389 → $409</strong> (morning peak demand)', type:'raise' },
+  { time:'14:12:07', flight:'AA301', route:'DFW→LAX', action:'Fare H adjusted $219 → <strong>$199</strong> (Southwest match)', type:'match' },
+  { time:'14:10:55', flight:'AA401', route:'DFW→JFK', action:'Business C <strong>2 seats released</strong> from upgrade pool', type:'open' },
+  { time:'14:09:18', flight:'AA502', route:'DFW→DEN', action:'Fare V reopened — 4 seats (group booking cancelled)', type:'open' },
+  { time:'14:07:44', flight:'AA103', route:'MIA→DEN', action:'Fare Q <strong>closed</strong> — LF 79% on Jun 6 flight', type:'close' },
+  { time:'14:05:32', flight:'AA601', route:'DFW→ORD', action:'Corporate hold 18 seats released to GDS (deal expired)', type:'open' },
+  { time:'14:03:17', flight:'AA003', route:'DFW→MIA', action:'Ancillary upsell flag: <strong>J upgrade offer $349</strong> sent', type:'promo' },
+  { time:'14:01:49', flight:'AA201', route:'DFW→CUN', action:'Fare M raised $329 → <strong>$349</strong> (Memorial Day surge)', type:'raise' },
+  { time:'13:59:22', flight:'AA701', route:'MIA→CUN', action:'Fare K <strong>closed</strong> — approaching sellout 88% LF', type:'close' },
+  { time:'13:57:04', flight:'AA001', route:'DFW→MIA', action:'Competition alert: Delta -$30 on Jun 3. Hold fare.', type:'match' },
+  { time:'13:54:38', flight:'AA401', route:'DFW→JFK', action:'Fare H adjusted $219 → <strong>$229</strong> (demand surge D-5)', type:'raise' },
+  { time:'13:52:15', flight:'AA301', route:'DFW→LAX', action:'L fare opened — 6 seats (yield vs load optimization)', type:'open' },
+  { time:'13:49:54', flight:'AA502', route:'DFW→DEN', action:'Fare B <strong>closed</strong> — D-3 cabin 91% full', type:'close' },
+  { time:'13:47:29', flight:'AA103', route:'MIA→DEN', action:'Promo AA Summer Pass applied: <strong>-12%</strong> base fare', type:'promo' },
+];
+
+function renderFeed() {
+  const feed = document.getElementById('pricingFeed');
+  feed.innerHTML = '';
+  feedEntries.forEach(e => {
+    const labels = { close:'CLOSE', match:'MATCH', raise:'RAISE', open:'OPEN', promo:'PROMO' };
+    feed.innerHTML += `
+      <div class="feed-entry">
+        <span class="feed-time">${e.time}</span>
+        <span class="feed-flight">${e.flight}</span>
+        <span class="feed-route">${e.route}</span>
+        <span class="feed-action">${e.action}</span>
+        <span class="feed-type ${e.type}">${labels[e.type]}</span>
+      </div>`;
+  });
+}
+
+/* ── PRICING LEVER HANDLERS ── */
+function updateLever(id, val, suffix) {
+  document.getElementById(id).textContent = val + suffix;
+  showToast(`Pricing parameter updated — affects 24 upcoming flights`, 'info');
+}
+
+function leverChanged(name) {
+  showToast(`${name} updated — AI engine recalibrating`, 'info');
+}
+
+function setAutonomy(btn) {
+  document.querySelectorAll('.auto-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  showToast(`AI autonomy set to: ${btn.textContent}`, 'success');
+}
+
+function applyAI() {
+  showToast('All AI recommendations applied — 3 fares updated', 'success');
+}
+
+function exportReport() {
+  showToast('Revenue report exported — PDF sent to michelle.park@aeraair.com', 'success');
+}
+
+/* ── ROUTE PROFITABILITY TABLE ── */
+const profitData = [
+  { route:'DFW→MIA', flights:28, pax:148, rasm:0.142, casm:0.118, margin:18.7, lf:89.3, trend:'↑' },
+  { route:'DFW→CUN', flights:14, pax:163, rasm:0.159, casm:0.124, margin:24.3, lf:91.2, trend:'↑↑' },
+  { route:'DFW→LAX', flights:14, pax:126, rasm:0.131, casm:0.121, margin:7.8, lf:78.4, trend:'→' },
+  { route:'DFW→JFK', flights:14, pax:138, rasm:0.138, casm:0.119, margin:14.1, lf:85.7, trend:'↑' },
+  { route:'DFW→DEN', flights:21, pax:132, rasm:0.128, casm:0.114, margin:12.3, lf:82.1, trend:'→' },
+  { route:'MIA→DEN', flights:7,  pax:124, rasm:0.122, casm:0.117, margin:4.4,  lf:76.8, trend:'↓' },
+  { route:'DFW→ORD', flights:14, pax:118, rasm:0.118, casm:0.115, margin:2.8,  lf:74.2, trend:'↓↓' },
+  { route:'DFW→BOS', flights:7,  pax:134, rasm:0.134, casm:0.116, margin:15.6, lf:83.9, trend:'↑' },
+];
+
+let profitSortCol = -1, profitSortAsc = true;
+
+function renderProfitTable(data) {
+  const tbody = document.getElementById('profitTbody');
+  tbody.innerHTML = '';
+  data.forEach(r => {
+    const mClass = r.margin >= 15 ? 'margin-green' : r.margin >= 5 ? 'margin-amber' : 'margin-red';
+    const tClass = r.trend.includes('↑') ? 'trend-up' : r.trend.includes('↓') ? 'trend-down' : 'trend-flat';
+    tbody.innerHTML += `
+      <tr>
+        <td style="color:var(--text);font-weight:500;">${r.route}</td>
+        <td class="num">${r.flights}</td>
+        <td class="num">${r.pax}</td>
+        <td class="num">$${r.rasm.toFixed(3)}</td>
+        <td class="num">$${r.casm.toFixed(3)}</td>
+        <td class="num"><span class="${mClass}">${r.margin.toFixed(1)}%</span></td>
+        <td class="num">${r.lf.toFixed(1)}%</td>
+        <td style="text-align:center;font-size:14px;" class="${tClass}">${r.trend}</td>
+      </tr>`;
+  });
+}
+
+function sortProfit(col) {
+  if (profitSortCol === col) profitSortAsc = !profitSortAsc;
+  else { profitSortCol = col; profitSortAsc = true; }
+  const keys = ['route','flights','pax','rasm','casm','margin','lf'];
+  const sorted = [...profitData].sort((a,b) => {
+    const av = a[keys[col]], bv = b[keys[col]];
+    return profitSortAsc ? (av > bv ? 1 : -1) : (av < bv ? 1 : -1);
+  });
+  renderProfitTable(sorted);
+}
+
+/* ── ROUTE MARGIN CHART ── */
+function buildRouteMarginChart() {
+  const ctx = document.getElementById('routeMarginChart').getContext('2d');
+  const routes = profitData.map(r => r.route);
+  const margins = profitData.map(r => r.margin);
+  const colors = margins.map(m => m >= 15 ? '#00C853' : m >= 5 ? '#FFAB00' : '#FF5252');
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: routes,
+      datasets: [{
+        label: 'Operating Margin %',
+        data: margins,
+        backgroundColor: colors.map(c => c + '30'),
+        borderColor: colors,
+        borderWidth: 1.5,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.95)',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          callbacks: { label: ctx => `Margin: ${ctx.parsed.x.toFixed(1)}%` }
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 }, callback: v => v + '%' },
+          min: 0, max: 30
+        },
+        y: {
+          grid: { display: false },
+          ticks: { color: '#94A3B8', font: { family: 'JetBrains Mono', size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+/* ── ANCILLARY CHART ── */
+const ancData = [
+  { name:'Seat Upgrades', amount:67200, pct:35.8, color:'#00D4FF' },
+  { name:'Checked Bag (1st)', amount:48200, pct:25.7, color:'#0077B6' },
+  { name:'Checked Bag (2nd+)', amount:22400, pct:11.9, color:'#0096D6' },
+  { name:'Travel Insurance', amount:18400, pct:9.8, color:'#00C853' },
+  { name:'Priority Boarding', amount:14800, pct:7.9, color:'#FFAB00' },
+  { name:'Lounge Access', amount:8920, pct:4.8, color:'#FF5252' },
+  { name:'Other', amount:7500, pct:4.0, color:'#475569' },
+];
+
+function buildAncillaryChart() {
+  const ctx = document.getElementById('ancillaryChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: ancData.map(d => d.name),
+      datasets: [{
+        data: ancData.map(d => d.amount),
+        backgroundColor: ancData.map(d => d.color + '25'),
+        borderColor: ancData.map(d => d.color),
+        borderWidth: 1.5,
+        hoverOffset: 6,
+      }]
+    },
+    options: {
+      responsive: false, maintainAspectRatio: false,
+      cutout: '72%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.95)',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          callbacks: {
+            label: ctx => `${ctx.label}: $${ctx.parsed.toLocaleString()} (${ancData[ctx.dataIndex].pct}%)`
+          }
+        }
+      }
+    }
+  });
+
+  // Render breakdown
+  const bd = document.getElementById('ancBreakdown');
+  ancData.forEach(d => {
+    bd.innerHTML += `
+      <div class="anc-row">
+        <div class="anc-dot" style="background:${d.color};"></div>
+        <span class="anc-name">${d.name}</span>
+        <span class="anc-amount">$${d.amount.toLocaleString()}</span>
+        <span class="anc-pct">${d.pct}%</span>
+      </div>`;
+  });
+}
+
+/* ── KPI TREND CHART ── */
+function buildKpiTrendChart() {
+  const ctx = document.getElementById('kpiTrendChart').getContext('2d');
+  const months = ['Jan','Feb','Mar','Apr','May'];
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: 'RASM ($)',
+          data: [0.131, 0.133, 0.135, 0.137, 0.138],
+          borderColor: '#00D4FF',
+          backgroundColor: 'rgba(0,212,255,0.06)',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          fill: true,
+          tension: 0.4,
+          yAxisID: 'y'
+        },
+        {
+          label: 'CASM ($)',
+          data: [0.124, 0.123, 0.122, 0.121, 0.121],
+          borderColor: '#FF5252',
+          backgroundColor: 'rgba(255,82,82,0.04)',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          fill: true,
+          tension: 0.4,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Yield ($)',
+          data: [0.155, 0.157, 0.160, 0.162, 0.164],
+          borderColor: '#00C853',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          borderDash: [4,3],
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          fill: false,
+          tension: 0.4,
+          yAxisID: 'y2'
+        },
+        {
+          label: 'Rev/Pax ($)',
+          data: [155.2, 158.4, 162.1, 165.8, 168.4],
+          borderColor: '#FFAB00',
+          backgroundColor: 'transparent',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointHoverRadius: 7,
+          fill: false,
+          tension: 0.4,
+          yAxisID: 'y3'
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode:'index', intersect:false },
+      plugins: {
+        legend: {
+          display: true,
+          labels: { color: '#64748B', font: { size: 10, family: 'JetBrains Mono' }, boxWidth: 16, padding: 16 }
+        },
+        tooltip: {
+          backgroundColor: 'rgba(15,23,42,0.95)',
+          borderColor: 'rgba(255,255,255,0.1)',
+          borderWidth: 1,
+          titleColor: '#94A3B8',
+          bodyColor: '#F1F5F9',
+          padding: 10
+        }
+      },
+      scales: {
+        x: {
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 10 } }
+        },
+        y: {
+          position: 'left',
+          grid: { color: 'rgba(255,255,255,0.04)' },
+          ticks: { color: '#64748B', font: { family: 'JetBrains Mono', size: 9 }, callback: v => '$' + v.toFixed(3) },
+          min: 0.115, max: 0.175
+        },
+        y2: {
+          position: 'right',
+          display: false,
+          min: 0.14, max: 0.19
+        },
+        y3: {
+          position: 'right',
+          display: false,
+          min: 140, max: 185
+        }
+      }
+    }
+  });
+}
+
+/* ── LIVE FEED TICKER (add new entries periodically) ── */
+const newEntries = [
+  { flight:'AA003', route:'DFW→MIA', action:'Fare Y scarcity alert — <strong>only 8 seats remaining</strong>', type:'raise' },
+  { flight:'AA201', route:'DFW→CUN', action:'Business J raised <strong>$789 → $839</strong> (peak demand D-8)', type:'raise' },
+  { flight:'AA001', route:'DFW→MIA', action:'Competitor alert: AA -$20 on Jun 3. Matching…', type:'match' },
+  { flight:'AA601', route:'DFW→ORD', action:'Promo <strong>$149</strong> activated — fill empty capacity', type:'promo' },
+];
+let newEntryIdx = 0;
+
+function addFeedEntry() {
+  const now = new Date();
+  const t = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  const e = newEntries[newEntryIdx % newEntries.length];
+  newEntryIdx++;
+  const labels = { close:'CLOSE', match:'MATCH', raise:'RAISE', open:'OPEN', promo:'PROMO' };
+  const feed = document.getElementById('pricingFeed');
+  const div = document.createElement('div');
+  div.className = 'feed-entry';
+  div.innerHTML = `
+    <span class="feed-time">${t}</span>
+    <span class="feed-flight">${e.flight}</span>
+    <span class="feed-route">${e.route}</span>
+    <span class="feed-action">${e.action}</span>
+    <span class="feed-type ${e.type}">${labels[e.type]}</span>`;
+  feed.insertBefore(div, feed.firstChild);
+  // Remove last if > 30
+  if (feed.children.length > 30) feed.removeChild(feed.lastChild);
+}
+
+/* ── INIT ── */
+document.addEventListener('DOMContentLoaded', () => {
+  renderFareTable('DFW-MIA');
+  renderFeed();
+  renderProfitTable(profitData);
+  buildDemandChart();
+  buildRouteMarginChart();
+  buildAncillaryChart();
+  buildKpiTrendChart();
+
+  // Auto-add feed entries every 8s
+  setInterval(addFeedEntry, 8000);
+});
+
+</script>
+</body>
+</html>

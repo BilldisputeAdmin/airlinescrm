@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Technology Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --danger: #FF3B30;
+  --dark: #0F172A;
+  --bg: #F8FAFC;
+  --surface: #FFFFFF;
+  --border: #E2E8F0;
+  --text: #1E293B;
+  --text-muted: #64748B;
+  --text-light: #94A3B8;
+  --shadow-sm: 0 1px 3px rgba(0,43,91,0.08);
+  --shadow-md: 0 4px 12px rgba(0,43,91,0.12);
+  --shadow-lg: 0 8px 30px rgba(0,43,91,0.15);
+  --radius: 10px;
+  --radius-sm: 6px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.6;
+  display: flex;
+}
+
+code, .mono { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+/* ── SIDEBAR TOC ── */
+#toc {
+  position: fixed;
+  top: 0; left: 0;
+  width: 220px;
+  height: 100vh;
+  background: var(--primary);
+  color: #fff;
+  overflow-y: auto;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+}
+#toc-logo {
+  padding: 24px 20px 16px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+#toc-logo .brand { font-size: 18px; font-weight: 800; letter-spacing: 1px; color: var(--accent); }
+#toc-logo .doc-type { font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+#toc nav { padding: 16px 0; flex: 1; }
+#toc nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 20px;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  font-size: 12px; font-weight: 500;
+  transition: all 0.2s;
+  border-left: 3px solid transparent;
+}
+#toc nav a:hover, #toc nav a.active {
+  background: rgba(0,212,255,0.1);
+  color: var(--accent);
+  border-left-color: var(--accent);
+}
+#toc nav .toc-num {
+  width: 20px; height: 20px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; flex-shrink: 0;
+}
+#toc-footer { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+#toc-footer .version { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+/* ── MAIN CONTENT ── */
+#main {
+  margin-left: 220px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── NAV BAR ── */
+#navbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 40px;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: var(--shadow-sm);
+}
+#navbar a {
+  display: flex; align-items: center; gap: 6px;
+  padding: 14px 18px;
+  font-size: 12px; font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+#navbar a:hover { color: var(--secondary); border-bottom-color: var(--secondary); }
+#navbar a.active { color: var(--primary); border-bottom-color: var(--accent); }
+#navbar .nav-icon { font-size: 14px; }
+
+/* ── PAGE CONTENT ── */
+.page-content { padding: 40px; max-width: 1200px; }
+
+/* ── HERO HEADER ── */
+.hero {
+  background: linear-gradient(135deg, var(--primary) 0%, #003d7a 50%, var(--secondary) 100%);
+  color: white;
+  padding: 48px 40px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: '';
+  position: absolute; top: -50px; right: -50px;
+  width: 300px; height: 300px;
+  background: radial-gradient(circle, rgba(0,212,255,0.15) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(0,212,255,0.15);
+  border: 1px solid rgba(0,212,255,0.3);
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 11px; font-weight: 600; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--accent);
+  margin-bottom: 16px;
+}
+.hero h1 { font-size: 36px; font-weight: 800; line-height: 1.1; margin-bottom: 10px; }
+.hero h1 span { color: var(--accent); }
+.hero-sub { font-size: 15px; color: rgba(255,255,255,0.75); margin-bottom: 24px; letter-spacing: 2px; text-transform: uppercase; }
+.hero-pills { display: flex; gap: 10px; flex-wrap: wrap; }
+.hero-pill {
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 12px; color: rgba(255,255,255,0.9); font-weight: 500;
+}
+.hero-meta { position: absolute; top: 20px; right: 40px; text-align: right; }
+.hero-meta .doc-id { font-size: 12px; color: rgba(255,255,255,0.5); letter-spacing: 1px; font-family: 'JetBrains Mono', monospace; }
+
+/* ── SECTION ── */
+.section { margin-bottom: 48px; padding-top: 24px; }
+.section-header { margin-bottom: 24px; }
+.section-num { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 4px; }
+.section-title { font-size: 24px; font-weight: 800; color: var(--primary); }
+.section-desc { font-size: 14px; color: var(--text-muted); margin-top: 6px; max-width: 700px; }
+
+/* ── PILLAR CARDS ── */
+.pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 20px; }
+.pillar {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  transition: box-shadow 0.2s, transform 0.2s;
+  border-top: 3px solid var(--accent);
+}
+.pillar:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.pillar-icon { font-size: 28px; margin-bottom: 12px; }
+.pillar-name { font-size: 14px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+.pillar-desc { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+/* ── TABS ── */
+.tab-wrapper { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.tab-nav {
+  display: flex; flex-wrap: wrap;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 8px 12px 0;
+  gap: 4px;
+}
+.tab-btn {
+  padding: 8px 14px;
+  font-size: 11px; font-weight: 600;
+  color: var(--text-muted);
+  background: none; border: none;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+.tab-btn:hover { color: var(--secondary); background: var(--surface); }
+.tab-btn.active { color: var(--primary); background: var(--surface); border-bottom-color: var(--accent); font-weight: 700; }
+.tab-content { display: none; padding: 24px; }
+.tab-content.active { display: block; }
+
+/* ── DATA TABLES ── */
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table thead tr { background: var(--primary); color: white; }
+.data-table thead th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.data-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.data-table tbody tr:hover { background: #F0F7FF; }
+.data-table tbody tr:last-child { border-bottom: none; }
+.data-table td { padding: 10px 14px; vertical-align: top; }
+.data-table td:first-child { font-weight: 600; color: var(--primary); white-space: nowrap; }
+.data-table td:nth-child(2) { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--secondary); }
+.data-table td:nth-child(3) { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); white-space: nowrap; }
+.data-table td:nth-child(4) { color: var(--text); }
+.data-table td:nth-child(5) { color: var(--text-muted); font-style: italic; }
+.cat-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 10px; font-weight: 600;
+  background: rgba(0,43,91,0.08);
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+/* ── SCORING TABLES ── */
+.score-tables { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+.score-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.score-card-header { background: var(--primary); color: white; padding: 14px 18px; }
+.score-card-header h3 { font-size: 13px; font-weight: 700; }
+.score-card-header p { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+.score-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.score-table th { padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); border-bottom: 1px solid var(--border); background: var(--bg); }
+.score-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+.score-table tr:last-child td { border-bottom: none; }
+.score-table tr.winner { background: rgba(0,200,83,0.08); }
+.score-table tr.winner td { font-weight: 600; color: var(--success); }
+.score-table tr.winner td:first-child { color: var(--primary); font-weight: 700; }
+.score-bar-cell { display: flex; align-items: center; gap: 8px; }
+.score-bar { height: 6px; border-radius: 3px; background: var(--border); flex: 1; overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 3px; background: var(--secondary); transition: width 0.8s ease; width: 0%; }
+.score-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--primary); min-width: 28px; text-align: right; }
+
+/* ── STACK DIAGRAM ── */
+.diagram-container { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow-sm); }
+.diagram-container svg { width: 100%; height: auto; display: block; }
+
+/* ── COST TABLE ── */
+.cost-table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+.cost-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cost-table thead tr { background: var(--primary); color: white; }
+.cost-table thead th { padding: 12px 20px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+.cost-table thead th:not(:first-child) { text-align: right; }
+.cost-table tbody td { padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.cost-table tbody td:not(:first-child) { text-align: right; font-family: 'JetBrains Mono', monospace; }
+.cost-table tbody tr:hover { background: #F0F7FF; }
+.cost-table tfoot td { padding: 12px 20px; font-weight: 800; font-size: 14px; background: var(--primary); color: white; }
+.cost-table tfoot td:not(:first-child) { text-align: right; font-family: 'JetBrains Mono', monospace; }
+.cost-pct-bar { display: flex; align-items: center; gap: 10px; }
+.cost-bar { height: 8px; border-radius: 4px; background: var(--border); flex: 1; overflow: hidden; }
+.cost-bar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--secondary), var(--accent)); }
+.cost-note { margin-top: 16px; padding: 12px 16px; background: rgba(0,200,83,0.08); border: 1px solid rgba(0,200,83,0.2); border-radius: var(--radius-sm); font-size: 13px; color: var(--success); font-weight: 500; }
+
+/* ── ROADMAP TABLE ── */
+.roadmap-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.roadmap-table thead tr { background: var(--primary); color: white; }
+.roadmap-table thead th { padding: 12px 18px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; }
+.roadmap-table tbody tr { border-bottom: 1px solid var(--border); transition: background 0.15s; }
+.roadmap-table tbody tr:hover { background: #F0F7FF; }
+.roadmap-table td { padding: 11px 18px; }
+.qtr-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.qtr-2026 { background: rgba(0,119,182,0.1); color: var(--secondary); }
+.qtr-2027 { background: rgba(0,212,255,0.1); color: #0099BB; }
+.qtr-2028 { background: rgba(255,171,0,0.1); color: #B37800; }
+.domain-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; background: rgba(0,43,91,0.07); color: var(--primary); }
+.status-complete { color: var(--success); font-weight: 600; }
+.status-progress { color: var(--warning); font-weight: 600; }
+.status-planned { color: var(--secondary); font-weight: 600; }
+.status-future { color: var(--text-muted); font-weight: 600; }
+
+/* ── PRINT ── */
+@media print {
+  #toc { display: none; }
+  #main { margin-left: 0; }
+  #navbar { display: none; }
+  .tab-content { display: block !important; page-break-inside: avoid; }
+  .tab-nav { display: none; }
+  .pillar, .score-card { break-inside: avoid; }
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-light); }
+</style>
+</head>
+<body>
+
+<!-- ══ SIDEBAR TOC ══ -->
+<aside id="toc">
+  <div id="toc-logo">
+    <div class="brand">AERA AIR</div>
+    <div class="doc-type">Technology Stack</div>
+  </div>
+  <nav>
+    <a href="#s1"><span class="toc-num">1</span>Philosophy</a>
+    <a href="#s2"><span class="toc-num">2</span>Full Stack Reference</a>
+    <a href="#s3"><span class="toc-num">3</span>Visual Diagram</a>
+    <a href="#s4"><span class="toc-num">4</span>Technology Scoring</a>
+    <a href="#s5"><span class="toc-num">5</span>Cloud Cost Estimate</a>
+    <a href="#s6"><span class="toc-num">6</span>Technology Roadmap</a>
+  </nav>
+  <div id="toc-footer">
+    <div class="version">v1.0 · May 2026</div>
+    <div class="version">TS-technology-stack</div>
+  </div>
+</aside>
+
+<!-- ══ MAIN ══ -->
+<div id="main">
+
+  <!-- NAV BAR -->
+  <nav id="navbar">
+    <a href="BFA-business-functional-architecture.html"><span class="nav-icon">🏛</span> Business Architecture</a>
+    <a href="TA-technical-architecture.html"><span class="nav-icon">⚙</span> Technical Architecture</a>
+    <a href="TS-technology-stack.html" class="active"><span class="nav-icon">🔧</span> Technology Stack</a>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-meta">
+      <div class="doc-id">DOC: TS-001</div>
+      <div class="doc-id">v1.0 · May 2026</div>
+    </div>
+    <div class="hero-badge">⚡ Technology Stack</div>
+    <h1>AERA AIR — <span>Technology Stack</span></h1>
+    <div class="hero-sub">Cloud-Native · API-Driven · Digital-First</div>
+    <div class="hero-pills">
+      <span class="hero-pill">12 Technology Layers</span>
+      <span class="hero-pill">AWS Primary Cloud</span>
+      <span class="hero-pill">Kubernetes / EKS</span>
+      <span class="hero-pill">Kafka Event Bus</span>
+      <span class="hero-pill">Claude 3.5 AI</span>
+      <span class="hero-pill">$1.49M / Year</span>
+    </div>
+  </header>
+
+  <!-- PAGE CONTENT -->
+  <div class="page-content">
+
+    <!-- ══ SECTION 1: PHILOSOPHY ══ -->
+    <section class="section" id="s1">
+      <div class="section-header">
+        <div class="section-num">Section 01</div>
+        <h2 class="section-title">Architecture Philosophy</h2>
+        <p class="section-desc">AERA AIR's technology strategy is built on a cloud-native, API-first foundation designed for the operational demands of a modern airline. Every platform decision prioritizes resilience, developer velocity, and data-driven intelligence — enabling AERA to deliver superior passenger experiences while maintaining the sub-second response times aviation operations require.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <div class="pillar-icon">☁</div>
+          <div class="pillar-name">Cloud-Native</div>
+          <div class="pillar-desc">EKS containerisation with auto-scaling, zero-downtime deployments, and multi-AZ resilience for 99.99% uptime SLA.</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🔌</div>
+          <div class="pillar-name">API-Driven</div>
+          <div class="pillar-desc">Kong Enterprise gateway enforces consistent auth, rate-limiting, and observability across all 80+ microservice APIs.</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">⚡</div>
+          <div class="pillar-name">Event-Driven</div>
+          <div class="pillar-desc">Apache Kafka event spine decouples services, enabling real-time flight data, booking state, and operational events.</div>
+        </div>
+        <div class="pillar">
+          <div class="pillar-icon">🤖</div>
+          <div class="pillar-name">AI-Augmented</div>
+          <div class="pillar-desc">Claude 3.5 Sonnet powers AERA AI assistant; ML models drive pricing, demand forecasting, and predictive maintenance.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 2: FULL STACK REFERENCE ══ -->
+    <section class="section" id="s2">
+      <div class="section-header">
+        <div class="section-num">Section 02</div>
+        <h2 class="section-title">Full Stack Reference</h2>
+        <p class="section-desc">Comprehensive technology catalogue across all 12 platform layers. Click each tab to explore the stack for that domain.</p>
+      </div>
+      <div class="tab-wrapper">
+        <div class="tab-nav">
+          <button class="tab-btn active" onclick="showTab('tab1',this)">Cloud Infra</button>
+          <button class="tab-btn" onclick="showTab('tab2',this)">Security</button>
+          <button class="tab-btn" onclick="showTab('tab3',this)">API Platform</button>
+          <button class="tab-btn" onclick="showTab('tab4',this)">Frontend</button>
+          <button class="tab-btn" onclick="showTab('tab5',this)">Mobile</button>
+          <button class="tab-btn" onclick="showTab('tab6',this)">Backend</button>
+          <button class="tab-btn" onclick="showTab('tab7',this)">Messaging</button>
+          <button class="tab-btn" onclick="showTab('tab8',this)">Data Stores</button>
+          <button class="tab-btn" onclick="showTab('tab9',this)">AI / ML</button>
+          <button class="tab-btn" onclick="showTab('tab10',this)">Data Platform</button>
+          <button class="tab-btn" onclick="showTab('tab11',this)">DevOps</button>
+          <button class="tab-btn" onclick="showTab('tab12',this)">Observability</button>
+        </div>
+
+        <!-- TAB 1: Cloud Infrastructure -->
+        <div class="tab-content active" id="tab1">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Primary Cloud</span></td><td>AWS</td><td>Current</td><td>Primary cloud provider for all production workloads</td><td>Broadest service catalogue, aviation-grade compliance, global infrastructure presence</td></tr>
+              <tr><td><span class="cat-badge">DR Cloud</span></td><td>Microsoft Azure</td><td>Current</td><td>Disaster recovery, multi-cloud resilience</td><td>Avoids single-cloud lock-in; Azure AD integration for enterprise SSO</td></tr>
+              <tr><td><span class="cat-badge">CDN</span></td><td>Amazon CloudFront</td><td>Current</td><td>Global content delivery, DDoS mitigation at edge</td><td>Tight AWS integration, 450+ PoPs, sub-10ms latency globally</td></tr>
+              <tr><td><span class="cat-badge">DNS</span></td><td>Amazon Route 53</td><td>Current</td><td>Authoritative DNS with health-check failover</td><td>99.99% SLA, latency routing, tight ALB/CloudFront integration</td></tr>
+              <tr><td><span class="cat-badge">Container Orchestration</span></td><td>Amazon EKS</td><td>1.29</td><td>Kubernetes-managed microservices runtime</td><td>Managed control plane, Fargate nodeless option, IRSA security model</td></tr>
+              <tr><td><span class="cat-badge">Serverless</span></td><td>AWS Lambda</td><td>Current</td><td>Event-triggered functions, lightweight async tasks</td><td>Zero-ops, sub-100ms cold start on ARM; cost-effective for bursty workloads</td></tr>
+              <tr><td><span class="cat-badge">Load Balancer</span></td><td>AWS ALB</td><td>Current</td><td>Layer-7 HTTP routing, WebSocket, gRPC termination</td><td>Native EKS Ingress controller, WAF integration, sticky sessions</td></tr>
+              <tr><td><span class="cat-badge">Networking</span></td><td>AWS VPC + PrivateLink</td><td>Current</td><td>Network isolation, private service endpoints</td><td>Zero-trust network perimeter; no internet traversal for internal APIs</td></tr>
+              <tr><td><span class="cat-badge">Connectivity</span></td><td>AWS Direct Connect</td><td>Current</td><td>Dedicated leased line to airport operations centres</td><td>Predictable latency for GDS/PSS integrations, bypasses public internet</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 2: Security & Identity -->
+        <div class="tab-content" id="tab2">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Identity / SSO</span></td><td>Auth0</td><td>Current</td><td>OAuth 2.0 / OIDC SSO for all user-facing apps</td><td>Fastest time-to-market; Universal Login, social connections, MFA out-of-box</td></tr>
+              <tr><td><span class="cat-badge">Token Standard</span></td><td>JWT RS256</td><td>RFC 7519</td><td>Stateless API authentication tokens</td><td>Asymmetric signing — API nodes verify without calling Auth0 each request</td></tr>
+              <tr><td><span class="cat-badge">Secrets Management</span></td><td>HashiCorp Vault</td><td>1.15</td><td>Dynamic secrets, PKI, database credential rotation</td><td>Auto-rotated creds eliminate static secrets; Kubernetes auth method</td></tr>
+              <tr><td><span class="cat-badge">Encryption Keys</span></td><td>AWS KMS</td><td>Current</td><td>Envelope encryption for all data at rest</td><td>FIPS 140-2 Level 3, HSM-backed, seamless S3/RDS/EKS integration</td></tr>
+              <tr><td><span class="cat-badge">Web App Firewall</span></td><td>AWS WAF</td><td>Current</td><td>L7 attack prevention at CloudFront/ALB edge</td><td>Managed rule groups for OWASP Top 10, bot control, IP reputation lists</td></tr>
+              <tr><td><span class="cat-badge">Service Mesh TLS</span></td><td>Istio mTLS</td><td>1.20</td><td>Mutual TLS between all microservices</td><td>Zero-trust service-to-service; automatic cert rotation via Vault PKI</td></tr>
+              <tr><td><span class="cat-badge">Vulnerability Scan</span></td><td>Snyk</td><td>Current</td><td>Dependency and container image CVE scanning in CI</td><td>GitHub Actions native integration; developer-first remediation guidance</td></tr>
+              <tr><td><span class="cat-badge">Runtime Security</span></td><td>Datadog Security + GuardDuty</td><td>Current</td><td>Runtime threat detection, anomaly alerting</td><td>GuardDuty for AWS API anomalies; Datadog CSM for workload behavioural signals</td></tr>
+              <tr><td><span class="cat-badge">CSPM</span></td><td>Wiz.io</td><td>Current</td><td>Cloud security posture management, misconfiguration scanning</td><td>Agentless scan across AWS + Azure; risk graph correlates vulnerabilities</td></tr>
+              <tr><td><span class="cat-badge">PII Protection</span></td><td>Skyflow</td><td>Current</td><td>Tokenisation and vaulting of passenger PII</td><td>PCI-DSS Level 1 vault; tokens can be used in analytics without raw PII exposure</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 3: API Platform -->
+        <div class="tab-content" id="tab3">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">API Gateway</span></td><td>Kong Enterprise</td><td>3.5</td><td>Central API gateway — auth, rate limiting, routing</td><td>Plugin ecosystem (150+), declarative config, Kubernetes-native via KIC</td></tr>
+              <tr><td><span class="cat-badge">API Spec</span></td><td>OpenAPI</td><td>3.1</td><td>Machine-readable API contracts for all REST services</td><td>Tooling ubiquity; enables codegen, mock servers, and governance enforcement</td></tr>
+              <tr><td><span class="cat-badge">API Docs</span></td><td>Redoc + SwaggerUI</td><td>Current</td><td>Interactive API documentation portal</td><td>Redoc for partner-facing docs; SwaggerUI for developer self-service testing</td></tr>
+              <tr><td><span class="cat-badge">Graph API</span></td><td>Apollo GraphQL</td><td>4.x</td><td>Federated graph for frontend flexible data fetching</td><td>Apollo Federation unifies multiple subgraphs; reduces over-fetching by 60%</td></tr>
+              <tr><td><span class="cat-badge">Internal RPC</span></td><td>gRPC + Protobuf</td><td>Current</td><td>High-performance internal service-to-service calls</td><td>10x throughput vs REST/JSON on Go-to-Go search/pricing hot paths</td></tr>
+              <tr><td><span class="cat-badge">API Testing</span></td><td>Postman + Newman</td><td>Current</td><td>API contract testing and CI integration test runs</td><td>Shared Postman workspaces; Newman runs collections in GitHub Actions</td></tr>
+              <tr><td><span class="cat-badge">Rate Limiting</span></td><td>Token Bucket (Kong)</td><td>3.5</td><td>Per-consumer request throttling at gateway</td><td>Protects backends from abuse; configurable per API tier (partner vs public)</td></tr>
+              <tr><td><span class="cat-badge">API Analytics</span></td><td>Kong Vitals + Datadog</td><td>Current</td><td>API usage metrics, latency percentiles, error rates</td><td>Kong Vitals for per-route detail; Datadog dashboards for executive visibility</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 4: Frontend -->
+        <div class="tab-content" id="tab4">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Web Framework</span></td><td>Next.js / TypeScript</td><td>14 / 5</td><td>SSR web app — booking, check-in, loyalty portal</td><td>App Router, RSC, edge streaming; TypeScript eliminates entire class of runtime errors</td></tr>
+              <tr><td><span class="cat-badge">UI Components</span></td><td>shadcn/ui + Radix UI</td><td>Current</td><td>Accessible, headless component primitives</td><td>Copy-paste components with full customisation; WAI-ARIA compliant out-of-box</td></tr>
+              <tr><td><span class="cat-badge">Styling</span></td><td>Tailwind CSS</td><td>3.4</td><td>Utility-first CSS framework</td><td>Zero dead CSS in production via JIT purging; design constraints enforced by tokens</td></tr>
+              <tr><td><span class="cat-badge">Design System</span></td><td>AERA Design System</td><td>1.0</td><td>Branded component library and Figma token pipeline</td><td>Single source of truth between design and engineering; Storybook-based</td></tr>
+              <tr><td><span class="cat-badge">State / Data</span></td><td>Zustand + React Query</td><td>4.x / 5.x</td><td>Client state management and server cache synchronisation</td><td>Zustand replaces Redux boilerplate; React Query handles caching/optimistic updates</td></tr>
+              <tr><td><span class="cat-badge">Real-Time</span></td><td>Socket.io + SSE</td><td>4.x</td><td>Flight board updates, booking status push</td><td>WebSocket with HTTP fallback; SSE for one-way feeds (flight status)</td></tr>
+              <tr><td><span class="cat-badge">Maps</span></td><td>Mapbox GL JS</td><td>3.x</td><td>Interactive route maps and airport wayfinding</td><td>Custom basemap styling matches AERA brand; WebGL smooth animation</td></tr>
+              <tr><td><span class="cat-badge">Charts</span></td><td>Recharts + Nivo</td><td>Current</td><td>Analytics dashboards and loyalty visualisations</td><td>Recharts for simple responsive charts; Nivo for advanced sunburst/chord diagrams</td></tr>
+              <tr><td><span class="cat-badge">Testing</span></td><td>Playwright + Vitest</td><td>Current</td><td>E2E browser tests and unit/integration tests</td><td>Playwright cross-browser; Vitest 10x faster than Jest with Vite-native transforms</td></tr>
+              <tr><td><span class="cat-badge">Hosting</span></td><td>Vercel</td><td>Current</td><td>Next.js hosting with edge functions and preview deploys</td><td>Zero-config Next.js optimisations; branch preview URLs accelerate design review</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 5: Mobile -->
+        <div class="tab-content" id="tab5">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Framework</span></td><td>React Native / TypeScript</td><td>0.73 / 5</td><td>iOS + Android passenger app from single codebase</td><td>70% web code reuse; JSI bridge eliminates legacy asynchrony bottlenecks</td></tr>
+              <tr><td><span class="cat-badge">Navigation</span></td><td>React Navigation</td><td>6</td><td>Stack, tab, and drawer navigation patterns</td><td>De-facto standard; native-gesture-handler for 60fps swipe transitions</td></tr>
+              <tr><td><span class="cat-badge">State / Data</span></td><td>Zustand + React Query</td><td>Current</td><td>Shared state and API caching layer (shared with web)</td><td>Same patterns as web reduces onboarding time for full-stack engineers</td></tr>
+              <tr><td><span class="cat-badge">Push Notifications</span></td><td>Expo Notifications + FCM + APNs</td><td>Current</td><td>Flight status alerts, boarding gate changes</td><td>Expo SDK abstracts FCM/APNs complexity; rich notifications with deep-links</td></tr>
+              <tr><td><span class="cat-badge">Offline / Storage</span></td><td>MMKV + SQLite</td><td>Current</td><td>Boarding pass offline access, cached itineraries</td><td>MMKV 10x faster than AsyncStorage; SQLite for relational offline data</td></tr>
+              <tr><td><span class="cat-badge">Crash Reporting</span></td><td>Sentry</td><td>Current</td><td>Production crash capture and session replay</td><td>React Native SDK; breadcrumbs trace user actions leading to crash</td></tr>
+              <tr><td><span class="cat-badge">CI / CD</span></td><td>Expo EAS</td><td>Current</td><td>OTA updates and App Store / Play Store builds</td><td>OTA JS bundle updates bypass app store review for hotfixes</td></tr>
+              <tr><td><span class="cat-badge">Analytics</span></td><td>Amplitude + Mixpanel</td><td>Current</td><td>User journey analytics and funnel drop-off analysis</td><td>Amplitude for retention cohorts; Mixpanel for real-time event funnels</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 6: Backend / Microservices -->
+        <div class="tab-content" id="tab6">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Primary Runtime</span></td><td>Node.js</td><td>20 LTS</td><td>Booking, loyalty, notifications, customer-facing APIs</td><td>Large talent pool; async I/O optimal for gateway-style API aggregation</td></tr>
+              <tr><td><span class="cat-badge">High-Perf Runtime</span></td><td>Go</td><td>1.22</td><td>Search, pricing, availability — sub-100ms SLA paths</td><td>Compiled performance; goroutines handle 100k concurrent searches efficiently</td></tr>
+              <tr><td><span class="cat-badge">AI Runtime</span></td><td>Python</td><td>3.12</td><td>ML model serving, data pipelines, AI orchestration</td><td>Unmatched ML ecosystem (LangChain, HuggingFace, SageMaker SDK)</td></tr>
+              <tr><td><span class="cat-badge">Node Framework</span></td><td>Fastify</td><td>4.x</td><td>REST API framework for Node.js services</td><td>2x throughput vs Express; schema validation, lifecycle hooks, TypeScript-native</td></tr>
+              <tr><td><span class="cat-badge">Go Framework</span></td><td>Gin + Echo</td><td>Current</td><td>HTTP routing for Go microservices</td><td>Gin for routing performance; Echo for middleware-heavy services</td></tr>
+              <tr><td><span class="cat-badge">Python Framework</span></td><td>FastAPI</td><td>0.110</td><td>ML model REST endpoints with automatic OpenAPI docs</td><td>Pydantic validation; async support; auto-generated OpenAPI 3.1 from type hints</td></tr>
+              <tr><td><span class="cat-badge">ORM</span></td><td>Prisma</td><td>5.x</td><td>Type-safe database access for Node.js services</td><td>Migration tooling, Prisma Client eliminates raw SQL injection risks</td></tr>
+              <tr><td><span class="cat-badge">Containers</span></td><td>Docker</td><td>25</td><td>Service packaging and local development environments</td><td>Industry standard; multi-stage builds minimise production image sizes</td></tr>
+              <tr><td><span class="cat-badge">Orchestration</span></td><td>Amazon EKS + Istio</td><td>1.29 / 1.20</td><td>Container scheduling, service mesh, mTLS</td><td>Managed K8s with Istio sidecar for observability and zero-trust networking</td></tr>
+              <tr><td><span class="cat-badge">Secrets</span></td><td>HashiCorp Vault</td><td>1.15</td><td>Runtime secret injection via ESO sidecar</td><td>Dynamic DB credentials; no long-lived secrets in environment variables</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 7: Messaging & Events -->
+        <div class="tab-content" id="tab7">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Event Bus</span></td><td>Apache Kafka / AWS MSK</td><td>3.6</td><td>Durable event streaming backbone for all domains</td><td>10M+ msg/sec throughput; exactly-once semantics; compacted topics for state</td></tr>
+              <tr><td><span class="cat-badge">Schema Contracts</span></td><td>Avro + Schema Registry</td><td>Current</td><td>Typed event schemas with backwards-compatibility enforcement</td><td>Prevents breaking changes across producer/consumer teams; Confluent registry</td></tr>
+              <tr><td><span class="cat-badge">Event Envelope</span></td><td>CloudEvents</td><td>1.0</td><td>Standardised metadata envelope for all domain events</td><td>CNCF standard enables interoperability with Lambda, EventBridge, Knative</td></tr>
+              <tr><td><span class="cat-badge">Task Queues</span></td><td>Amazon SQS</td><td>Current</td><td>Async task distribution, dead-letter queue handling</td><td>Managed; FIFO queues for payment processing requiring ordered delivery</td></tr>
+              <tr><td><span class="cat-badge">Fan-Out</span></td><td>Amazon SNS</td><td>Current</td><td>Multi-subscriber topic fan-out (SNS→SQS pattern)</td><td>Decouples producers from multiple consumers; built-in SQS and Lambda targets</td></tr>
+              <tr><td><span class="cat-badge">Background Jobs</span></td><td>BullMQ / Redis</td><td>Current</td><td>Scheduled and delayed job processing (e.g. reminders)</td><td>Redis-backed; priority queues, rate-limiting, retry back-off strategies</td></tr>
+              <tr><td><span class="cat-badge">Transactional Email</span></td><td>Amazon SES</td><td>Current</td><td>Booking confirmations, e-tickets, itinerary emails</td><td>$0.10/1,000 emails; DKIM/DMARC built-in; high deliverability reputation</td></tr>
+              <tr><td><span class="cat-badge">SMS / WhatsApp</span></td><td>Twilio</td><td>Current</td><td>Flight alerts via SMS and WhatsApp Business API</td><td>Global carrier coverage across 180+ countries; WhatsApp high open-rate for travel notifications</td></tr>
+              <tr><td><span class="cat-badge">Push</span></td><td>FCM + APNs</td><td>Current</td><td>Mobile push for boarding calls and disruption alerts</td><td>Native push channels; Expo SDK abstracts platform differences</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 8: Data Stores -->
+        <div class="tab-content" id="tab8">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Transactional DB</span></td><td>Aurora PostgreSQL</td><td>15</td><td>Bookings, payments, loyalty — ACID transactional data</td><td>5x RDS throughput; global clusters for multi-region failover; up to 15 read replicas</td></tr>
+              <tr><td><span class="cat-badge">Document Store</span></td><td>MongoDB Atlas</td><td>7</td><td>Flexible schema data: ancillaries, passenger profiles</td><td>Schema flexibility for evolving product catalogue; Atlas search for text queries</td></tr>
+              <tr><td><span class="cat-badge">Cache / Sessions</span></td><td>ElastiCache Redis</td><td>7.2</td><td>Session tokens, availability cache, leaderboards</td><td>Sub-millisecond reads; cluster mode for horizontal scaling; Pub/Sub for real-time</td></tr>
+              <tr><td><span class="cat-badge">Search</span></td><td>Amazon OpenSearch</td><td>2.11</td><td>Full-text flight search, passenger lookup, log search</td><td>Managed Elasticsearch-compatible; k-NN plugin for vector similarity searches</td></tr>
+              <tr><td><span class="cat-badge">Object Storage</span></td><td>Amazon S3</td><td>Current</td><td>Documents, boarding passes, ML model artefacts</td><td>11 nines durability; lifecycle policies archive older data to Glacier</td></tr>
+              <tr><td><span class="cat-badge">Data Warehouse</span></td><td>Snowflake</td><td>Current</td><td>Analytical queries, reporting, BI dashboards</td><td>Separate compute/storage; zero-copy cloning for dev environments</td></tr>
+              <tr><td><span class="cat-badge">Time-Series</span></td><td>TimescaleDB</td><td>Current</td><td>Operational metrics, aircraft sensor telemetry</td><td>PostgreSQL extension; continuous aggregates for downsampled retention policies</td></tr>
+              <tr><td><span class="cat-badge">Graph / Routing</span></td><td>Amazon Neptune</td><td>Current</td><td>Route network graph, connection optimisation</td><td>Property graph queries for multi-leg itinerary pathfinding</td></tr>
+              <tr><td><span class="cat-badge">Vector Store</span></td><td>Pinecone</td><td>Current</td><td>Semantic search embeddings for AERA AI assistant</td><td>Managed vector DB; low-latency ANN queries for RAG knowledge retrieval</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 9: AI & Machine Learning -->
+        <div class="tab-content" id="tab9">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">AI Assistant</span></td><td>Claude 3.5 Sonnet</td><td>claude-3-5-sonnet</td><td>AERA AI passenger assistant — chat, rebooking, support</td><td>Best-in-class instruction following; 200k context for long booking histories</td></tr>
+              <tr><td><span class="cat-badge">LLM Fallback</span></td><td>OpenAI GPT-4o</td><td>gpt-4o</td><td>Secondary LLM for failover and comparison benchmarking</td><td>Redundancy prevents single-LLM outage; used in A/B quality experiments</td></tr>
+              <tr><td><span class="cat-badge">AI Orchestration</span></td><td>LangChain + LangGraph</td><td>0.2.x</td><td>Multi-step AI agents, tool use, RAG pipelines</td><td>LangGraph state machines for complex agentic flows (rebooking agent)</td></tr>
+              <tr><td><span class="cat-badge">Embeddings</span></td><td>text-embedding-3-large</td><td>OpenAI API</td><td>Semantic vector embeddings for knowledge base search</td><td>3072-dim vectors; best-class MTEB benchmark for multilingual (Malagasy/French)</td></tr>
+              <tr><td><span class="cat-badge">ML Training</span></td><td>Amazon SageMaker</td><td>Current</td><td>Managed ML training and batch inference infrastructure</td><td>Spot instance training; built-in feature store; A/B deployment traffic splitting</td></tr>
+              <tr><td><span class="cat-badge">Experiment Tracking</span></td><td>MLflow</td><td>2.x</td><td>Model versioning, experiment metrics, artefact registry</td><td>Open-source; SageMaker integration; reproducible experiment auditing</td></tr>
+              <tr><td><span class="cat-badge">Demand Forecasting</span></td><td>Prophet + XGBoost</td><td>Current</td><td>Flight demand prediction for capacity and crew planning</td><td>Prophet handles seasonality/holidays; XGBoost captures non-linear features</td></tr>
+              <tr><td><span class="cat-badge">Dynamic Pricing</span></td><td>Gradient Boosting</td><td>Current</td><td>Real-time fare optimisation based on demand signals</td><td>Low inference latency; explainable feature importance for revenue team</td></tr>
+              <tr><td><span class="cat-badge">Predictive Maintenance</span></td><td>LSTM + Random Forest</td><td>Current</td><td>Aircraft component failure prediction from sensor data</td><td>LSTM for temporal patterns; RF for interpretable feature ranking</td></tr>
+              <tr><td><span class="cat-badge">Experimentation</span></td><td>Statsig</td><td>Current</td><td>Feature flags and A/B testing for AI features</td><td>Statsig handles assignment and statistical analysis; SDK in all clients</td></tr>
+              <tr><td><span class="cat-badge">Vector Store</span></td><td>Pinecone</td><td>Current</td><td>Production vector store for embedding retrieval</td><td>Serverless tier; 1ms p99 ANN queries; metadata filtering for scoped retrieval</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 10: Data Platform -->
+        <div class="tab-content" id="tab10">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Data Warehouse</span></td><td>Snowflake</td><td>Current</td><td>Central analytical warehouse for all business reporting</td><td>Pay-per-query; multi-cluster virtual warehouses; near-zero maintenance</td></tr>
+              <tr><td><span class="cat-badge">Orchestration</span></td><td>Apache Airflow / MWAA</td><td>2.9</td><td>Batch pipeline scheduling and dependency management</td><td>DAG-based; MWAA removes ops burden; 1,000+ community operators</td></tr>
+              <tr><td><span class="cat-badge">Transformations</span></td><td>dbt</td><td>1.8</td><td>SQL-based data modelling with tests and lineage</td><td>Version-controlled SQL; column-level lineage; automated data quality tests</td></tr>
+              <tr><td><span class="cat-badge">Stream Processing</span></td><td>Apache Flink / Kinesis Analytics</td><td>Current</td><td>Real-time aggregations: seat availability, revenue metrics</td><td>Exactly-once semantics; Kinesis Analytics manages Flink infrastructure</td></tr>
+              <tr><td><span class="cat-badge">Data Catalog</span></td><td>Apache Atlas + AWS Glue Catalog</td><td>Current</td><td>Data lineage, classification, governance metadata</td><td>Atlas for rich lineage; Glue Catalog as metastore for Athena/Spark</td></tr>
+              <tr><td><span class="cat-badge">BI / Analytics</span></td><td>Looker + Tableau</td><td>Current</td><td>Self-service dashboards for commercial and ops teams</td><td>Looker for governed metrics layer; Tableau for advanced visualisations</td></tr>
+              <tr><td><span class="cat-badge">Data Quality</span></td><td>Great Expectations</td><td>Current</td><td>Automated data validation at pipeline checkpoints</td><td>Expectation suites in dbt CI; HTML docs published for data consumers</td></tr>
+              <tr><td><span class="cat-badge">Data Privacy</span></td><td>AWS Macie + Privacera</td><td>Current</td><td>PII discovery in S3 and column-level access control</td><td>Macie scans for unprotected PII; Privacera enforces GDPR/PDPA policies in Snowflake</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 11: DevOps & Platform -->
+        <div class="tab-content" id="tab11">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">Source Control</span></td><td>GitHub Enterprise</td><td>Current</td><td>Monorepo + polyrepo hosting, code review, security scanning</td><td>GitHub Advanced Security (GHAS) for CodeQL SAST built into PR workflow</td></tr>
+              <tr><td><span class="cat-badge">CI / CD</span></td><td>GitHub Actions + ArgoCD</td><td>Current</td><td>CI pipeline + GitOps continuous delivery to EKS</td><td>Actions for build/test/publish; ArgoCD syncs Helm charts to cluster state</td></tr>
+              <tr><td><span class="cat-badge">Container Registry</span></td><td>Amazon ECR</td><td>Current</td><td>Private Docker image registry with vulnerability scanning</td><td>IAM-based auth; ECR lifecycle policies auto-prune old images</td></tr>
+              <tr><td><span class="cat-badge">Infrastructure as Code</span></td><td>Terraform + AWS CDK</td><td>1.7 / 2.x</td><td>Cloud resource provisioning and change management</td><td>Terraform for multi-cloud; CDK for Lambda/Step Functions with full typing</td></tr>
+              <tr><td><span class="cat-badge">K8s Packaging</span></td><td>Helm + Kustomize</td><td>3.x / 5.x</td><td>Kubernetes application templating and env overlays</td><td>Helm for third-party charts; Kustomize for environment-specific patches</td></tr>
+              <tr><td><span class="cat-badge">Secrets in K8s</span></td><td>External Secrets Operator</td><td>0.9</td><td>Syncs Vault secrets into Kubernetes Secrets objects</td><td>ESO eliminates secret sprawl; Vault is single source of truth</td></tr>
+              <tr><td><span class="cat-badge">Load Testing</span></td><td>k6 + Locust</td><td>Current</td><td>Performance and scalability validation pre-release</td><td>k6 for developer-friendly scripting; Locust for Python-defined complex scenarios</td></tr>
+              <tr><td><span class="cat-badge">Chaos Engineering</span></td><td>LitmusChaos</td><td>3.x</td><td>Controlled fault injection for resilience validation</td><td>CNCF project; Chaos Hub with 50+ experiments; Argo Workflow integration</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- TAB 12: Observability -->
+        <div class="tab-content" id="tab12">
+          <table class="data-table">
+            <thead><tr><th>Category</th><th>Technology</th><th>Version</th><th>Purpose</th><th>Why Chosen</th></tr></thead>
+            <tbody>
+              <tr><td><span class="cat-badge">APM / Tracing</span></td><td>Datadog APM</td><td>Current</td><td>Distributed traces, service maps, latency breakdowns</td><td>Auto-instrumentation for Node.js/Go/Python; AI-assisted root cause analysis</td></tr>
+              <tr><td><span class="cat-badge">Metrics</span></td><td>Prometheus + Grafana</td><td>2.x / 10.x</td><td>K8s metrics, custom business metrics, SLO dashboards</td><td>Open-source; 100k+ Grafana dashboard templates; AlertManager for routing</td></tr>
+              <tr><td><span class="cat-badge">Log Pipeline</span></td><td>Fluentd → CloudWatch → Datadog</td><td>Current</td><td>Structured log aggregation from all pods and lambdas</td><td>Fluentd DaemonSet collects; CloudWatch archives; Datadog indexes for search</td></tr>
+              <tr><td><span class="cat-badge">Distributed Tracing</span></td><td>OpenTelemetry + AWS X-Ray</td><td>1.x</td><td>Vendor-neutral trace instrumentation across services</td><td>OTel SDK future-proofs against vendor lock-in; X-Ray for Lambda traces</td></tr>
+              <tr><td><span class="cat-badge">Error Tracking</span></td><td>Sentry</td><td>Current</td><td>Real-user exception capture with code-level context</td><td>Session replay, performance monitoring, source map support for Next.js/RN</td></tr>
+              <tr><td><span class="cat-badge">Synthetic Monitoring</span></td><td>Datadog Synthetics</td><td>Current</td><td>Uptime checks and end-to-end booking flow tests</td><td>Runs from 30+ global locations; API and browser tests with Playwright scripts</td></tr>
+              <tr><td><span class="cat-badge">Alerting</span></td><td>PagerDuty + OpsGenie</td><td>Current</td><td>On-call routing, escalation policies, incident management</td><td>PagerDuty for Tier-1 P1; OpsGenie for team-level routing with scheduling</td></tr>
+              <tr><td><span class="cat-badge">FinOps</span></td><td>AWS Cost Explorer + Cloudability</td><td>Current</td><td>Cloud spend visibility, anomaly detection, showback</td><td>Cost Explorer for AWS; Cloudability for multi-cloud and team-level allocation</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div><!-- /tab-wrapper -->
+    </section>
+
+    <!-- ══ SECTION 3: VISUAL STACK DIAGRAM ══ -->
+    <section class="section" id="s3">
+      <div class="section-header">
+        <div class="section-num">Section 03</div>
+        <h2 class="section-title">Visual Architecture Diagram</h2>
+        <p class="section-desc">End-to-end request flow from client devices through the platform layers to the data tier.</p>
+      </div>
+      <div class="diagram-container">
+        <svg viewBox="0 0 1100 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="AERA AIR technology stack layered architecture diagram showing flow from clients through CDN, API gateway, microservices, Kafka event bus to data stores">
+          <title>AERA AIR Technology Stack Architecture</title>
+          <defs>
+            <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L8,3 z" fill="#94A3B8"/>
+            </marker>
+          </defs>
+
+          <!-- Background grid -->
+          <rect width="1100" height="420" fill="#F8FAFC" rx="10"/>
+
+          <!-- Layer labels top -->
+          <text x="80" y="24" text-anchor="middle" font-family="Inter" font-size="9" fill="#94A3B8" font-weight="600" text-transform="uppercase">CLIENTS</text>
+          <text x="230" y="24" text-anchor="middle" font-family="Inter" font-size="9" fill="#94A3B8" font-weight="600">CDN / EDGE</text>
+          <text x="390" y="24" text-anchor="middle" font-family="Inter" font-size="9" fill="#94A3B8" font-weight="600">API GATEWAY</text>
+          <text x="575" y="24" text-anchor="middle" font-family="Inter" font-size="9" fill="#94A3B8" font-weight="600">MICROSERVICES</text>
+          <text x="775" y="24" text-anchor="middle" font-family="Inter" font-size="9" fill="#94A3B8" font-weight="600">EVENT BUS</text>
+          <text x="970" y="24" text-anchor="middle" font-family="Inter" font-size="9" fill="#94A3B8" font-weight="600">DATA LAYER</text>
+
+          <!-- CLIENTS layer -->
+          <rect x="20" y="36" width="120" height="72" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="80" y="54" text-anchor="middle" font-family="Inter" font-size="11" fill="#1D4ED8" font-weight="700">🌐 Web</text>
+          <text x="80" y="68" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">Next.js 14</text>
+          <text x="80" y="82" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">TypeScript 5</text>
+          <text x="80" y="93" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Vercel hosted</text>
+
+          <rect x="20" y="118" width="120" height="72" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="80" y="136" text-anchor="middle" font-family="Inter" font-size="11" fill="#1D4ED8" font-weight="700">📱 Mobile</text>
+          <text x="80" y="150" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">React Native</text>
+          <text x="80" y="163" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">Expo EAS</text>
+          <text x="80" y="175" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">iOS + Android</text>
+
+          <rect x="20" y="200" width="120" height="72" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="80" y="218" text-anchor="middle" font-family="Inter" font-size="11" fill="#1D4ED8" font-weight="700">🖥 Kiosk</text>
+          <text x="80" y="232" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">Electron/Web</text>
+          <text x="80" y="246" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">Airport device</text>
+          <text x="80" y="258" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Offline-first</text>
+
+          <rect x="20" y="282" width="120" height="72" rx="8" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1.5"/>
+          <text x="80" y="300" text-anchor="middle" font-family="Inter" font-size="11" fill="#1D4ED8" font-weight="700">🤝 Partners</text>
+          <text x="80" y="314" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">REST / gRPC</text>
+          <text x="80" y="327" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#3B82F6">OpenAPI 3.1</text>
+          <text x="80" y="339" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">GDS / PSS</text>
+
+          <!-- Arrows clients → CDN -->
+          <line x1="140" y1="72" x2="168" y2="130" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="140" y1="154" x2="168" y2="150" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="140" y1="236" x2="168" y2="160" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrow)"/>
+          <line x1="140" y1="318" x2="168" y2="170" stroke="#CBD5E1" stroke-width="1.5" marker-end="url(#arrow)"/>
+
+          <!-- CDN / EDGE layer -->
+          <rect x="170" y="80" width="120" height="120" rx="8" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1.5"/>
+          <text x="230" y="100" text-anchor="middle" font-family="Inter" font-size="11" fill="#15803D" font-weight="700">☁ CDN / Edge</text>
+          <text x="230" y="118" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#16A34A">CloudFront</text>
+          <text x="230" y="131" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#16A34A">Route 53</text>
+          <text x="230" y="144" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#16A34A">AWS WAF</text>
+          <text x="230" y="157" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Auth0 SSO</text>
+          <text x="230" y="170" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">CloudFront ALB</text>
+          <text x="230" y="183" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">DDoS Shield</text>
+
+          <!-- Arrow CDN → API GW -->
+          <line x1="290" y1="140" x2="318" y2="200" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- API GATEWAY layer -->
+          <rect x="320" y="120" width="140" height="160" rx="8" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1.5"/>
+          <text x="390" y="142" text-anchor="middle" font-family="Inter" font-size="11" fill="#C2410C" font-weight="700">⚡ API Gateway</text>
+          <text x="390" y="160" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#EA580C">Kong Enterprise 3.5</text>
+          <text x="390" y="176" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">OAuth 2.0 + JWT</text>
+          <text x="390" y="191" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Rate limiting</text>
+          <text x="390" y="206" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Apollo GraphQL</text>
+          <text x="390" y="221" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">gRPC / REST</text>
+          <text x="390" y="236" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Kong Vitals</text>
+          <text x="390" y="251" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Istio Ingress</text>
+          <text x="390" y="266" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">ALB → EKS</text>
+
+          <!-- Arrow API GW → Microservices -->
+          <line x1="460" y1="200" x2="490" y2="200" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- MICROSERVICES layer -->
+          <rect x="492" y="40" width="160" height="336" rx="8" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1.5"/>
+          <text x="572" y="62" text-anchor="middle" font-family="Inter" font-size="11" fill="#7C3AED" font-weight="700">🔧 Microservices</text>
+
+          <!-- Service boxes inside -->
+          <rect x="502" y="70" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="83" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Booking · Node.js 20</text>
+
+          <rect x="502" y="98" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="111" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Search · Go 1.22</text>
+
+          <rect x="502" y="126" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="139" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Pricing · Go 1.22</text>
+
+          <rect x="502" y="154" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="167" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Payment · Node.js 20</text>
+
+          <rect x="502" y="182" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="195" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Loyalty · Node.js 20</text>
+
+          <rect x="502" y="210" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="223" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Notifications · Node.js</text>
+
+          <rect x="502" y="238" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="251" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">AI Service · Python 3.12</text>
+
+          <rect x="502" y="266" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="279" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">Ops · Node.js 20</text>
+
+          <rect x="502" y="294" width="140" height="22" rx="4" fill="#EDE9FE" stroke="#C4B5FD" stroke-width="1"/>
+          <text x="572" y="307" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#6D28D9">EKS + Istio mTLS</text>
+
+          <text x="572" y="356" text-anchor="middle" font-family="Inter" font-size="9" fill="#A78BFA">Fastify · Gin · FastAPI</text>
+
+          <!-- Arrow Microservices → Kafka -->
+          <line x1="652" y1="200" x2="690" y2="200" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- KAFKA / EVENT BUS layer -->
+          <rect x="692" y="80" width="160" height="230" rx="8" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1.5"/>
+          <text x="772" y="100" text-anchor="middle" font-family="Inter" font-size="11" fill="#B45309" font-weight="700">⚡ Event Bus</text>
+          <text x="772" y="118" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#D97706">Apache Kafka MSK 3.6</text>
+          <text x="772" y="135" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Avro + Schema Registry</text>
+          <text x="772" y="150" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">CloudEvents 1.0</text>
+          <text x="772" y="165" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Amazon SQS / SNS</text>
+          <text x="772" y="180" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">BullMQ / Redis</text>
+          <text x="772" y="198" text-anchor="middle" font-family="Inter" font-size="9" fill="#B45309" font-weight="600">Notifications Out:</text>
+          <text x="772" y="212" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Twilio SMS/WhatsApp</text>
+          <text x="772" y="226" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">AWS SES email</text>
+          <text x="772" y="240" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">FCM + APNs push</text>
+          <text x="772" y="256" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Flink streaming</text>
+          <text x="772" y="270" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#64748B">Kinesis Analytics</text>
+          <text x="772" y="290" text-anchor="middle" font-family="Inter" font-size="8" fill="#A78BFA">Lambda consumers</text>
+
+          <!-- Arrow Kafka → Data -->
+          <line x1="852" y1="190" x2="884" y2="190" stroke="#CBD5E1" stroke-width="2" marker-end="url(#arrow)"/>
+
+          <!-- DATA LAYER -->
+          <rect x="886" y="36" width="198" height="344" rx="8" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1.5"/>
+          <text x="985" y="56" text-anchor="middle" font-family="Inter" font-size="11" fill="#BE123C" font-weight="700">🗄 Data Layer</text>
+
+          <rect x="896" y="65" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="81" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">Aurora PostgreSQL 15</text>
+
+          <rect x="896" y="97" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="113" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">MongoDB Atlas 7</text>
+
+          <rect x="896" y="129" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="145" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">ElastiCache Redis 7.2</text>
+
+          <rect x="896" y="161" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="177" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">OpenSearch 2.11</text>
+
+          <rect x="896" y="193" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="209" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">Snowflake + dbt</text>
+
+          <rect x="896" y="225" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="241" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">Amazon S3</text>
+
+          <rect x="896" y="257" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="273" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">Pinecone (vector)</text>
+
+          <rect x="896" y="289" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="305" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">Amazon Neptune (graph)</text>
+
+          <rect x="896" y="321" width="178" height="26" rx="4" fill="#FFE4E6" stroke="#FDA4AF" stroke-width="1"/>
+          <text x="985" y="337" text-anchor="middle" font-family="JetBrains Mono" font-size="9" fill="#BE123C">TimescaleDB (metrics)</text>
+
+          <text x="985" y="368" text-anchor="middle" font-family="Inter" font-size="8" fill="#9CA3AF">KMS encrypted · PrivateLink</text>
+
+          <!-- Legend -->
+          <rect x="20" y="370" width="840" height="36" rx="6" fill="white" stroke="#E2E8F0" stroke-width="1"/>
+          <text x="36" y="386" font-family="Inter" font-size="9" fill="#64748B" font-weight="600">LEGEND:</text>
+          <rect x="90" y="375" width="10" height="10" rx="2" fill="#EFF6FF" stroke="#BFDBFE" stroke-width="1"/>
+          <text x="106" y="384" font-family="Inter" font-size="9" fill="#64748B">Clients</text>
+          <rect x="155" y="375" width="10" height="10" rx="2" fill="#F0FDF4" stroke="#BBF7D0" stroke-width="1"/>
+          <text x="171" y="384" font-family="Inter" font-size="9" fill="#64748B">Edge/CDN</text>
+          <rect x="230" y="375" width="10" height="10" rx="2" fill="#FFF7ED" stroke="#FED7AA" stroke-width="1"/>
+          <text x="246" y="384" font-family="Inter" font-size="9" fill="#64748B">API Gateway</text>
+          <rect x="315" y="375" width="10" height="10" rx="2" fill="#FAF5FF" stroke="#DDD6FE" stroke-width="1"/>
+          <text x="331" y="384" font-family="Inter" font-size="9" fill="#64748B">Microservices</text>
+          <rect x="408" y="375" width="10" height="10" rx="2" fill="#FFFBEB" stroke="#FDE68A" stroke-width="1"/>
+          <text x="424" y="384" font-family="Inter" font-size="9" fill="#64748B">Event Bus</text>
+          <rect x="483" y="375" width="10" height="10" rx="2" fill="#FFF1F2" stroke="#FECDD3" stroke-width="1"/>
+          <text x="499" y="384" font-family="Inter" font-size="9" fill="#64748B">Data Layer</text>
+          <text x="560" y="386" font-family="Inter" font-size="9" fill="#94A3B8">→ All inter-service comms encrypted via Istio mTLS · All secrets via HashiCorp Vault</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- ══ SECTION 4: TECHNOLOGY SCORING ══ -->
+    <section class="section" id="s4">
+      <div class="section-header">
+        <div class="section-num">Section 04</div>
+        <h2 class="section-title">Technology Selection Scoring</h2>
+        <p class="section-desc">Comparative evaluation matrices for three critical technology decisions. Scored 1–10 per criterion. Winner highlighted in green.</p>
+      </div>
+      <div class="score-tables">
+
+        <!-- API Gateway -->
+        <div class="score-card">
+          <div class="score-card-header">
+            <h3>API Gateway</h3>
+            <p>Kong vs AWS API GW vs Apigee</p>
+          </div>
+          <table class="score-table">
+            <thead>
+              <tr><th>Option</th><th>Plugin Eco</th><th>K8s Native</th><th>Perf</th><th>Cost</th><th>DX</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr class="winner">
+                <td>Kong Ent 3.5</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="95"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="70"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="85"></div></div><span class="score-num">8</span></div></td>
+                <td><strong>42</strong></td>
+              </tr>
+              <tr>
+                <td>AWS API GW</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="50"></div></div><span class="score-num">5</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="70"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="70"></div></div><span class="score-num">7</span></div></td>
+                <td>35</td>
+              </tr>
+              <tr>
+                <td>Apigee</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="60"></div></div><span class="score-num">6</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="40"></div></div><span class="score-num">4</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="60"></div></div><span class="score-num">6</span></div></td>
+                <td>32</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Cloud Provider -->
+        <div class="score-card">
+          <div class="score-card-header">
+            <h3>Cloud Provider</h3>
+            <p>AWS vs Azure vs GCP</p>
+          </div>
+          <table class="score-table">
+            <thead>
+              <tr><th>Option</th><th>Services</th><th>Africa</th><th>Compliance</th><th>Cost</th><th>ML/AI</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr class="winner">
+                <td>AWS</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="95"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="85"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="75"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="85"></div></div><span class="score-num">8</span></div></td>
+                <td><strong>41</strong></td>
+              </tr>
+              <tr>
+                <td>Azure</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="85"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="70"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="70"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td>39</td>
+              </tr>
+              <tr>
+                <td>GCP</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="75"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="50"></div></div><span class="score-num">5</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="75"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td>36</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- AI / LLM -->
+        <div class="score-card">
+          <div class="score-card-header">
+            <h3>AI / LLM</h3>
+            <p>Claude 3.5 vs GPT-4o vs Gemini</p>
+          </div>
+          <table class="score-table">
+            <thead>
+              <tr><th>Option</th><th>Reasoning</th><th>Context</th><th>Safety</th><th>Latency</th><th>Cost</th><th>Total</th></tr>
+            </thead>
+            <tbody>
+              <tr class="winner">
+                <td>Claude 3.5</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="95"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="100"></div></div><span class="score-num">10</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="95"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="85"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><strong>44</strong></td>
+              </tr>
+              <tr>
+                <td>GPT-4o</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="90"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="70"></div></div><span class="score-num">7</span></div></td>
+                <td>41</td>
+              </tr>
+              <tr>
+                <td>Gemini 1.5</td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="95"></div></div><span class="score-num">9</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="75"></div></div><span class="score-num">7</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td><div class="score-bar-cell"><div class="score-bar"><div class="score-bar-fill" data-score="80"></div></div><span class="score-num">8</span></div></td>
+                <td>40</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══ SECTION 5: CLOUD COST ESTIMATE ══ -->
+    <section class="section" id="s5">
+      <div class="section-header">
+        <div class="section-num">Section 05</div>
+        <h2 class="section-title">Annual Cloud Cost Estimate</h2>
+        <p class="section-desc">FY2026 cloud infrastructure spend forecast. Figures represent blended AWS primary + Azure DR costs.</p>
+      </div>
+      <div class="cost-table-wrap">
+        <table class="cost-table">
+          <thead>
+            <tr>
+              <th>Layer</th>
+              <th>Key Services</th>
+              <th>Monthly</th>
+              <th>Annual</th>
+              <th style="min-width:160px">Share</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Compute (EKS)</strong></td>
+              <td style="font-size:11px;color:#64748B">EKS nodes, EC2, Fargate, Lambda, ALB</td>
+              <td>$42,000</td>
+              <td>$504,000</td>
+              <td>
+                <div class="cost-pct-bar">
+                  <div class="cost-bar"><div class="cost-bar-fill" style="width:34%"></div></div>
+                  <span style="font-family:JetBrains Mono;font-size:11px;color:#0077B6;min-width:36px">34%</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Databases</strong></td>
+              <td style="font-size:11px;color:#64748B">Aurora, MongoDB Atlas, Redis, Neptune, OpenSearch</td>
+              <td>$28,000</td>
+              <td>$336,000</td>
+              <td>
+                <div class="cost-pct-bar">
+                  <div class="cost-bar"><div class="cost-bar-fill" style="width:23%"></div></div>
+                  <span style="font-family:JetBrains Mono;font-size:11px;color:#0077B6;min-width:36px">23%</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Networking</strong></td>
+              <td style="font-size:11px;color:#64748B">CloudFront, Direct Connect, VPC, data transfer</td>
+              <td>$18,000</td>
+              <td>$216,000</td>
+              <td>
+                <div class="cost-pct-bar">
+                  <div class="cost-bar"><div class="cost-bar-fill" style="width:15%"></div></div>
+                  <span style="font-family:JetBrains Mono;font-size:11px;color:#0077B6;min-width:36px">15%</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Data / Analytics</strong></td>
+              <td style="font-size:11px;color:#64748B">Snowflake, Airflow MWAA, Kinesis, S3, Glue</td>
+              <td>$22,000</td>
+              <td>$264,000</td>
+              <td>
+                <div class="cost-pct-bar">
+                  <div class="cost-bar"><div class="cost-bar-fill" style="width:18%"></div></div>
+                  <span style="font-family:JetBrains Mono;font-size:11px;color:#0077B6;min-width:36px">18%</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Security</strong></td>
+              <td style="font-size:11px;color:#64748B">WAF, KMS, GuardDuty, Wiz.io, Skyflow, Auth0</td>
+              <td>$8,000</td>
+              <td>$96,000</td>
+              <td>
+                <div class="cost-pct-bar">
+                  <div class="cost-bar"><div class="cost-bar-fill" style="width:6%"></div></div>
+                  <span style="font-family:JetBrains Mono;font-size:11px;color:#0077B6;min-width:36px">6%</span>
+                </div>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>AI / ML APIs</strong></td>
+              <td style="font-size:11px;color:#64748B">Claude API, OpenAI API, Pinecone, SageMaker</td>
+              <td>$6,000</td>
+              <td>$72,000</td>
+              <td>
+                <div class="cost-pct-bar">
+                  <div class="cost-bar"><div class="cost-bar-fill" style="width:5%"></div></div>
+                  <span style="font-family:JetBrains Mono;font-size:11px;color:#0077B6;min-width:36px">5%</span>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>TOTAL</td>
+              <td style="font-size:12px;color:rgba(255,255,255,0.7)">AWS primary + Azure DR + SaaS tooling</td>
+              <td>$124,000</td>
+              <td>$1,488,000</td>
+              <td style="font-family:'JetBrains Mono',monospace;font-size:13px">100%</td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <div class="cost-note">
+        Cloud spend represents 0.52% of $287M projected revenue — within industry benchmark of 0.4–0.8% for digital-first carriers. Reserved instance + Savings Plans commitments reduce on-demand compute by ~35%.
+      </div>
+    </section>
+
+    <!-- ══ SECTION 6: TECHNOLOGY ROADMAP ══ -->
+    <section class="section" id="s6">
+      <div class="section-header">
+        <div class="section-num">Section 06</div>
+        <h2 class="section-title">Technology Roadmap</h2>
+        <p class="section-desc">Platform evolution milestones from Q1 2026 through 2028, covering infrastructure, AI/ML, and developer experience initiatives.</p>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow-sm);">
+        <table class="roadmap-table">
+          <thead>
+            <tr><th>Quarter</th><th>Initiative</th><th>Domain</th><th>Description</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q1</span></td>
+              <td><strong>Kong Enterprise Rollout</strong></td>
+              <td><span class="domain-badge">API</span></td>
+              <td style="font-size:12px;color:#64748B">Deploy Kong Enterprise 3.5 as unified API gateway replacing bespoke NGINX configs</td>
+              <td class="status-complete">✅ Complete</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q1</span></td>
+              <td><strong>Kafka Event Spine</strong></td>
+              <td><span class="domain-badge">Events</span></td>
+              <td style="font-size:12px;color:#64748B">Establish AWS MSK Kafka cluster with schema registry and CloudEvents envelope standard</td>
+              <td class="status-complete">✅ Complete</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q2</span></td>
+              <td><strong>EKS Migration</strong></td>
+              <td><span class="domain-badge">Infra</span></td>
+              <td style="font-size:12px;color:#64748B">Migrate all microservices from EC2 auto-scaling groups to EKS 1.29 with Karpenter node provisioning</td>
+              <td class="status-complete">✅ Complete</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q3</span></td>
+              <td><strong>Istio Service Mesh</strong></td>
+              <td><span class="domain-badge">Security</span></td>
+              <td style="font-size:12px;color:#64748B">Deploy Istio 1.20 across EKS cluster to enforce mTLS between all microservices</td>
+              <td class="status-progress">🔄 In Progress</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q3</span></td>
+              <td><strong>Snowflake Data Warehouse</strong></td>
+              <td><span class="domain-badge">Data</span></td>
+              <td style="font-size:12px;color:#64748B">Migrate analytics from Redshift to Snowflake; implement dbt transformation layer and Looker BI</td>
+              <td class="status-progress">🔄 In Progress</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q4</span></td>
+              <td><strong>Data Mesh (Domain Ownership)</strong></td>
+              <td><span class="domain-badge">Data</span></td>
+              <td style="font-size:12px;color:#64748B">Shift to domain-oriented data ownership with self-serve data products published to central Glue Catalog</td>
+              <td class="status-planned">📋 Planned</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2026">2026 Q4</span></td>
+              <td><strong>AI Feature Store</strong></td>
+              <td><span class="domain-badge">AI/ML</span></td>
+              <td style="font-size:12px;color:#64748B">Centralise ML feature computation in SageMaker Feature Store for consistent train/serve feature access</td>
+              <td class="status-planned">📋 Planned</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2027">2027 Q1</span></td>
+              <td><strong>Multi-Region Active-Active (EU)</strong></td>
+              <td><span class="domain-badge">Infra</span></td>
+              <td style="font-size:12px;color:#64748B">Expand to EU-West-1 with Aurora Global DB and Route 53 latency routing for European routes</td>
+              <td class="status-planned">📋 Planned</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2027">2027 Q2</span></td>
+              <td><strong>Platform Engineering Portal</strong></td>
+              <td><span class="domain-badge">DevEx</span></td>
+              <td style="font-size:12px;color:#64748B">Deploy Backstage developer portal for service catalogue, golden paths, and self-service infrastructure</td>
+              <td class="status-planned">📋 Planned</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2027">2027 Q3</span></td>
+              <td><strong>Edge Computing (Airport Kiosks)</strong></td>
+              <td><span class="domain-badge">Infra</span></td>
+              <td style="font-size:12px;color:#64748B">Deploy AWS Outposts / Wavelength at Ivato and Nosy Be airports for offline-capable kiosk workloads</td>
+              <td class="status-planned">📋 Planned</td>
+            </tr>
+            <tr>
+              <td><span class="qtr-badge qtr-2028">2028</span></td>
+              <td><strong>Quantum-Safe Cryptography</strong></td>
+              <td><span class="domain-badge">Security</span></td>
+              <td style="font-size:12px;color:#64748B">Migrate PKI and TLS to NIST-approved post-quantum algorithms (CRYSTALS-Kyber, Dilithium)</td>
+              <td class="status-future">🔭 Future</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="border-top:1px solid var(--border);padding:24px 0;margin-top:32px;display:flex;justify-content:space-between;align-items:center;color:var(--text-muted);font-size:12px;">
+      <div>
+        <strong style="color:var(--primary)">AERA AIR</strong> — Technology Stack Reference
+        <span style="margin:0 12px;color:var(--border)">|</span>
+        Document: TS-001 · v1.0 · May 2026
+      </div>
+      <div style="display:flex;gap:16px;">
+        <a href="BFA-business-functional-architecture.html" style="color:var(--secondary);text-decoration:none;font-weight:500;">BFA</a>
+        <a href="TA-technical-architecture.html" style="color:var(--secondary);text-decoration:none;font-weight:500;">TA</a>
+        <span style="color:var(--primary);font-weight:700;">TS</span>
+      </div>
+    </footer>
+  </div><!-- /page-content -->
+</div><!-- /main -->
+
+<script>
+// ── TAB SWITCHING ──
+function showTab(id, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── SCORE BAR ANIMATION ON SCROLL ──
+const observed = new Set();
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const bars = entry.target.querySelectorAll('.score-bar-fill[data-score]');
+      bars.forEach(bar => {
+        if (!observed.has(bar)) {
+          observed.add(bar);
+          const pct = bar.getAttribute('data-score');
+          setTimeout(() => { bar.style.width = pct + '%'; }, 100);
+        }
+      });
+    }
+  });
+}, { threshold: 0.2 });
+
+document.querySelectorAll('.score-card').forEach(card => observer.observe(card));
+
+// ── STICKY TOC ACTIVE STATE ──
+const sections = document.querySelectorAll('section[id]');
+const tocLinks = document.querySelectorAll('#toc nav a');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  tocLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+}, { passive: true });
+</script>
+</body>
+</html>

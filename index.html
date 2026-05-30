@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AERA AIR — Digital-First National Airline Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #002B5B;
+            --secondary: #0077B6;
+            --accent: #00D4FF;
+            --success: #00C853;
+            --warning: #FFAB00;
+            --error: #FF5252;
+            --bg: #F8FAFC;
+            --dark: #0F172A;
+            --glass: rgba(255, 255, 255, 0.08);
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #0F172A 0%, #1a2a4a 100%);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 72px;
+            background: rgba(0, 43, 91, 0.97);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-logo-mark {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, #0077B6, #00D4FF);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 16px;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-logo-text {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .nav-logo-text span {
+            color: #00D4FF;
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 100px 40px 60px;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            color: white;
+            margin-bottom: 80px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-size: 56px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #00D4FF, #0077B6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero p {
+            font-size: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 40px;
+            line-height: 1.6;
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 60px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 16px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            animation: fadeInUp 0.6s ease;
+            text-decoration: none;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(0, 212, 255, 0.4);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 60px rgba(0, 212, 255, 0.2);
+        }
+
+        .card-icon {
+            font-size: 48px;
+            line-height: 1;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #00D4FF;
+        }
+
+        .card-description {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        .card-number {
+            font-size: 12px;
+            color: rgba(0, 212, 255, 0.6);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 80px;
+        }
+
+        .section-title {
+            font-size: 32px;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #00D4FF, #0077B6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer */
+        .footer {
+            background: rgba(0, 43, 91, 0.5);
+            border-top: 1px solid rgba(0, 212, 255, 0.15);
+            padding: 40px;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 80px 20px 40px;
+            }
+
+            .hero h1 {
+                font-size: 36px;
+            }
+
+            .hero p {
+                font-size: 16px;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                padding: 0 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Check authentication on page load
+        window.addEventListener('load', () => {
+            if (sessionStorage.getItem('aerair_authenticated') !== 'true') {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+    <!-- Navbar -->
+    <div class="navbar">
+        <div class="nav-logo">
+            <div class="nav-logo-mark">✈</div>
+            <div class="nav-logo-text">AERA <span>AIR</span></div>
+        </div>
+    </div>
+
+    <!-- Container -->
+    <div class="container">
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>AERA AIR Platform</h1>
+            <p>Complete Digital-First Airline Operating System<br>Explore all modules and capabilities</p>
+        </div>
+
+        <!-- Customer Experience Section -->
+        <div class="section">
+            <div class="section-title">Customer Experience & Booking</div>
+            <div class="grid">
+                <a href="01-customer-experience.html" class="card">
+                    <div class="card-number">01</div>
+                    <div class="card-icon">🛫</div>
+                    <div class="card-title">Customer Experience</div>
+                    <div class="card-description">Booking engine, flight search, and seamless customer journey</div>
+                </a>
+
+                <a href="02-customer-portal.html" class="card">
+                    <div class="card-number">02</div>
+                    <div class="card-icon">👤</div>
+                    <div class="card-title">Customer Portal</div>
+                    <div class="card-description">Account management, bookings, and personalized dashboard</div>
+                </a>
+
+                <a href="03-mobile-app.html" class="card">
+                    <div class="card-number">03</div>
+                    <div class="card-icon">📱</div>
+                    <div class="card-title">Mobile App</div>
+                    <div class="card-description">Native mobile experience with check-in and boarding passes</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- AI & Intelligence Section -->
+        <div class="section">
+            <div class="section-title">AI & Intelligence</div>
+            <div class="grid">
+                <a href="04-aera-ai.html" class="card">
+                    <div class="card-number">04</div>
+                    <div class="card-icon">🤖</div>
+                    <div class="card-title">AERA AI</div>
+                    <div class="card-description">Intelligent assistant, recommendations, and automation</div>
+                </a>
+
+                <a href="11-customer-360.html" class="card">
+                    <div class="card-number">11</div>
+                    <div class="card-icon">👁️</div>
+                    <div class="card-title">Customer 360</div>
+                    <div class="card-description">Unified customer view and personalization engine</div>
+                </a>
+
+                <a href="13-digital-twin.html" class="card">
+                    <div class="card-number">13</div>
+                    <div class="card-icon">🔮</div>
+                    <div class="card-title">Digital Twin</div>
+                    <div class="card-description">Real-time simulation and predictive analytics</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Operations Section -->
+        <div class="section">
+            <div class="section-title">Operations & Control</div>
+            <div class="grid">
+                <a href="05-digital-airport.html" class="card">
+                    <div class="card-number">05</div>
+                    <div class="card-icon">🏢</div>
+                    <div class="card-title">Digital Airport</div>
+                    <div class="card-description">Airport operations, gates, and ground handling</div>
+                </a>
+
+                <a href="06-operations-control.html" class="card">
+                    <div class="card-number">06</div>
+                    <div class="card-icon">🎮</div>
+                    <div class="card-title">Operations Control</div>
+                    <div class="card-description">Real-time flight operations and monitoring</div>
+                </a>
+
+                <a href="12-executive-command.html" class="card">
+                    <div class="card-number">12</div>
+                    <div class="card-icon">👑</div>
+                    <div class="card-title">Executive Command</div>
+                    <div class="card-description">Executive dashboard and strategic insights</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Crew & Maintenance Section -->
+        <div class="section">
+            <div class="section-title">Crew & Maintenance</div>
+            <div class="grid">
+                <a href="07-crew-management.html" class="card">
+                    <div class="card-number">07</div>
+                    <div class="card-icon">👨‍✈️</div>
+                    <div class="card-title">Crew Management</div>
+                    <div class="card-description">Scheduling, assignments, and crew operations</div>
+                </a>
+
+                <a href="08-maintenance.html" class="card">
+                    <div class="card-number">08</div>
+                    <div class="card-icon">🔧</div>
+                    <div class="card-title">Maintenance</div>
+                    <div class="card-description">Aircraft maintenance and fleet management</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Revenue & Planning Section -->
+        <div class="section">
+            <div class="section-title">Revenue & Planning</div>
+            <div class="grid">
+                <a href="09-revenue-management.html" class="card">
+                    <div class="card-number">09</div>
+                    <div class="card-icon">💰</div>
+                    <div class="card-title">Revenue Management</div>
+                    <div class="card-description">Dynamic pricing and yield optimization</div>
+                </a>
+
+                <a href="10-network-planning.html" class="card">
+                    <div class="card-number">10</div>
+                    <div class="card-icon">🗺️</div>
+                    <div class="card-title">Network Planning</div>
+                    <div class="card-description">Route planning and network optimization</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Roadmap Section -->
+        <div class="section">
+            <div class="section-title">Roadmap & Delivery</div>
+            <div class="grid">
+                <a href="ROADMAP-delivery-plan.html" class="card">
+                    <div class="card-number">RM1</div>
+                    <div class="card-icon">🗺️</div>
+                    <div class="card-title">Delivery Plan</div>
+                    <div class="card-description">Project roadmap and delivery timeline</div>
+                </a>
+
+                <a href="ROADMAP-part2-milestones-risks.html" class="card">
+                    <div class="card-number">RM2</div>
+                    <div class="card-icon">🎯</div>
+                    <div class="card-title">Milestones & Risks</div>
+                    <div class="card-description">Key milestones, risks, and mitigation strategies</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Assumptions & Registration Section -->
+        <div class="section">
+            <div class="section-title">Assumptions & Registration</div>
+            <div class="grid">
+                <a href="ASSUMPTIONS-register.html" class="card">
+                    <div class="card-number">REG</div>
+                    <div class="card-icon">📋</div>
+                    <div class="card-title">Assumptions & Registration</div>
+                    <div class="card-description">Key assumptions, constraints, and registration framework</div>
+                </a>
+            </div>
+        </div>
+
+        <!-- Architecture Section -->
+        <div class="section">
+            <div class="section-title">Architecture & Strategy</div>
+            <div class="grid">
+                <a href="BFA-business-functional-architecture.html" class="card">
+                    <div class="card-number">BFA</div>
+                    <div class="card-icon">🏗️</div>
+                    <div class="card-title">Business Functional Architecture</div>
+                    <div class="card-description">Complete business process mapping and workflows</div>
+                </a>
+
+                <a href="TA-technical-architecture.html" class="card">
+                    <div class="card-number">TA</div>
+                    <div class="card-icon">⚙️</div>
+                    <div class="card-title">Technical Architecture</div>
+                    <div class="card-description">System design, infrastructure, and technology stack</div>
+                </a>
+
+                <a href="TS-technology-stack.html" class="card">
+                    <div class="card-number">TS</div>
+                    <div class="card-icon">💻</div>
+                    <div class="card-title">Technology Stack</div>
+                    <div class="card-description">Tools, frameworks, and technology components</div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p>© 2026 AERA AIR — Digital-First National Airline Platform</p>
+        <p style="margin-top: 10px; font-size: 12px; color: rgba(255, 255, 255, 0.5);">All modules integrated into a unified operating system</p>
+    </div>
+</body>
+</html>

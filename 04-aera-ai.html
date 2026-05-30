@@ -1,0 +1,2122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AI — Intelligent Travel Assistant | AERA AIR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   AERA AIR DESIGN SYSTEM — VARIABLES
+═══════════════════════════════════════ */
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --error: #FF5252;
+  --bg: #F8FAFC;
+  --dark: #0F172A;
+  --surface: #FFFFFF;
+  --surface-2: #F1F5F9;
+  --surface-3: #E2E8F0;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --border: #E2E8F0;
+  --border-focus: #0077B6;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --shadow-xl: 0 20px 60px rgba(0,0,0,0.15);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+  --sidebar-width: 280px;
+  --nav-width: 64px;
+  --header-height: 64px;
+  --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { height: 100%; font-size: 14px; }
+body {
+  height: 100%;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════
+   SCROLLBAR
+═══════════════════════════════════════ */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: var(--radius-full); }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ═══════════════════════════════════════
+   APP LAYOUT
+═══════════════════════════════════════ */
+.app {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   PLATFORM NAV (Left icon bar)
+═══════════════════════════════════════ */
+.platform-nav {
+  width: var(--nav-width);
+  background: var(--dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 0;
+  gap: 2px;
+  z-index: 100;
+  flex-shrink: 0;
+  border-right: 1px solid rgba(255,255,255,0.06);
+}
+
+.nav-logo {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 0 20px rgba(0, 212, 255, 0.3);
+  cursor: pointer;
+}
+
+.nav-logo svg { width: 22px; height: 22px; }
+
+.nav-items { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 0 8px; flex: 1; overflow-y: auto; }
+
+.nav-item {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition);
+  text-decoration: none;
+  color: rgba(255,255,255,0.5);
+  font-size: 11px;
+  font-weight: 600;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.nav-item:hover { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.85); }
+.nav-item.active { background: rgba(0, 212, 255, 0.15); color: var(--accent); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 3px;
+  height: 24px;
+  background: var(--accent);
+  border-radius: 0 2px 2px 0;
+}
+
+.nav-item-num {
+  font-size: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  opacity: 0.6;
+}
+
+.nav-tooltip {
+  position: absolute;
+  left: 56px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--dark);
+  color: white;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: var(--transition);
+  z-index: 1000;
+  border: 1px solid rgba(255,255,255,0.1);
+  box-shadow: var(--shadow-lg);
+}
+
+.nav-item:hover .nav-tooltip { opacity: 1; }
+
+.nav-divider {
+  width: 32px;
+  height: 1px;
+  background: rgba(255,255,255,0.08);
+  margin: 8px auto;
+}
+
+/* ═══════════════════════════════════════
+   MAIN CONTENT WRAPPER
+═══════════════════════════════════════ */
+.main-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   TOP HEADER
+═══════════════════════════════════════ */
+.top-header {
+  height: var(--header-height);
+  background: white;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  gap: 16px;
+  flex-shrink: 0;
+  z-index: 50;
+}
+
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+}
+
+.aera-logo-text {
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: -0.5px;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.aera-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--accent), 0 0 24px rgba(0,212,255,0.4);
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 12px var(--accent), 0 0 24px rgba(0,212,255,0.4); transform: scale(1); }
+  50% { box-shadow: 0 0 20px var(--accent), 0 0 40px rgba(0,212,255,0.6); transform: scale(1.2); }
+}
+
+.header-subtitle {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+  border-left: 1px solid var(--border);
+  padding-left: 12px;
+}
+
+.header-engine-tag {
+  font-size: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  color: var(--accent);
+  background: rgba(0, 212, 255, 0.08);
+  border: 1px solid rgba(0, 212, 255, 0.2);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  font-weight: 500;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 8px;
+  background: var(--surface-2);
+  border-radius: var(--radius-full);
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.user-chip:hover { background: var(--surface-3); }
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+}
+
+.user-info { display: flex; flex-direction: column; }
+.user-name { font-size: 12px; font-weight: 600; color: var(--text-primary); line-height: 1.3; }
+.user-status {
+  font-size: 10px;
+  color: var(--warning);
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.gold-star { font-size: 8px; }
+
+.header-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-secondary);
+  transition: var(--transition);
+}
+
+.header-btn:hover { background: var(--surface-2); color: var(--text-primary); }
+
+/* ═══════════════════════════════════════
+   CONTENT AREA (sidebar + chat)
+═══════════════════════════════════════ */
+.content-area {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   LEFT SIDEBAR
+═══════════════════════════════════════ */
+.left-sidebar {
+  width: var(--sidebar-width);
+  background: white;
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.sidebar-header {
+  padding: 16px;
+  border-bottom: 1px solid var(--border);
+}
+
+.new-chat-btn {
+  width: 100%;
+  padding: 11px 16px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+  color: white;
+  border: none;
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: var(--transition);
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 43, 91, 0.25);
+}
+
+.new-chat-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0, 43, 91, 0.35);
+}
+
+.new-chat-btn:active { transform: translateY(0); }
+
+.sidebar-section {
+  padding: 16px 16px 8px;
+}
+
+.sidebar-section-title {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.sidebar-scroll { flex: 1; overflow-y: auto; }
+
+.conv-item {
+  padding: 10px 16px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  margin: 0 8px 2px;
+  transition: var(--transition);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.conv-item:hover { background: var(--surface-2); }
+.conv-item.active { background: rgba(0, 119, 182, 0.08); }
+
+.conv-icon {
+  width: 28px;
+  height: 28px;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.conv-item.active .conv-icon {
+  background: rgba(0, 119, 182, 0.12);
+}
+
+.conv-text { flex: 1; min-width: 0; }
+.conv-title {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+}
+
+.conv-item.active .conv-title { color: var(--secondary); font-weight: 600; }
+
+.conv-date {
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+.suggested-topics { padding: 8px 16px 16px; }
+
+.topic-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: none;
+  font-family: 'Inter', sans-serif;
+  margin-bottom: 1px;
+}
+
+.topic-chip:hover {
+  background: var(--surface-2);
+  color: var(--text-primary);
+}
+
+.topic-chip-icon { font-size: 14px; width: 20px; text-align: center; }
+
+/* ═══════════════════════════════════════
+   CHAT MAIN AREA
+═══════════════════════════════════════ */
+.chat-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ═══════════════════════════════════════
+   WELCOME STATE
+═══════════════════════════════════════ */
+.welcome-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+  gap: 24px;
+  overflow-y: auto;
+}
+
+.welcome-orb-container { position: relative; display: flex; align-items: center; justify-content: center; }
+
+.welcome-orb {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 50%, var(--accent) 100%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 40px rgba(0, 212, 255, 0.35), 0 0 80px rgba(0, 119, 182, 0.2);
+  animation: orb-breathe 3s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+.welcome-orb svg { width: 48px; height: 48px; }
+
+.orb-ring {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 212, 255, 0.3);
+  animation: orb-ring-pulse 3s ease-in-out infinite;
+}
+
+.orb-ring-1 { width: 130px; height: 130px; animation-delay: 0.5s; }
+.orb-ring-2 { width: 165px; height: 165px; animation-delay: 1s; opacity: 0.6; }
+.orb-ring-3 { width: 200px; height: 200px; animation-delay: 1.5s; opacity: 0.3; }
+
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 40px rgba(0, 212, 255, 0.35), 0 0 80px rgba(0, 119, 182, 0.2); }
+  50% { transform: scale(1.05); box-shadow: 0 0 60px rgba(0, 212, 255, 0.5), 0 0 120px rgba(0, 119, 182, 0.3); }
+}
+
+@keyframes orb-ring-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.4; }
+  50% { transform: scale(1.08); opacity: 0.15; }
+}
+
+.welcome-text { text-align: center; }
+.welcome-greeting {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
+  margin-bottom: 8px;
+}
+
+.welcome-greeting span { color: var(--secondary); }
+
+.welcome-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+  max-width: 380px;
+  line-height: 1.6;
+}
+
+.quick-start-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  width: 100%;
+  max-width: 600px;
+}
+
+.quick-chip {
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Inter', sans-serif;
+  box-shadow: var(--shadow-sm);
+}
+
+.quick-chip:hover {
+  border-color: var(--secondary);
+  color: var(--secondary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+  background: rgba(0, 119, 182, 0.02);
+}
+
+.quick-chip-icon { font-size: 16px; }
+
+/* ═══════════════════════════════════════
+   MESSAGES AREA
+═══════════════════════════════════════ */
+.messages-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  scroll-behavior: smooth;
+}
+
+.message-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  animation: message-in 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes message-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.message-row.user { flex-direction: row-reverse; }
+
+.message-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.message-avatar.ai {
+  background: linear-gradient(135deg, var(--primary), var(--secondary), var(--accent));
+  color: white;
+  box-shadow: 0 0 16px rgba(0, 212, 255, 0.3);
+}
+
+.message-avatar.user {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+}
+
+.message-content { max-width: 75%; display: flex; flex-direction: column; gap: 6px; }
+.message-row.user .message-content { align-items: flex-end; }
+
+.message-bubble {
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  font-size: 13.5px;
+  line-height: 1.65;
+  position: relative;
+  word-break: break-word;
+}
+
+.message-row.ai .message-bubble {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+}
+
+.message-row.user .message-bubble {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  border-radius: var(--radius-lg) 4px var(--radius-lg) var(--radius-lg);
+}
+
+/* Markdown in AI messages */
+.message-bubble strong { font-weight: 700; color: var(--primary); }
+.message-row.user .message-bubble strong { color: rgba(255,255,255,0.95); }
+.message-bubble em { font-style: italic; }
+.message-bubble code {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0, 43, 91, 0.07);
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.message-bubble ul, .message-bubble ol {
+  padding-left: 20px;
+  margin: 6px 0;
+}
+
+.message-bubble li { margin-bottom: 3px; }
+
+.message-bubble table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+
+.message-bubble table th {
+  background: var(--primary);
+  color: white;
+  padding: 8px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.message-bubble table td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.message-bubble table tr:nth-child(even) td { background: var(--surface-2); }
+.message-bubble table tr:last-child td { border-bottom: none; }
+
+.message-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  transition: var(--transition);
+}
+
+.message-row:hover .message-meta { opacity: 1; }
+.message-row.user .message-meta { flex-direction: row-reverse; }
+
+.message-time {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.msg-action-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: 12px;
+  transition: var(--transition);
+}
+
+.msg-action-btn:hover { color: var(--secondary); border-color: var(--secondary); background: rgba(0,119,182,0.04); }
+.msg-action-btn.liked { color: var(--success); border-color: var(--success); }
+.msg-action-btn.disliked { color: var(--error); border-color: var(--error); }
+
+/* Action buttons in AI messages */
+.message-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.action-btn {
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  font-family: 'Inter', sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.action-btn.primary {
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  color: white;
+  box-shadow: 0 2px 8px rgba(0,43,91,0.25);
+}
+
+.action-btn.primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,43,91,0.35); }
+
+.action-btn.secondary {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.action-btn.secondary:hover { background: var(--surface-3); color: var(--text-primary); }
+
+/* Typing indicator */
+.typing-indicator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.typing-bubble {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg);
+  padding: 14px 18px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  box-shadow: var(--shadow-sm);
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  animation: typing-bounce 1.4s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(1) { animation-delay: 0s; }
+.typing-dot:nth-child(2) { animation-delay: 0.2s; }
+.typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-6px); opacity: 1; background: var(--secondary); }
+}
+
+/* ═══════════════════════════════════════
+   INPUT AREA
+═══════════════════════════════════════ */
+.input-area {
+  padding: 16px 24px 20px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.input-container {
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 12px 16px;
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  transition: var(--transition);
+  box-shadow: var(--shadow-sm);
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.input-container:focus-within {
+  border-color: var(--secondary);
+  box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1), var(--shadow-md);
+}
+
+#chat-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  font-family: 'Inter', sans-serif;
+  font-size: 13.5px;
+  color: var(--text-primary);
+  background: transparent;
+  resize: none;
+  max-height: 150px;
+  min-height: 24px;
+  line-height: 1.6;
+}
+
+#chat-input::placeholder { color: var(--text-muted); }
+
+.input-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.input-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  transition: var(--transition);
+  font-size: 16px;
+}
+
+.input-btn:hover { color: var(--secondary); background: rgba(0, 119, 182, 0.06); }
+
+.send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--primary), var(--secondary));
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: var(--transition);
+  box-shadow: 0 2px 8px rgba(0,43,91,0.3);
+}
+
+.send-btn:hover {
+  transform: translateY(-1px) scale(1.05);
+  box-shadow: 0 4px 14px rgba(0,43,91,0.4);
+}
+
+.send-btn:active { transform: scale(0.97); }
+.send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+.send-btn svg { animation: none; }
+.send-btn.sending svg { animation: send-pulse 0.6s ease; }
+
+@keyframes send-pulse {
+  0% { transform: scale(1) translateX(0); opacity: 1; }
+  50% { transform: scale(0.8) translateX(4px); opacity: 0.5; }
+  100% { transform: scale(1) translateX(0); opacity: 1; }
+}
+
+.input-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px 0;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.input-hint {
+  font-size: 10px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 5px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--text-secondary);
+}
+
+#char-counter {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+#char-counter.warning { color: var(--warning); }
+#char-counter.danger { color: var(--error); }
+
+/* ═══════════════════════════════════════
+   VOICE RECORDING STATE
+═══════════════════════════════════════ */
+.voice-indicator {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px;
+  background: rgba(255, 82, 82, 0.08);
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.voice-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--error);
+  border-radius: 50%;
+  animation: recording-pulse 1s ease-in-out infinite;
+}
+
+@keyframes recording-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.4; transform: scale(0.8); }
+}
+
+/* ═══════════════════════════════════════
+   TOAST NOTIFICATION
+═══════════════════════════════════════ */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  padding: 12px 18px;
+  background: var(--dark);
+  color: white;
+  border-radius: var(--radius-md);
+  font-size: 12px;
+  font-weight: 500;
+  box-shadow: var(--shadow-xl);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: toast-in 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+  max-width: 320px;
+}
+
+.toast.hide { animation: toast-out 0.3s cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes toast-out {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(8px) scale(0.97); }
+}
+
+/* ═══════════════════════════════════════
+   STATUS BAR
+═══════════════════════════════════════ */
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 24px;
+  background: rgba(0, 200, 83, 0.04);
+  border-top: 1px solid rgba(0, 200, 83, 0.12);
+  font-size: 10px;
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background: var(--success);
+  border-radius: 50%;
+  box-shadow: 0 0 6px rgba(0, 200, 83, 0.5);
+}
+
+/* ═══════════════════════════════════════
+   FORMATTING HELPERS
+═══════════════════════════════════════ */
+.booking-ref {
+  font-family: 'JetBrains Mono', monospace;
+  background: rgba(0, 43, 91, 0.07);
+  border: 1px solid rgba(0, 43, 91, 0.15);
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-badge.success { background: rgba(0, 200, 83, 0.1); color: var(--success); }
+.status-badge.warning { background: rgba(255, 171, 0, 0.1); color: var(--warning); }
+
+/* ═══════════════════════════════════════
+   RESPONSIVE HELPERS
+═══════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .left-sidebar { width: 240px; }
+}
+
+@media (max-width: 768px) {
+  .platform-nav { display: none; }
+  .left-sidebar { display: none; }
+  .quick-start-grid { grid-template-columns: repeat(2, 1fr); }
+  .message-content { max-width: 90%; }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══════════════════ PLATFORM NAV ═══════════════════ -->
+  <nav class="platform-nav">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <div class="nav-items">
+      <a href="01-customer-experience.html" class="nav-item" title="Customer Experience">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="nav-item-num">01</span>
+        <div class="nav-tooltip">Customer Experience</div>
+      </a>
+      <a href="02-customer-portal.html" class="nav-item" title="Customer Portal">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><path d="M3 9h18M9 21V9"/></svg>
+        <span class="nav-item-num">02</span>
+        <div class="nav-tooltip">Customer Portal</div>
+      </a>
+      <a href="03-mobile-app.html" class="nav-item" title="Mobile App">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
+        <span class="nav-item-num">03</span>
+        <div class="nav-tooltip">Mobile App</div>
+      </a>
+      <a href="04-aera-ai.html" class="nav-item active" title="AERA AI">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/><path d="M12 8v4l3 3"/></svg>
+        <span class="nav-item-num">04</span>
+        <div class="nav-tooltip">AERA AI</div>
+      </a>
+      <a href="05-digital-airport.html" class="nav-item" title="Digital Airport">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        <span class="nav-item-num">05</span>
+        <div class="nav-tooltip">Digital Airport</div>
+      </a>
+      <a href="06-operations-control.html" class="nav-item" title="Operations Control">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93L4.93 19.07M4.93 4.93l14.14 14.14"/><circle cx="12" cy="12" r="9"/></svg>
+        <span class="nav-item-num">06</span>
+        <div class="nav-tooltip">Operations Control</div>
+      </a>
+
+      <div class="nav-divider"></div>
+
+      <a href="07-crew-management.html" class="nav-item" title="Crew Management">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg>
+        <span class="nav-item-num">07</span>
+        <div class="nav-tooltip">Crew Management</div>
+      </a>
+      <a href="08-maintenance.html" class="nav-item" title="Maintenance">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span class="nav-item-num">08</span>
+        <div class="nav-tooltip">Maintenance</div>
+      </a>
+      <a href="09-revenue-management.html" class="nav-item" title="Revenue Management">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span class="nav-item-num">09</span>
+        <div class="nav-tooltip">Revenue Management</div>
+      </a>
+      <a href="10-network-planning.html" class="nav-item" title="Network Planning">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+        <span class="nav-item-num">10</span>
+        <div class="nav-tooltip">Network Planning</div>
+      </a>
+
+      <div class="nav-divider"></div>
+
+      <a href="11-customer-360.html" class="nav-item" title="Customer 360">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="nav-item-num">11</span>
+        <div class="nav-tooltip">Customer 360</div>
+      </a>
+      <a href="12-executive-command.html" class="nav-item" title="Executive Command">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span class="nav-item-num">12</span>
+        <div class="nav-tooltip">Executive Command</div>
+      </a>
+      <a href="13-digital-twin.html" class="nav-item" title="Digital Twin">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        <span class="nav-item-num">13</span>
+        <div class="nav-tooltip">Digital Twin</div>
+      </a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════ MAIN WRAPPER ═══════════════════ -->
+  <div class="main-wrapper">
+
+    <!-- TOP HEADER -->
+    <header class="top-header">
+      <div class="header-brand">
+        <div class="aera-logo-text">
+          AERA AI<div class="aera-dot"></div>
+        </div>
+        <div class="header-subtitle">Your Intelligent Travel Companion</div>
+        <div class="header-engine-tag">AERA Intelligence Engine v3.1</div>
+      </div>
+
+      <div class="header-right">
+        <div class="header-btn" title="Search conversations">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </div>
+        <div class="header-btn" title="Settings">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93L4.93 19.07M4.93 4.93l14.14 14.14"/><circle cx="12" cy="12" r="9"/></svg>
+        </div>
+        <div class="user-chip">
+          <div class="user-avatar">AJ</div>
+          <div class="user-info">
+            <div class="user-name">Alex Johnson</div>
+            <div class="user-status"><span class="gold-star">★</span> Gold Member</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- STATUS BAR -->
+    <div class="status-bar">
+      <div class="status-dot"></div>
+      <span>AERA Intelligence Engine active</span>
+      <span style="color: var(--border); margin: 0 4px;">|</span>
+      <span>Response time: ~1.2s</span>
+      <span style="color: var(--border); margin: 0 4px;">|</span>
+      <span>42,500 AERA Points</span>
+      <span style="color: var(--border); margin: 0 4px;">|</span>
+      <span style="color: var(--success); font-weight: 600;">Flight AA003 — On Time ✓</span>
+    </div>
+
+    <!-- CONTENT AREA -->
+    <div class="content-area">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="left-sidebar">
+        <div class="sidebar-header">
+          <button class="new-chat-btn" onclick="startNewChat()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            NEW CONVERSATION
+          </button>
+        </div>
+
+        <div class="sidebar-scroll">
+          <div class="sidebar-section">
+            <div class="sidebar-section-title">Recent Conversations</div>
+          </div>
+
+          <div class="conv-item active" onclick="loadCurrentConv()">
+            <div class="conv-icon">✈️</div>
+            <div class="conv-text">
+              <div class="conv-title">Change my MIA flight</div>
+              <div class="conv-date">Today</div>
+            </div>
+          </div>
+          <div class="conv-item" onclick="loadConv(this, 'Upgrade options DFW-CUN')">
+            <div class="conv-icon">⬆️</div>
+            <div class="conv-text">
+              <div class="conv-title">Upgrade options DFW-CUN</div>
+              <div class="conv-date">Yesterday</div>
+            </div>
+          </div>
+          <div class="conv-item" onclick="loadConv(this, 'Baggage allowance question')">
+            <div class="conv-icon">🧳</div>
+            <div class="conv-text">
+              <div class="conv-title">Baggage allowance question</div>
+              <div class="conv-date">May 28</div>
+            </div>
+          </div>
+          <div class="conv-item" onclick="loadConv(this, 'Recommend beach destinations')">
+            <div class="conv-icon">🌴</div>
+            <div class="conv-text">
+              <div class="conv-title">Recommend beach destinations</div>
+              <div class="conv-date">May 26</div>
+            </div>
+          </div>
+          <div class="conv-item" onclick="loadConv(this, 'Flight delay compensation')">
+            <div class="conv-icon">💰</div>
+            <div class="conv-text">
+              <div class="conv-title">Flight delay compensation</div>
+              <div class="conv-date">May 24</div>
+            </div>
+          </div>
+
+          <div class="sidebar-section" style="margin-top: 8px;">
+            <div class="sidebar-section-title">Quick Topics</div>
+          </div>
+
+          <div class="suggested-topics">
+            <button class="topic-chip" onclick="sendQuick('Book a flight')">
+              <span class="topic-chip-icon">✈️</span> Book a Flight
+            </button>
+            <button class="topic-chip" onclick="sendQuick('Modify my booking')">
+              <span class="topic-chip-icon">🔄</span> Modify Booking
+            </button>
+            <button class="topic-chip" onclick="sendQuick('Track my baggage')">
+              <span class="topic-chip-icon">🧳</span> Track Baggage
+            </button>
+            <button class="topic-chip" onclick="sendQuick('Show upgrade options')">
+              <span class="topic-chip-icon">⬆️</span> Upgrade Options
+            </button>
+            <button class="topic-chip" onclick="sendQuick('Recommend destinations')">
+              <span class="topic-chip-icon">🌍</span> Destination Ideas
+            </button>
+            <button class="topic-chip" onclick="sendQuick('Plan my itinerary')">
+              <span class="topic-chip-icon">📋</span> Itinerary Planning
+            </button>
+            <button class="topic-chip" onclick="sendQuick('Travel requirements and entry rules')">
+              <span class="topic-chip-icon">❓</span> Travel Requirements
+            </button>
+            <button class="topic-chip" onclick="sendQuick('How do I use my points')">
+              <span class="topic-chip-icon">🎁</span> Use My Points
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CHAT AREA -->
+      <div class="chat-area" id="chat-area">
+
+        <!-- WELCOME STATE -->
+        <div class="welcome-state" id="welcome-state">
+          <div class="welcome-orb-container">
+            <div class="orb-ring orb-ring-3"></div>
+            <div class="orb-ring orb-ring-2"></div>
+            <div class="orb-ring orb-ring-1"></div>
+            <div class="welcome-orb">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M24 6L6 18V30L24 42L42 30V18L24 6Z" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="rgba(255,255,255,0.1)"/>
+                <path d="M24 6V42M6 18L42 30M42 18L6 30" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="24" cy="24" r="5" fill="white" fill-opacity="0.9"/>
+              </svg>
+            </div>
+          </div>
+
+          <div class="welcome-text">
+            <div class="welcome-greeting">Hello, <span>Alex!</span> How can I help you<br>travel better today?</div>
+            <div class="welcome-sub">I can book flights, manage your bookings, track baggage, find upgrades, and plan your perfect trip — all in seconds.</div>
+          </div>
+
+          <div class="quick-start-grid">
+            <button class="quick-chip" onclick="sendQuick('Book a flight')">
+              <span class="quick-chip-icon">✈️</span> Book a flight
+            </button>
+            <button class="quick-chip" onclick="sendQuick('Modify my booking')">
+              <span class="quick-chip-icon">🔄</span> Modify my booking
+            </button>
+            <button class="quick-chip" onclick="sendQuick('Where should I go for a vacation?')">
+              <span class="quick-chip-icon">🌍</span> Where should I go?
+            </button>
+            <button class="quick-chip" onclick="sendQuick('Track my baggage')">
+              <span class="quick-chip-icon">🧳</span> Track my baggage
+            </button>
+            <button class="quick-chip" onclick="sendQuick('Show upgrade options')">
+              <span class="quick-chip-icon">⬆️</span> Upgrade my seat
+            </button>
+            <button class="quick-chip" onclick="sendQuick('Check flight status')">
+              <span class="quick-chip-icon">📡</span> Check flight status
+            </button>
+          </div>
+        </div>
+
+        <!-- MESSAGES AREA (hidden until messages exist) -->
+        <div class="messages-area" id="messages-area" style="display:none;"></div>
+
+        <!-- INPUT AREA -->
+        <div class="input-area">
+          <div class="input-container">
+            <textarea
+              id="chat-input"
+              placeholder="Ask AERA anything about your travel..."
+              rows="1"
+              maxlength="2000"
+              onkeydown="handleKeydown(event)"
+              oninput="handleInput()"
+            ></textarea>
+
+            <div class="input-actions">
+              <div class="voice-indicator" id="voice-indicator">
+                <div class="voice-dot"></div>
+                Listening...
+              </div>
+              <button class="input-btn" title="Voice input" onclick="toggleVoice()" id="voice-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+              </button>
+              <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled title="Send message">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="input-footer">
+            <div class="input-hint">
+              Press <span class="kbd">Enter</span> to send &nbsp;·&nbsp; <span class="kbd">Shift+Enter</span> for new line
+            </div>
+            <div id="char-counter">0 / 2000</div>
+          </div>
+        </div>
+
+      </div><!-- /chat-area -->
+    </div><!-- /content-area -->
+  </div><!-- /main-wrapper -->
+</div><!-- /app -->
+
+<script>
+// ═══════════════════════════════════════
+// AERA AI — CORE LOGIC
+// ═══════════════════════════════════════
+
+const MAX_CHARS = 2000;
+let isTyping = false;
+let isNewChat = false;
+let voiceActive = false;
+let messageCount = 0;
+
+// ── SCRIPTED RESPONSES ──────────────────
+const RESPONSES = {
+  book: `I'd be happy to search flights for you! 🔍
+
+**Please tell me:**
+• Where are you flying **from**?
+• Where are you flying **to**?
+• What **date(s)** are you looking at?
+• How many **passengers**?
+• Any cabin preference? (Economy / Business / First)
+
+Or I can show you the **best deals from DFW this week** — just say "show me deals"!`,
+
+  baggage: `Here's your **baggage status** for booking AERA-K8X2P1:
+
+🧳 **Bag #BA-7729341**
+✅ Checked in at DFW T-E (10:42 AM)
+✅ Security cleared (10:51 AM)
+✅ **Loaded onto aircraft N812AA** (11:28 AM)
+🔄 Currently in transit — airborne
+
+**Estimated carousel arrival:** MIA Carousel 3, approx 6:40 PM
+
+Want me to send a push notification when your bag reaches the carousel?`,
+
+  upgrade: `Great news — I found upgrade availability for your DFW→MIA flight! ⬆️
+
+**AA003 | May 31 | 2:30 PM DFW→MIA**
+• Business Class (seats 2A, 2C, 3B available)
+• Upgrade cost: **$189** or **18,000 AERA Points**
+• Includes: flat-bed seat, premium dining, lounge access
+
+**Your Gold Status benefit:** 10% upgrade discount applies → **$170** or **16,200 points**
+
+Your current balance: 42,500 points ✓
+
+Shall I confirm the upgrade? I can apply it instantly.`,
+
+  delay: `I'm checking flight status in real-time... 🔍
+
+**Your upcoming flights are currently ON TIME:**
+• AA003 (May 31, 2:30 PM DFW→MIA): ✅ On Time — aircraft N812AA on ground at DFW, crew boarded
+
+**DFW Airport Status:**
+⚠️ Ground delay program this morning (now cleared)
+✅ Current departure rate: Normal
+🌤️ Weather: Clear, winds 12 knots NNW
+
+I'll proactively notify you if anything changes. Want to set up **real-time flight alerts** via SMS or push notification?`,
+
+  destination: `I'd love to help you plan your next adventure! 🌍 Based on your travel history and Gold status, here are my top recommendations:
+
+**Best from DFW right now:**
+
+🏖️ **Cancún, Mexico** — From $249 roundtrip
+→ AERA flies daily, 3.5hr flight
+→ Peak season ending — last chance for best prices
+→ AI picks: Dreams Playa Mujeres, Nizuc Resort
+
+☀️ **Miami, FL** — From $169 roundtrip
+→ 3h 45m flight, 8x daily
+→ Art Basel season coming up
+→ Great for long weekends
+
+🏔️ **Denver, CO** — From $149 roundtrip
+→ Summer hiking season peak
+→ Rocky Mountain National Park
+→ 2.5hr flight
+
+Want me to search specific dates and build a full itinerary?`,
+
+  itinerary: `I'll build you a complete travel itinerary! 📋 Here's a 3-day Miami trip:
+
+**AERA AIR Miami Itinerary — June 14–17, 2026**
+
+✈️ **Day 1 — Arrival**
+• AA001 departs DFW 06:30 → MIA 10:15
+• Check-in: The Setai, Miami Beach (reserved via AERA Hotels)
+• Afternoon: South Beach, Ocean Drive
+• Evening: Nobu Miami dinner reservation (I can book)
+
+☀️ **Day 2 — Full Day Miami**
+• Morning: Wynwood Walls art district
+• Afternoon: Biscayne Bay boat tour (pre-booked)
+• Evening: Little Havana, Versailles Restaurant
+
+🏠 **Day 3 — Departure**
+• Check-out 11:00 AM
+• AA015 departs MIA 14:30 → DFW 16:20
+
+**Total Package: $847** (flights + hotel + airport transfer)
+Would you like me to book this?`,
+
+  compensation: `I've reviewed your account and found **2 eligible compensation claims**:
+
+💰 **Claim 1:** AA412 delay on May 5 (127 minutes)
+• Compensation: **$75 AERA Travel Credit** — awaiting confirmation
+• Status: Approved, applying to your account now ✓
+
+💰 **Claim 2:** Seat downgrade on Apr 28
+• Compensation: **6,000 AERA Points** (fare difference)
+• Status: Already applied (check your rewards balance)
+
+**Your Travel Wallet Balance:**
+Cash Credits: $125.00 → **$200.00** (after Claim 1)
+AERA Points: 42,500
+
+Credit applied! It'll show in your wallet within 2 hours.`,
+
+  points: `Here's your **AERA Rewards Summary**, Alex! 🎁
+
+**Current Balance: 42,500 AERA Points**
+*(Gold Member — 1.5x earning rate)*
+
+**Ways to Use Your Points:**
+
+| Option | Points Required | Value |
+|--------|----------------|-------|
+| Flight upgrade (DFW→MIA) | 16,200 pts | $170 |
+| Companion ticket (short-haul) | 25,000 pts | $249 |
+| Lounge day pass | 5,000 pts | $45 |
+| Hotel night (partner) | 12,000 pts | $120 |
+| Seat selection (premium) | 2,500 pts | $25 |
+
+**Tip:** Your Gold status expires Dec 31. You need **8,500 more points** to retain Gold for 2027.
+
+Want me to find the best use of your points for an upcoming trip?`,
+
+  status: `Checking flight status in real-time... 📡
+
+**AA003 | DFW → MIA | May 31, 2026**
+
+| | Details |
+|--|--|
+| Status | ✅ **ON TIME** |
+| Departure | 2:30 PM CDT — Gate E22 |
+| Arrival | 6:20 PM EDT — Terminal D |
+| Aircraft | Boeing 737-900 (N812AA) |
+| Load factor | 87% (full flight) |
+
+**Gate info:** Boarding starts at 2:00 PM — doors close 2:20 PM.
+
+**Pre-flight checklist:**
+✅ Mobile boarding pass ready
+✅ TSA PreCheck eligible (no need to remove shoes/laptop)
+⚠️ DFW security wait: ~12 mins at E-gates
+
+Set up real-time alerts?`,
+
+  lounge: `AERA Lounge access at DFW — here are your options! 🥂
+
+**DFW Terminal E Lounge** *(your departure terminal)*
+• Location: E22 mezzanine level, post-security
+• Hours: 5:00 AM – 10:00 PM daily
+• Amenities: Premium bar, hot food buffet, spa showers, fast WiFi, quiet pods
+
+**Access Options:**
+• **Gold Member Day Pass:** $45 *(or 5,000 AERA Points)*
+• **Upgrade to Business Class:** Included *(from $170)*
+• **AERA Lounge Card:** $299/year — unlimited access
+
+**Today's special:** Complimentary champagne service 12 PM–3 PM.
+
+Your flight boards at 2:00 PM — you'd have \`~90 minutes\` of lounge time. Shall I book a day pass?`,
+
+  modify: `I can modify your booking right away! 🔄
+
+**Current Reservation: AERA-K8X2P1**
+• AA003 | DFW → MIA
+• May 31, 2026 | 2:30 PM → 6:20 PM
+• Seat 12A (Economy, Window)
+
+**What would you like to change?**
+1. **Flight date or time** — I can show available alternatives
+2. **Seat selection** — upgrade or change your seat
+3. **Cabin class** — upgrade to Business ($170 or 16,200 pts)
+4. **Add baggage** — checked bag from $35
+5. **Add extras** — meal preference, airport transfer
+
+Just tell me which option and I'll handle it instantly. No change fees apply for Gold members on same-day changes!`,
+
+  checkin: `Online check-in for your flight is available now! ✅
+
+**AA003 | DFW → MIA | May 31, 2026**
+
+**Check-in Status:** Open (closes 2:00 PM tomorrow)
+
+Your **seat 12A** (window, Economy) is already assigned.
+
+**Mobile Boarding Pass:**
+• I can push it to your AERA app wallet now
+• Also available via email (alex@email.com)
+• Apple Wallet / Google Wallet compatible
+
+**TSA PreCheck:** ✅ Enrolled — use dedicated lanes
+
+**Baggage Drop:** Opens at DFW Terminal E at 10:30 AM
+
+Shall I finalize your check-in and send the boarding pass? You're all set!`,
+
+  default: [
+    `I'm here to help with all your travel needs! ✈️
+
+Based on your upcoming DFW→MIA flight (AA003, May 31 at 2:30 PM), here's what I can assist with:
+
+• **Flight changes** — rebook, reschedule, or cancel
+• **Upgrades** — Business Class from $170 or 16,200 points
+• **Baggage** — track, add, or manage allowances
+• **Airport services** — lounge, transfers, fast track security
+• **Destination planning** — itineraries, hotels, activities
+
+What can I help you with today?`,
+
+    `Great question! As your AERA travel concierge, I have access to your complete travel profile.
+
+**Your Active Booking:**
+• **AERA-K8X2P1** — DFW→MIA, May 31, 2:30 PM
+• Seat 12A (Economy, Window)
+• Gold Member perks active ✓
+
+I can handle booking changes, upgrades, lounge access, baggage, and full trip planning in real time. What would you like to do?`,
+
+    `I understand! Let me look into that for you.
+
+As a **Gold Member**, you have priority support and access to exclusive services:
+- Free same-day flight changes
+- Complimentary seat selection
+- Priority boarding (Group 1)
+- 1.5x points earning rate
+- 24/7 AERA AI concierge access (that's me! 😊)
+
+Your next flight is in **1 day** — AA003, DFW→MIA at 2:30 PM. Is there anything specific about this trip or future travel I can help you with?`
+  ]
+};
+
+// ── KEYWORD MATCHING ─────────────────────
+function getResponse(text) {
+  const t = text.toLowerCase();
+  if (/\b(book|booking|search flight|find flight|need a flight|fly to)\b/.test(t) && !/modify|change|cancel/.test(t)) return { text: RESPONSES.book, actions: [] };
+  if (/\b(baggage|bag|luggage|suitcase|checked bag|track bag)\b/.test(t)) return { text: RESPONSES.baggage, actions: [{label: '🔔 Set Bag Alert', type: 'primary'}, {label: '📍 View on Map', type: 'secondary'}] };
+  if (/\b(upgrade|business class|first class|premium)\b/.test(t)) return { text: RESPONSES.upgrade, actions: [{label: '⬆️ Confirm Upgrade ($170)', type: 'primary'}, {label: 'Use 16,200 Points', type: 'secondary'}] };
+  if (/\b(delay|delayed|late|on time|status|flight status)\b/.test(t)) return { text: RESPONSES.delay, actions: [{label: '🔔 Set Flight Alerts', type: 'primary'}] };
+  if (/\b(destination|recommend|where|vacation|holiday|trip idea|where should)\b/.test(t)) return { text: RESPONSES.destination, actions: [{label: '✈️ Search Cancún Flights', type: 'primary'}, {label: '📋 Build Itinerary', type: 'secondary'}] };
+  if (/\b(itinerary|plan|schedule|trip plan|full trip)\b/.test(t)) return { text: RESPONSES.itinerary, actions: [{label: '📦 Book Full Package ($847)', type: 'primary'}, {label: 'Customize Itinerary', type: 'secondary'}] };
+  if (/\b(compensation|refund|voucher|reimburse|credit)\b/.test(t)) return { text: RESPONSES.compensation, actions: [{label: '✅ Apply Credits Now', type: 'primary'}] };
+  if (/\b(point|points|miles|reward|redeem)\b/.test(t)) return { text: RESPONSES.points, actions: [{label: '🎁 Redeem Points', type: 'primary'}, {label: 'View Full Statement', type: 'secondary'}] };
+  if (/\b(check.?in|boarding pass|checkin)\b/.test(t)) return { text: RESPONSES.checkin, actions: [{label: '✅ Complete Check-in', type: 'primary'}, {label: '📱 Send to Wallet', type: 'secondary'}] };
+  if (/\b(lounge|vip|airport lounge)\b/.test(t)) return { text: RESPONSES.lounge, actions: [{label: '🥂 Book Day Pass ($45)', type: 'primary'}, {label: 'Use 5,000 Points', type: 'secondary'}] };
+  if (/\b(modify|change|cancel|move|reschedule|rebook)\b/.test(t)) return { text: RESPONSES.modify, actions: [] };
+  // Default: rotate through helpful responses
+  const idx = messageCount % RESPONSES.default.length;
+  return { text: RESPONSES.default[idx], actions: [] };
+}
+
+// ── TEXT FORMATTING (Markdown-lite) ──────
+function formatMessage(text) {
+  // Escape HTML first
+  let html = text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+
+  // Tables
+  html = html.replace(/\|(.+)\|\n\|[-| :]+\|\n((?:\|.+\|\n?)*)/g, (match, header, rows) => {
+    const headers = header.split('|').map(h => h.trim()).filter(Boolean);
+    const rowLines = rows.trim().split('\n');
+    let table = '<table><thead><tr>';
+    headers.forEach(h => { table += `<th>${h}</th>`; });
+    table += '</tr></thead><tbody>';
+    rowLines.forEach(row => {
+      const cells = row.split('|').map(c => c.trim()).filter(Boolean);
+      table += '<tr>';
+      cells.forEach(c => { table += `<td>${c}</td>`; });
+      table += '</tr>';
+    });
+    table += '</tbody></table>';
+    return table;
+  });
+
+  // Bold
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Italic
+  html = html.replace(/\*([^*\n]+?)\*/g, '<em>$1</em>');
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Bullet lists
+  html = html.replace(/^• (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+  // Numbered lists
+  html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+  // Newlines
+  html = html.replace(/\n\n/g, '<br><br>');
+  html = html.replace(/\n/g, '<br>');
+  // Clean up extra breaks around block elements
+  html = html.replace(/<br>\s*(<(?:ul|table|tr|th|td|li))/g, '$1');
+  html = html.replace(/((?:<\/ul>|<\/table>))\s*<br>/g, '$1');
+
+  return html;
+}
+
+// ── TIME HELPER ──────────────────────────
+function getTime() {
+  return new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+// ── SHOW MESSAGES AREA ───────────────────
+function showChatArea() {
+  const welcome = document.getElementById('welcome-state');
+  const messages = document.getElementById('messages-area');
+  if (welcome.style.display !== 'none') {
+    welcome.style.display = 'none';
+    messages.style.display = 'flex';
+  }
+}
+
+// ── ADD USER MESSAGE ─────────────────────
+function addUserMessage(text) {
+  showChatArea();
+  const area = document.getElementById('messages-area');
+  const row = document.createElement('div');
+  row.className = 'message-row user';
+  row.style.animationDelay = '0ms';
+
+  const escaped = text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+
+  row.innerHTML = `
+    <div class="message-avatar user">AJ</div>
+    <div class="message-content">
+      <div class="message-bubble">${escaped}</div>
+      <div class="message-meta">
+        <span class="message-time">${getTime()}</span>
+        <button class="msg-action-btn" title="Copy" onclick="copyText(this, \`${text.replace(/`/g,'\\`')}\`)">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  area.appendChild(row);
+  scrollToBottom();
+}
+
+// ── ADD TYPING INDICATOR ─────────────────
+function addTypingIndicator() {
+  const area = document.getElementById('messages-area');
+  const row = document.createElement('div');
+  row.className = 'message-row ai';
+  row.id = 'typing-indicator-row';
+  row.innerHTML = `
+    <div class="message-avatar ai">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+        <path d="M12 8v4l3 3"/>
+      </svg>
+    </div>
+    <div class="typing-bubble">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  `;
+  area.appendChild(row);
+  scrollToBottom();
+}
+
+// ── REMOVE TYPING INDICATOR ──────────────
+function removeTypingIndicator() {
+  const row = document.getElementById('typing-indicator-row');
+  if (row) row.remove();
+}
+
+// ── ADD AI MESSAGE ───────────────────────
+function addAIMessage(responseData, delay = 0) {
+  const area = document.getElementById('messages-area');
+  const { text, actions } = responseData;
+  const msgId = 'msg-' + Date.now();
+
+  const actionsHTML = actions && actions.length > 0
+    ? `<div class="message-actions">${actions.map(a =>
+        `<button class="action-btn ${a.type}" onclick="handleAction('${a.label.replace(/'/g,"\\'")}', this)">${a.label}</button>`
+      ).join('')}</div>`
+    : '';
+
+  const row = document.createElement('div');
+  row.className = 'message-row ai';
+  row.id = msgId;
+  row.style.animationDelay = delay + 'ms';
+  row.innerHTML = `
+    <div class="message-avatar ai">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2z"/>
+        <path d="M12 8v4l3 3"/>
+      </svg>
+    </div>
+    <div class="message-content">
+      <div class="message-bubble" id="${msgId}-bubble">
+        ${formatMessage(text)}
+        ${actionsHTML}
+      </div>
+      <div class="message-meta">
+        <span class="message-time">${getTime()}</span>
+        <button class="msg-action-btn" title="Helpful" onclick="rateMessage(this, 'up')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+        </button>
+        <button class="msg-action-btn" title="Not helpful" onclick="rateMessage(this, 'down')">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/><path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>
+        </button>
+        <button class="msg-action-btn" title="Copy response" onclick="copyText(this, \`${text.replace(/`/g,'\\`').replace(/\n/g,'\\n')}\`)">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        </button>
+      </div>
+    </div>
+  `;
+
+  area.appendChild(row);
+  scrollToBottom();
+  messageCount++;
+}
+
+// ── SEND MESSAGE ─────────────────────────
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text || isTyping) return;
+
+  isTyping = true;
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+  document.getElementById('char-counter').textContent = '0 / 2000';
+
+  addUserMessage(text);
+  addTypingIndicator();
+
+  const response = getResponse(text);
+
+  setTimeout(() => {
+    removeTypingIndicator();
+    addAIMessage(response);
+    isTyping = false;
+    document.getElementById('send-btn').disabled = false;
+    input.focus();
+  }, 1500);
+}
+
+// ── QUICK SEND ───────────────────────────
+function sendQuick(text) {
+  const input = document.getElementById('chat-input');
+  input.value = text;
+  handleInput();
+  sendMessage();
+}
+
+// ── KEYBOARD HANDLER ─────────────────────
+function handleKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+// ── INPUT HANDLER ─────────────────────────
+function handleInput() {
+  const input = document.getElementById('chat-input');
+  const counter = document.getElementById('char-counter');
+  const sendBtn = document.getElementById('send-btn');
+  const len = input.value.length;
+
+  // Auto-resize
+  input.style.height = 'auto';
+  input.style.height = Math.min(input.scrollHeight, 150) + 'px';
+
+  // Counter
+  counter.textContent = `${len} / ${MAX_CHARS}`;
+  counter.className = len > 1800 ? 'danger' : len > 1500 ? 'warning' : '';
+
+  // Send button
+  sendBtn.disabled = len === 0 || isTyping;
+}
+
+// ── SCROLL TO BOTTOM ──────────────────────
+function scrollToBottom() {
+  const area = document.getElementById('messages-area');
+  setTimeout(() => {
+    area.scrollTop = area.scrollHeight;
+  }, 50);
+}
+
+// ── COPY TEXT ─────────────────────────────
+function copyText(btn, text) {
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = btn.innerHTML;
+    btn.innerHTML = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#00C853" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    showToast('✓ Copied to clipboard');
+    setTimeout(() => { btn.innerHTML = orig; }, 2000);
+  });
+}
+
+// ── RATE MESSAGE ──────────────────────────
+function rateMessage(btn, type) {
+  const row = btn.closest('.message-meta');
+  row.querySelectorAll('.msg-action-btn').forEach(b => {
+    b.classList.remove('liked', 'disliked');
+  });
+  btn.classList.add(type === 'up' ? 'liked' : 'disliked');
+  showToast(type === 'up' ? '👍 Thanks for the feedback!' : '👎 We\'ll improve this response.');
+}
+
+// ── ACTION BUTTON HANDLER ─────────────────
+function handleAction(label, btn) {
+  btn.textContent = '✓ Done!';
+  btn.style.opacity = '0.7';
+  btn.disabled = true;
+  showToast('✅ ' + label + ' — processing...');
+
+  // After 1s, show a follow-up
+  setTimeout(() => {
+    const input = document.getElementById('chat-input');
+    input.value = 'Confirmed: ' + label;
+    handleInput();
+    sendMessage();
+  }, 1200);
+}
+
+// ── TOAST ─────────────────────────────────
+let toastTimeout = null;
+function showToast(msg) {
+  const existing = document.querySelector('.toast');
+  if (existing) existing.remove();
+  if (toastTimeout) clearTimeout(toastTimeout);
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span>${msg}</span>`;
+  document.body.appendChild(toast);
+
+  toastTimeout = setTimeout(() => {
+    toast.classList.add('hide');
+    setTimeout(() => toast.remove(), 300);
+  }, 3000);
+}
+
+// ── VOICE INPUT ────────────────────────────
+function toggleVoice() {
+  voiceActive = !voiceActive;
+  const indicator = document.getElementById('voice-indicator');
+  const btn = document.getElementById('voice-btn');
+
+  if (voiceActive) {
+    indicator.style.display = 'flex';
+    btn.style.color = 'var(--error)';
+    showToast('🎙️ Listening... speak now');
+
+    // Simulate voice input after 2.5s
+    setTimeout(() => {
+      if (voiceActive) {
+        toggleVoice();
+        const phrases = [
+          'What upgrade options do I have for my flight?',
+          'Can you track my baggage?',
+          'Show me the best deals from DFW this week',
+          'I need to check in for my flight tomorrow'
+        ];
+        const input = document.getElementById('chat-input');
+        input.value = phrases[Math.floor(Math.random() * phrases.length)];
+        handleInput();
+        showToast('✓ Voice input captured');
+      }
+    }, 2500);
+  } else {
+    indicator.style.display = 'none';
+    btn.style.color = '';
+  }
+}
+
+// ── SIDEBAR HELPERS ────────────────────────
+function startNewChat() {
+  // Reset to welcome state
+  const welcome = document.getElementById('welcome-state');
+  const messages = document.getElementById('messages-area');
+  messages.innerHTML = '';
+  messages.style.display = 'none';
+  welcome.style.display = 'flex';
+  messageCount = 0;
+
+  // Update active state
+  document.querySelectorAll('.conv-item').forEach(i => i.classList.remove('active'));
+  showToast('✨ New conversation started');
+}
+
+function loadCurrentConv() {
+  // Already loaded — just scroll
+  scrollToBottom();
+}
+
+function loadConv(el, title) {
+  document.querySelectorAll('.conv-item').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  showToast('📂 Loading: ' + title);
+
+  // For demo purposes, start new chat with a context message
+  const welcome = document.getElementById('welcome-state');
+  const messages = document.getElementById('messages-area');
+  messages.innerHTML = '';
+
+  if (title === 'Upgrade options DFW-CUN') {
+    messages.style.display = 'flex';
+    welcome.style.display = 'none';
+    addAIMessage({ text: `Here's the conversation about upgrade options for your **DFW→CUN** route:\n\n⬆️ **Upgrade availability on AA201 | DFW→CUN | Jun 14**\n• Business Class: seats 1A, 2C, 4B available\n• Upgrade cost: **$220** or **21,000 AERA Points**\n• Gold member discount applied: **$198** or **18,900 points**\n\nWould you like to proceed with the upgrade?`, actions: [{label: '⬆️ Confirm Upgrade ($198)', type: 'primary'}, {label: 'Use 18,900 Points', type: 'secondary'}] });
+  } else if (title === 'Baggage allowance question') {
+    messages.style.display = 'flex';
+    welcome.style.display = 'none';
+    addAIMessage({ text: `**Baggage Allowance for Gold Members:**\n\n🧳 **Carry-on:** 1 bag (22" × 14" × 9") + 1 personal item\n✅ **Checked bag 1:** FREE (Gold benefit)\n✅ **Checked bag 2:** FREE (Gold benefit)\n💰 **Checked bag 3+:** $100 each\n\n**Weight limits:** 50 lbs per checked bag (oversize bags > 62" total: $150)\n\n**Special items:** Golf clubs, surfboards, ski equipment: $150 flat fee\n\nYou're all set — Gold status gives you 2 free checked bags on all AERA flights! ✨`, actions: [] });
+  } else if (title === 'Recommend beach destinations') {
+    messages.style.display = 'flex';
+    welcome.style.display = 'none';
+    sendQuick('Recommend beach destinations from DFW');
+  } else if (title === 'Flight delay compensation') {
+    messages.style.display = 'flex';
+    welcome.style.display = 'none';
+    sendQuick('flight delay compensation');
+  } else {
+    messages.style.display = 'none';
+    welcome.style.display = 'flex';
+  }
+}
+
+// ═══════════════════════════════════════
+// DEMO CONVERSATION PRE-LOAD
+// ═══════════════════════════════════════
+const DEMO_CONVERSATION = [
+  {
+    role: 'user',
+    text: 'I need to change my flight tomorrow from DFW to MIA. Can you move it to the afternoon?'
+  },
+  {
+    role: 'ai',
+    text: `Of course, Alex! Let me pull up your booking. 📋
+
+**Current Booking:**
+• Flight: AA001 | DFW → MIA
+• Date: May 31, 2026 (Tomorrow)
+• Departure: 06:30 AM | Seat 12A (Economy)
+• Booking Ref: **AERA-K8X2P1**
+
+**Available Afternoon Flights:**
+
+| Flight | Departure | Arrival | Duration | Fare Difference |
+|--------|-----------|---------|----------|-----------------|
+| AA003 | 2:30 PM | 6:20 PM | 3h 50m | +$0 (same fare) |
+| AA005 | 4:45 PM | 8:35 PM | 3h 50m | -$22 (lower) |
+| AA007 | 6:15 PM | 10:05 PM | 3h 50m | +$15 (higher) |
+
+Would you like me to change to any of these? I'll handle the rebooking automatically — your seat preference will be maintained.`,
+    actions: [
+      { label: '✈️ Book AA003 (2:30 PM)', type: 'primary' },
+      { label: '✈️ Book AA005 (4:45 PM — Save $22)', type: 'secondary' },
+      { label: '✈️ Book AA007 (6:15 PM)', type: 'secondary' }
+    ]
+  },
+  {
+    role: 'user',
+    text: "Let's do the 2:30 PM one"
+  },
+  {
+    role: 'ai',
+    text: `Perfect choice! ✅ I've made the change:
+
+**Booking Updated Successfully**
+• **New Flight:** AA003 | DFW → MIA
+• **New Departure:** 2:30 PM | Arrival: 6:20 PM
+• **Seat:** 12A (window, same as before)
+• **Fare Difference:** No charge
+• **Booking Ref:** AERA-K8X2P1 (unchanged)
+
+📧 Updated confirmation sent to alex@email.com
+📱 Your boarding pass will be available for mobile check-in at 2:30 AM tomorrow.
+
+Is there anything else I can help with? I can arrange **airport transfer**, **lounge access** at DFW ($45 day pass), or upgrade to **Business Class** for this flight (seats 2A and 3B available, $189 upgrade).`,
+    actions: [
+      { label: '🥂 Book Lounge ($45)', type: 'primary' },
+      { label: '⬆️ Upgrade to Business ($189)', type: 'secondary' },
+      { label: '🚗 Airport Transfer', type: 'secondary' }
+    ]
+  }
+];
+
+function loadDemoConversation() {
+  showChatArea();
+  let delay = 0;
+
+  DEMO_CONVERSATION.forEach((msg, i) => {
+    if (msg.role === 'user') {
+      setTimeout(() => {
+        addUserMessage(msg.text);
+      }, delay);
+      delay += 400;
+    } else {
+      // Show typing indicator, then message
+      setTimeout(() => {
+        addTypingIndicator();
+      }, delay);
+      delay += 1500;
+      const capturedMsg = msg;
+      setTimeout(() => {
+        removeTypingIndicator();
+        addAIMessage(capturedMsg);
+      }, delay);
+      delay += 400;
+    }
+  });
+}
+
+// ── INIT ──────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  // Start demo conversation after a short delay
+  setTimeout(loadDemoConversation, 800);
+
+  // Focus input after demo loads
+  setTimeout(() => {
+    document.getElementById('chat-input').focus();
+  }, 5000);
+});
+</script>
+
+</body>
+</html>

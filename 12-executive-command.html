@@ -1,0 +1,1930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Executive Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #002B5B;
+    --secondary: #0077B6;
+    --accent: #00D4FF;
+    --success: #00C853;
+    --warning: #FFAB00;
+    --error: #FF5252;
+    --bg: #0F172A;
+    --bg2: #1E293B;
+    --bg3: #263548;
+    --card: rgba(255,255,255,0.04);
+    --card-border: rgba(255,255,255,0.08);
+    --card-hover: rgba(255,255,255,0.07);
+    --text: #F1F5F9;
+    --text-muted: #94A3B8;
+    --text-dim: #64748B;
+    --sidebar-width: 220px;
+    --header-height: 70px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--secondary); }
+
+  /* ─── SIDEBAR ─── */
+  #sidebar {
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: var(--sidebar-width);
+    background: #0A1628;
+    border-right: 1px solid var(--card-border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 18px 16px 14px;
+    border-bottom: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo .brand {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    line-height: 1.2;
+  }
+
+  .sidebar-logo .brand-sub {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-section-label {
+    padding: 14px 16px 6px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 16px;
+    text-decoration: none;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+    cursor: pointer;
+  }
+
+  .nav-item:hover {
+    background: var(--card);
+    color: var(--text);
+    border-left-color: var(--secondary);
+  }
+
+  .nav-item.active {
+    background: rgba(0,212,255,0.08);
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 600;
+  }
+
+  .nav-item .nav-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    min-width: 18px;
+  }
+
+  .nav-item.active .nav-num { color: var(--accent); opacity: 0.7; }
+
+  .nav-item .nav-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    flex-shrink: 0;
+  }
+
+  .nav-item.active .nav-dot { background: var(--accent); box-shadow: 0 0 6px var(--accent); }
+
+  /* ─── MAIN ─── */
+  #main {
+    margin-left: var(--sidebar-width);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ─── HEADER ─── */
+  #header {
+    position: sticky;
+    top: 0;
+    z-index: 90;
+    background: rgba(15,23,42,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--card-border);
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 20px;
+  }
+
+  .header-title {
+    flex: 1;
+  }
+
+  .header-title h1 {
+    font-size: 15px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text);
+  }
+
+  .header-title .header-sub {
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.1em;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 1px;
+  }
+
+  .header-clock {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    text-align: right;
+    line-height: 1.3;
+  }
+
+  .header-clock .date-line {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  .header-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+  }
+
+  .user-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--secondary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px; color: white;
+    flex-shrink: 0;
+  }
+
+  .user-info .user-name { font-weight: 600; font-size: 12px; }
+  .user-info .user-role { font-size: 10px; color: var(--text-dim); }
+
+  .header-updated {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+    white-space: nowrap;
+  }
+
+  .mode-switcher {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .mode-btn {
+    padding: 5px 14px;
+    border: none;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .mode-btn.active {
+    background: var(--secondary);
+    color: white;
+    box-shadow: 0 0 12px rgba(0,119,182,0.4);
+  }
+
+  .mode-btn:hover:not(.active) { background: rgba(255,255,255,0.06); color: var(--text); }
+
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .action-btn {
+    padding: 6px 12px;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    background: var(--card);
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .action-btn:hover { background: var(--card-hover); color: var(--text); border-color: rgba(255,255,255,0.15); }
+  .action-btn.download { border-color: rgba(0,212,255,0.3); color: var(--accent); }
+  .action-btn.download:hover { background: rgba(0,212,255,0.1); }
+
+  /* ─── CONTENT ─── */
+  #content {
+    padding: 20px 24px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ─── SECTION LABELS ─── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1px;
+    background: var(--card-border);
+  }
+
+  /* ─── CARDS ─── */
+  .glass-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+    transition: border-color 0.2s;
+  }
+
+  .glass-card:hover { border-color: rgba(255,255,255,0.13); }
+
+  /* ─── ROW 1: KPI GRID ─── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 10px;
+  }
+
+  .kpi-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 14px 14px 12px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+    cursor: default;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  .kpi-card.amber::before { background: linear-gradient(90deg, var(--warning), transparent); }
+  .kpi-card.red::before { background: linear-gradient(90deg, var(--error), transparent); }
+  .kpi-card.green::before { background: linear-gradient(90deg, var(--success), transparent); }
+
+  .kpi-card:hover { border-color: rgba(255,255,255,0.15); transform: translateY(-1px); }
+
+  .kpi-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .kpi-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.1;
+    margin-bottom: 4px;
+  }
+
+  .kpi-value.amber { color: var(--warning); }
+  .kpi-value.red { color: var(--error); }
+  .kpi-value.green { color: var(--success); }
+
+  .kpi-trend {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .trend-up { color: var(--success); }
+  .trend-down { color: var(--error); }
+  .trend-neutral { color: var(--warning); }
+
+  .kpi-pulse {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 2s infinite;
+  }
+
+  .kpi-pulse.amber { background: var(--warning); }
+  .kpi-pulse.red { background: var(--error); }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(0,200,83,0.4); }
+    50% { opacity: 0.8; transform: scale(1.1); box-shadow: 0 0 0 4px rgba(0,200,83,0); }
+  }
+
+  /* ─── ROW 2: CHARTS ─── */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1.8fr 1fr 1.2fr;
+    gap: 14px;
+  }
+
+  .chart-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chart-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .chart-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .chart-value-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  .chart-wrap {
+    flex: 1;
+    position: relative;
+    min-height: 180px;
+  }
+
+  /* ─── ROW 3: STRATEGIC ─── */
+  .strategic-row {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 14px;
+  }
+
+  /* ─── SCORECARD TABLE ─── */
+  .scorecard-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .scorecard-table th {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 6px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--card-border);
+  }
+
+  .scorecard-table td {
+    padding: 7px 10px;
+    font-size: 11.5px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    color: var(--text);
+  }
+
+  .scorecard-table tr:last-child td { border-bottom: none; }
+  .scorecard-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .scorecard-table td:first-child { color: var(--text-muted); font-size: 11px; }
+  .scorecard-table td.mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .status-green { background: rgba(0,200,83,0.15); color: var(--success); }
+  .status-amber { background: rgba(255,171,0,0.15); color: var(--warning); }
+  .status-red { background: rgba(255,82,82,0.15); color: var(--error); }
+
+  .trend-arrow { font-size: 12px; }
+
+  /* ─── ROW 4: RISK MATRIX ─── */
+  .risk-matrix-wrap {
+    padding: 20px;
+  }
+
+  .risk-matrix-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .risk-grid-container {
+    display: grid;
+    grid-template-columns: 80px repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr) 40px;
+    gap: 3px;
+    height: 280px;
+  }
+
+  .risk-axis-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  .risk-axis-y {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    transform: rotate(180deg);
+    grid-row: 1 / 6;
+    grid-column: 1;
+  }
+
+  .risk-cell {
+    border-radius: 4px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+  }
+
+  .risk-x-label {
+    grid-row: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--text-dim);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .risk-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    position: absolute;
+    cursor: pointer;
+    transition: transform 0.2s;
+    z-index: 2;
+  }
+
+  .risk-dot:hover { transform: scale(1.5); }
+
+  .risk-dot-red { background: var(--error); box-shadow: 0 0 8px rgba(255,82,82,0.6); }
+  .risk-dot-amber { background: var(--warning); box-shadow: 0 0 8px rgba(255,171,0,0.6); }
+  .risk-dot-yellow { background: #FFD600; box-shadow: 0 0 8px rgba(255,214,0,0.6); }
+
+  .risk-tooltip {
+    position: absolute;
+    background: #1E293B;
+    border: 1px solid var(--card-border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    white-space: nowrap;
+    z-index: 100;
+    pointer-events: none;
+    bottom: 110%;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    color: var(--text);
+    min-width: 140px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  }
+
+  .risk-dot:hover .risk-tooltip { display: block; }
+
+  /* ─── RISK LEGEND ─── */
+  .risk-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .risk-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .risk-legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+  }
+
+  /* ─── ROW 5: AI ASSISTANT ─── */
+  .ai-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .ai-header {
+    padding: 16px 20px;
+    background: linear-gradient(90deg, rgba(0,43,91,0.6), rgba(0,119,182,0.2));
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .ai-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--secondary), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    box-shadow: 0 0 16px rgba(0,212,255,0.3);
+  }
+
+  .ai-header-text h3 {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .ai-header-text p {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 1px;
+  }
+
+  .ai-status-dot {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 10px;
+    color: var(--success);
+  }
+
+  .ai-status-dot::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 1.5s infinite;
+  }
+
+  .ai-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--card-border);
+    background: rgba(0,0,0,0.15);
+  }
+
+  .ai-chip {
+    padding: 5px 12px;
+    background: rgba(0,119,182,0.15);
+    border: 1px solid rgba(0,119,182,0.3);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+
+  .ai-chip:hover {
+    background: rgba(0,119,182,0.3);
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .ai-messages {
+    height: 280px;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .ai-message {
+    max-width: 100%;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .ai-message.user {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .ai-message.user .bubble {
+    background: rgba(0,119,182,0.25);
+    border: 1px solid rgba(0,119,182,0.4);
+    border-radius: 12px 12px 4px 12px;
+    padding: 10px 14px;
+    max-width: 60%;
+    font-size: 12px;
+    color: var(--text);
+  }
+
+  .ai-message.assistant .bubble {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 12px 12px 12px 4px;
+    padding: 14px 16px;
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  .ai-message.assistant .bubble strong { color: var(--accent); }
+
+  .ai-input-row {
+    display: flex;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid var(--card-border);
+    background: rgba(0,0,0,0.15);
+  }
+
+  .ai-input {
+    flex: 1;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .ai-input:focus { border-color: var(--secondary); }
+  .ai-input::placeholder { color: var(--text-dim); }
+
+  .ai-send-btn {
+    padding: 10px 20px;
+    background: linear-gradient(135deg, var(--secondary), var(--accent));
+    border: none;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-send-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  /* ─── ROW 6: INVESTOR METRICS ─── */
+  .investor-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .investor-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .investor-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--secondary), transparent);
+  }
+
+  .investor-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .investor-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .investor-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .investor-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 6px;
+  }
+
+  .badge-green { background: rgba(0,200,83,0.15); color: var(--success); }
+  .badge-amber { background: rgba(255,171,0,0.15); color: var(--warning); }
+  .badge-red { background: rgba(255,82,82,0.15); color: var(--error); }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--success);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 12px;
+    z-index: 9999;
+    transform: translateY(60px);
+    opacity: 0;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 8px 24px rgba(0,200,83,0.3);
+  }
+
+  #toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ─── SHIMMER ANIMATION ─── */
+  @keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+  }
+
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--success);
+    padding: 2px 8px;
+    background: rgba(0,200,83,0.1);
+    border: 1px solid rgba(0,200,83,0.2);
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .live-badge::before {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--success);
+    animation: pulse 1.5s infinite;
+  }
+
+  /* Typing indicator */
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 10px 14px;
+  }
+
+  .typing-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--text-dim);
+    animation: typing 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typing {
+    0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+    30% { opacity: 1; transform: translateY(-4px); }
+  }
+
+  /* OTP dip annotation */
+  .chart-annotation {
+    font-size: 9px;
+    color: var(--error);
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── SIDEBAR ─── -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">AERA AIR</div>
+    <div class="brand-sub">Platform Suite v3.2</div>
+  </div>
+
+  <div class="sidebar-section-label">Platforms</div>
+
+  <a class="nav-item" href="01-customer-experience.html"><span class="nav-num">01</span><span class="nav-dot"></span>Customer Experience</a>
+  <a class="nav-item" href="02-customer-portal.html"><span class="nav-num">02</span><span class="nav-dot"></span>Customer Portal</a>
+  <a class="nav-item" href="03-mobile-app.html"><span class="nav-num">03</span><span class="nav-dot"></span>Mobile App</a>
+  <a class="nav-item" href="04-aera-ai.html"><span class="nav-num">04</span><span class="nav-dot"></span>AERA AI</a>
+  <a class="nav-item" href="05-digital-airport.html"><span class="nav-num">05</span><span class="nav-dot"></span>Digital Airport</a>
+  <a class="nav-item" href="06-operations-control.html"><span class="nav-num">06</span><span class="nav-dot"></span>Operations Control</a>
+  <a class="nav-item" href="07-crew-management.html"><span class="nav-num">07</span><span class="nav-dot"></span>Crew Management</a>
+  <a class="nav-item" href="08-maintenance.html"><span class="nav-num">08</span><span class="nav-dot"></span>Maintenance</a>
+  <a class="nav-item" href="09-revenue-management.html"><span class="nav-num">09</span><span class="nav-dot"></span>Revenue Management</a>
+  <a class="nav-item" href="10-network-planning.html"><span class="nav-num">10</span><span class="nav-dot"></span>Network Planning</a>
+  <a class="nav-item" href="11-customer-360.html"><span class="nav-num">11</span><span class="nav-dot"></span>Customer 360</a>
+  <a class="nav-item active" href="12-executive-command.html"><span class="nav-num">12</span><span class="nav-dot"></span>Executive Command</a>
+  <a class="nav-item" href="13-digital-twin.html"><span class="nav-num">13</span><span class="nav-dot"></span>Digital Twin</a>
+
+  <div style="margin-top:auto; padding:14px 16px; border-top:1px solid var(--card-border);">
+    <div style="font-size:9px;color:var(--text-dim);letter-spacing:0.1em;">SYSTEM STATUS</div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:6px;">
+      <span style="width:6px;height:6px;border-radius:50%;background:var(--success);display:inline-block;animation:pulse 2s infinite;"></span>
+      <span style="font-size:10px;color:var(--success);">All Systems Operational</span>
+    </div>
+    <div style="font-size:9px;color:var(--text-dim);margin-top:6px;font-family:'JetBrains Mono',monospace;">v3.2.1 · May 30, 2026</div>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─── -->
+<div id="main">
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="header-title">
+      <h1>AERA AIR &mdash; EXECUTIVE COMMAND CENTER</h1>
+      <div class="header-sub">STRATEGIC INTELLIGENCE PLATFORM · CEO BRIEFING</div>
+    </div>
+
+    <div class="live-badge">Live</div>
+
+    <div class="header-clock">
+      <div id="clock-time">00:00:00</div>
+      <div class="date-line" id="clock-date">Loading...</div>
+    </div>
+
+    <div class="header-user">
+      <div class="user-avatar">SC</div>
+      <div class="user-info">
+        <div class="user-name">Sarah Chen</div>
+        <div class="user-role">Chief Executive Officer</div>
+      </div>
+    </div>
+
+    <div class="header-updated">
+      Updated: <span id="last-updated">—</span>
+    </div>
+
+    <div class="mode-switcher">
+      <button class="mode-btn active" onclick="switchMode('today',this)">TODAY</button>
+      <button class="mode-btn" onclick="switchMode('mtd',this)">MTD</button>
+      <button class="mode-btn" onclick="switchMode('ytd',this)">YTD</button>
+    </div>
+
+    <div class="header-actions">
+      <button class="action-btn download" onclick="downloadReport()">⬇ Download Report</button>
+      <button class="action-btn" onclick="window.print()">⎙ Print</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ROW 1: KPI CARDS -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">Real-Time Pulse Metrics</span>
+        <span class="section-line"></span>
+        <span style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">AS OF <span id="kpi-timestamp">—</span></span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-card green">
+          <div class="kpi-pulse"></div>
+          <div class="kpi-label">Flights Active</div>
+          <div class="kpi-value" id="kpi-flights">18</div>
+          <div class="kpi-trend"><span class="trend-up">↑2</span> vs yesterday</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-pulse"></div>
+          <div class="kpi-label">Passengers Airborne</div>
+          <div class="kpi-value" id="kpi-pax">2,847</div>
+          <div class="kpi-trend"><span class="trend-up">↑184</span> vs yesterday</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-pulse"></div>
+          <div class="kpi-label">Revenue Today</div>
+          <div class="kpi-value" id="kpi-rev-today">$1,247,890</div>
+          <div class="kpi-trend"><span class="trend-up">↑3.2%</span> vs LY</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-pulse"></div>
+          <div class="kpi-label">Revenue MTD</div>
+          <div class="kpi-value" id="kpi-rev-mtd">$38.4M</div>
+          <div class="kpi-trend"><span class="trend-up">94.2%</span> of target</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-pulse"></div>
+          <div class="kpi-label">Revenue YTD</div>
+          <div class="kpi-value" id="kpi-rev-ytd">$287.6M</div>
+          <div class="kpi-trend"><span class="trend-up">97.1%</span> of plan</div>
+        </div>
+        <div class="kpi-card amber">
+          <div class="kpi-pulse amber"></div>
+          <div class="kpi-label">Load Factor</div>
+          <div class="kpi-value amber" id="kpi-lf">82.4%</div>
+          <div class="kpi-trend"><span class="trend-neutral">Target: 84%</span></div>
+        </div>
+        <div class="kpi-card red">
+          <div class="kpi-pulse red"></div>
+          <div class="kpi-label">On-Time Performance</div>
+          <div class="kpi-value red" id="kpi-otp">77.8%</div>
+          <div class="kpi-trend"><span class="trend-down">Target: 85%</span></div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-pulse"></div>
+          <div class="kpi-label">Net Promoter Score</div>
+          <div class="kpi-value green" id="kpi-nps">71</div>
+          <div class="kpi-trend"><span class="trend-up">↑3</span> vs last month</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 2: REVENUE CHARTS -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">Revenue Intelligence</span>
+        <span class="section-line"></span>
+      </div>
+      <div class="charts-row">
+        <!-- Chart 1: Daily Revenue Line -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Daily Revenue — May 2026</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">30-day trend · USD</div>
+            </div>
+            <div class="chart-value-badge">$1.25M today</div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="revenueLineChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Revenue by Stream Doughnut -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Revenue by Stream</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">YTD · $287.6M total</div>
+            </div>
+          </div>
+          <div class="chart-wrap" style="min-height:160px;">
+            <canvas id="revenueDoughnutChart"></canvas>
+          </div>
+          <div style="margin-top:10px;display:flex;flex-direction:column;gap:4px;">
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:2px;background:#00D4FF;display:inline-block;"></span>Passenger</span><span style="font-family:'JetBrains Mono',monospace;">71% · $204M</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:2px;background:#0077B6;display:inline-block;"></span>Ancillary</span><span style="font-family:'JetBrains Mono',monospace;">14% · $40M</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:2px;background:#002B5B;display:inline-block;"></span>Cargo</span><span style="font-family:'JetBrains Mono',monospace;">8% · $23M</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:2px;background:#00C853;display:inline-block;"></span>Corporate</span><span style="font-family:'JetBrains Mono',monospace;">5% · $14M</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-muted);">
+              <span style="display:flex;align-items:center;gap:5px;"><span style="width:8px;height:8px;border-radius:2px;background:#FFAB00;display:inline-block;"></span>Subscription</span><span style="font-family:'JetBrains Mono',monospace;">2% · $6M</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart 3: Load Factor by Route Bar -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">Load Factor by Route</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">MTD average · Target 84%</div>
+            </div>
+          </div>
+          <div class="chart-wrap" style="min-height:200px;">
+            <canvas id="loadFactorChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 3: STRATEGIC PERFORMANCE -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">Strategic Performance</span>
+        <span class="section-line"></span>
+      </div>
+      <div class="strategic-row">
+
+        <!-- OTP Trend Chart -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div>
+              <div class="chart-title">On-Time Performance Trend</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:2px;">12-month rolling · Current: <span style="color:var(--error);font-weight:600;">77.8%</span></div>
+            </div>
+            <div style="font-size:10px;color:var(--text-dim);">Target: <span style="color:var(--success);">85%</span></div>
+          </div>
+          <div class="chart-wrap" style="min-height:220px;">
+            <canvas id="otpTrendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Strategic KPIs Scorecard -->
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-title">Strategic KPIs Scorecard</div>
+            <div style="font-size:9px;color:var(--text-dim);font-family:'JetBrains Mono',monospace;">MAY 30, 2026</div>
+          </div>
+          <table class="scorecard-table">
+            <thead>
+              <tr>
+                <th>KPI</th>
+                <th>Target</th>
+                <th>Actual</th>
+                <th>Status</th>
+                <th>Trend</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Revenue / Seat Mile</td>
+                <td class="mono">$0.142</td>
+                <td class="mono">$0.138</td>
+                <td><span class="status-badge status-amber">Amber</span></td>
+                <td class="trend-arrow" style="color:var(--error);">↓</td>
+              </tr>
+              <tr>
+                <td>Cost / Seat Mile</td>
+                <td class="mono">$0.119</td>
+                <td class="mono">$0.121</td>
+                <td><span class="status-badge status-red">Watch</span></td>
+                <td class="trend-arrow" style="color:var(--error);">↑</td>
+              </tr>
+              <tr>
+                <td>Aircraft Utilization</td>
+                <td class="mono">11.2h</td>
+                <td class="mono">10.8h</td>
+                <td><span class="status-badge status-amber">Amber</span></td>
+                <td class="trend-arrow" style="color:var(--error);">↓</td>
+              </tr>
+              <tr>
+                <td>Ancillary / Pax</td>
+                <td class="mono">$54.00</td>
+                <td class="mono">$58.20</td>
+                <td><span class="status-badge status-green">On Track</span></td>
+                <td class="trend-arrow" style="color:var(--success);">↑</td>
+              </tr>
+              <tr>
+                <td>Customer Satisfaction</td>
+                <td class="mono">4.3 / 5</td>
+                <td class="mono">4.4 / 5</td>
+                <td><span class="status-badge status-green">On Track</span></td>
+                <td class="trend-arrow" style="color:var(--success);">↑</td>
+              </tr>
+              <tr>
+                <td>Employee NPS</td>
+                <td class="mono">45</td>
+                <td class="mono">51</td>
+                <td><span class="status-badge status-green">On Track</span></td>
+                <td class="trend-arrow" style="color:var(--success);">↑</td>
+              </tr>
+              <tr>
+                <td>Fuel Efficiency</td>
+                <td class="mono">94.0%</td>
+                <td class="mono">94.2%</td>
+                <td><span class="status-badge status-green">On Track</span></td>
+                <td class="trend-arrow" style="color:var(--success);">↑</td>
+              </tr>
+              <tr>
+                <td>Fleet Availability</td>
+                <td class="mono">96.0%</td>
+                <td class="mono">97.1%</td>
+                <td><span class="status-badge status-green">On Track</span></td>
+                <td class="trend-arrow" style="color:var(--success);">↑</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 4: RISK MATRIX -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">Enterprise Risk Matrix</span>
+        <span class="section-line"></span>
+        <span style="font-size:9px;color:var(--text-dim);">Updated Daily · 6 Active Risks</span>
+      </div>
+      <div class="glass-card risk-matrix-wrap">
+        <div class="risk-matrix-header">
+          <div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:2px;">Risk Landscape — May 2026</div>
+            <div style="font-size:10px;color:var(--text-dim);">Probability vs. Impact assessment · Hover dots for detail</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div style="font-size:10px;color:var(--text-dim);">Impact →</div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:16px;">
+          <div style="flex:1;">
+            <!-- Y axis label -->
+            <div style="display:flex;align-items:stretch;gap:6px;">
+              <div style="display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;transform:rotate(180deg);font-size:9px;font-weight:700;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;padding:0 4px;">Probability →</div>
+              <div style="flex:1;">
+                <!-- X labels row at top -->
+                <div style="display:grid;grid-template-columns:60px repeat(5,1fr);gap:3px;margin-bottom:3px;">
+                  <div></div>
+                  <div style="text-align:center;font-size:9px;color:var(--text-dim);font-weight:600;">Very Low</div>
+                  <div style="text-align:center;font-size:9px;color:var(--text-dim);font-weight:600;">Low</div>
+                  <div style="text-align:center;font-size:9px;color:var(--text-dim);font-weight:600;">Medium</div>
+                  <div style="text-align:center;font-size:9px;color:var(--text-dim);font-weight:600;">High</div>
+                  <div style="text-align:center;font-size:9px;color:var(--text-dim);font-weight:600;">V. High</div>
+                </div>
+                <!-- Grid rows -->
+                <div id="riskGrid" style="display:grid;grid-template-columns:60px repeat(5,1fr);grid-template-rows:repeat(5,48px);gap:3px;">
+                  <!-- Row labels + cells built by JS -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="risk-legend">
+          <div class="risk-legend-item"><div class="risk-legend-dot" style="background:var(--error);box-shadow:0 0 6px rgba(255,82,82,0.5);"></div>Critical Risk</div>
+          <div class="risk-legend-item"><div class="risk-legend-dot" style="background:var(--warning);box-shadow:0 0 6px rgba(255,171,0,0.5);"></div>High Risk</div>
+          <div class="risk-legend-item"><div class="risk-legend-dot" style="background:#FFD600;box-shadow:0 0 6px rgba(255,214,0,0.5);"></div>Medium Risk</div>
+          <div class="risk-legend-item"><div class="risk-legend-dot" style="background:var(--success);box-shadow:0 0 6px rgba(0,200,83,0.4);"></div>Low Risk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 5: AI ASSISTANT -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">Executive AI Advisor</span>
+        <span class="section-line"></span>
+      </div>
+      <div class="ai-card">
+        <div class="ai-header">
+          <div class="ai-icon">◈</div>
+          <div class="ai-header-text">
+            <h3>AERA EXECUTIVE AI — STRATEGIC ADVISOR</h3>
+            <p>Powered by AERA Intelligence · Real-time data synthesis · Strategic recommendations</p>
+          </div>
+          <div class="ai-status-dot">Online · Ready</div>
+        </div>
+        <div class="ai-chips">
+          <span class="ai-chip" onclick="sendChip(this)">Why are delays increasing?</span>
+          <span class="ai-chip" onclick="sendChip(this)">Which routes are underperforming?</span>
+          <span class="ai-chip" onclick="sendChip(this)">Revenue risk assessment</span>
+          <span class="ai-chip" onclick="sendChip(this)">Weather financial impact</span>
+          <span class="ai-chip" onclick="sendChip(this)">Fleet allocation recommendation</span>
+          <span class="ai-chip" onclick="sendChip(this)">Competitive positioning</span>
+        </div>
+        <div class="ai-messages" id="aiMessages">
+          <div class="ai-message assistant">
+            <div class="bubble">Good morning, Sarah. I've analyzed overnight data across all 13 platforms. Here's your executive summary for <strong>May 30, 2026</strong>:
+
+<strong>Revenue</strong> is tracking at $1.25M today (+3.2% vs LY), MTD at $38.4M (94.2% of target). The May shortfall stems primarily from OTP-related disruption costs of ~$2.1M.
+
+<strong>Operations</strong>: 18 active flights, 2,847 passengers airborne. OTP at 77.8% — 7.2 points below target. DFW convective weather is the primary driver (48% of delays).
+
+<strong>Top Action Required</strong>: Load factor on DFW-ORD is 74.2% — below break-even threshold. Revenue management adjustment recommended today.
+
+Select a topic below or ask me anything.</div>
+          </div>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="aiInput" placeholder="Ask your strategic advisor anything..." onkeypress="if(event.key==='Enter')sendMessage()">
+          <button class="ai-send-btn" onclick="sendMessage()">Send ↑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROW 6: INVESTOR METRICS -->
+    <div>
+      <div class="section-header">
+        <span class="section-label">Investor &amp; Unit Economics</span>
+        <span class="section-line"></span>
+      </div>
+      <div class="investor-grid">
+        <div class="investor-card">
+          <div class="investor-label">Market Cap (Implied)</div>
+          <div class="investor-value">$2.4B</div>
+          <div class="investor-meta">↑12% YTD<span class="investor-badge badge-green">+$257M</span></div>
+        </div>
+        <div class="investor-card">
+          <div class="investor-label">Revenue Run Rate</div>
+          <div class="investor-value">$344M</div>
+          <div class="investor-meta">↑18% YoY<span class="investor-badge badge-green">vs $292M LY</span></div>
+        </div>
+        <div class="investor-card">
+          <div class="investor-label">EBITDA Margin</div>
+          <div class="investor-value">18.3%</div>
+          <div class="investor-meta">Target: 20%<span class="investor-badge badge-amber">-1.7pts</span></div>
+        </div>
+        <div class="investor-card">
+          <div class="investor-label">Unit Economics</div>
+          <div class="investor-value" style="font-size:16px;margin-top:4px;">
+            <div>CASM <span style="color:var(--error);">$0.121</span></div>
+            <div style="margin-top:2px;">RASM <span style="color:var(--success);">$0.138</span></div>
+          </div>
+          <div class="investor-meta">Spread: <span style="color:var(--success);font-weight:600;">+$0.017</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- TOAST -->
+<div id="toast">✓ Report downloaded successfully</div>
+
+<script>
+// ─── CLOCK ───
+function updateClock() {
+  const now = new Date();
+  const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('clock-time').textContent = `${h}:${m}:${s} CDT`;
+  document.getElementById('clock-date').textContent = `${days[now.getDay()]}, ${months[now.getMonth()]} ${now.getDate()}, ${now.getFullYear()}`;
+
+  const ts = `${h}:${m}:${s}`;
+  document.getElementById('last-updated').textContent = ts;
+  document.getElementById('kpi-timestamp').textContent = `${h}:${m} CDT`;
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+// ─── REVENUE COUNTER ───
+let revBase = 1247890;
+function tickRevenue() {
+  revBase += Math.floor(Math.random() * 800 + 400);
+  document.getElementById('kpi-rev-today').textContent = '$' + revBase.toLocaleString();
+}
+setInterval(tickRevenue, 5000);
+
+// ─── MODE SWITCHER ───
+const modeData = {
+  today: { flights:'18', pax:'2,847', revToday:'$1,247,890', revMtd:'$38.4M', revYtd:'$287.6M', lf:'82.4%', otp:'77.8%', nps:'71' },
+  mtd:   { flights:'486', pax:'71,842', revToday:'—', revMtd:'$38.4M', revYtd:'$287.6M', lf:'81.9%', otp:'80.3%', nps:'71' },
+  ytd:   { flights:'2,841', pax:'398,200', revToday:'—', revMtd:'—', revYtd:'$287.6M', lf:'83.1%', otp:'82.6%', nps:'69' }
+};
+
+function switchMode(mode, btn) {
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = modeData[mode];
+  document.getElementById('kpi-flights').textContent = d.flights;
+  document.getElementById('kpi-pax').textContent = d.pax;
+  document.getElementById('kpi-rev-today').textContent = d.revToday;
+  document.getElementById('kpi-rev-mtd').textContent = d.revMtd;
+  document.getElementById('kpi-rev-ytd').textContent = d.revYtd;
+  document.getElementById('kpi-lf').textContent = d.lf;
+  document.getElementById('kpi-otp').textContent = d.otp;
+  document.getElementById('kpi-nps').textContent = d.nps;
+}
+
+// ─── CHART.JS DEFAULTS ───
+Chart.defaults.color = '#94A3B8';
+Chart.defaults.font.family = "'Inter', sans-serif";
+Chart.defaults.font.size = 11;
+
+// ─── CHART 1: DAILY REVENUE LINE ───
+const days30 = Array.from({length:30}, (_,i) => `May ${i+1}`);
+const revData = [820,840,910,870,950,1020,980,1060,1100,1040,1150,1200,1180,1090,1220,1140,1300,1250,1310,1240,1280,1320,1190,1270,1310,1360,1290,1340,1410,1248];
+
+const revLineCtx = document.getElementById('revenueLineChart').getContext('2d');
+const gradient = revLineCtx.createLinearGradient(0,0,0,200);
+gradient.addColorStop(0,'rgba(0,212,255,0.25)');
+gradient.addColorStop(1,'rgba(0,212,255,0.01)');
+
+new Chart(revLineCtx, {
+  type:'line',
+  data:{
+    labels: days30,
+    datasets:[{
+      label:'Revenue ($K)',
+      data: revData,
+      borderColor:'#00D4FF',
+      borderWidth:2,
+      backgroundColor: gradient,
+      fill:true,
+      tension:0.4,
+      pointRadius: revData.map((_,i)=>i===29?5:2),
+      pointBackgroundColor: revData.map((_,i)=>i===29?'#00D4FF':'rgba(0,212,255,0.5)'),
+      pointBorderColor: revData.map((_,i)=>i===29?'white':'transparent'),
+      pointBorderWidth: revData.map((_,i)=>i===29?2:0),
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{ intersect:false, mode:'index' },
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#1E293B',
+        borderColor:'rgba(255,255,255,0.1)',
+        borderWidth:1,
+        callbacks:{
+          label: ctx => ` $${(ctx.parsed.y*1000).toLocaleString()}`
+        }
+      }
+    },
+    scales:{
+      x:{
+        grid:{color:'rgba(255,255,255,0.03)', drawTicks:false},
+        ticks:{
+          maxTicksLimit:8,
+          color:'#64748B',
+          font:{size:9}
+        },
+        border:{display:false}
+      },
+      y:{
+        grid:{color:'rgba(255,255,255,0.04)'},
+        ticks:{
+          color:'#64748B',
+          font:{size:9},
+          callback: v => `$${v}K`
+        },
+        border:{display:false},
+        min:750
+      }
+    }
+  }
+});
+
+// ─── CHART 2: REVENUE DOUGHNUT ───
+new Chart(document.getElementById('revenueDoughnutChart').getContext('2d'), {
+  type:'doughnut',
+  data:{
+    labels:['Passenger','Ancillary','Cargo','Corporate','Subscription'],
+    datasets:[{
+      data:[71,14,8,5,2],
+      backgroundColor:['#00D4FF','#0077B6','#002B5B','#00C853','#FFAB00'],
+      borderWidth:0,
+      hoverOffset:6
+    }]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    cutout:'68%',
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#1E293B',
+        borderColor:'rgba(255,255,255,0.1)',
+        borderWidth:1,
+        callbacks:{
+          label: ctx => ` ${ctx.label}: ${ctx.parsed}%`
+        }
+      }
+    }
+  }
+});
+
+// ─── CHART 3: LOAD FACTOR HORIZONTAL BAR ───
+const lfRoutes = ['DFW-ORD','MIA-DEN','DFW-LAX','DFW-DEN','DFW-JFK','DFW-MIA','DFW-CUN'];
+const lfValues = [74.2,76.8,78.4,82.1,85.7,89.3,91.2];
+const lfColors = lfValues.map(v => v > 85 ? '#00C853' : v >= 75 ? '#FFAB00' : '#FF5252');
+
+new Chart(document.getElementById('loadFactorChart').getContext('2d'), {
+  type:'bar',
+  data:{
+    labels: lfRoutes,
+    datasets:[{
+      label:'Load Factor %',
+      data: lfValues,
+      backgroundColor: lfColors,
+      borderRadius:4,
+      borderSkipped:false,
+    }]
+  },
+  options:{
+    indexAxis:'y',
+    responsive:true, maintainAspectRatio:false,
+    plugins:{
+      legend:{display:false},
+      tooltip:{
+        backgroundColor:'#1E293B',
+        borderColor:'rgba(255,255,255,0.1)',
+        borderWidth:1,
+        callbacks:{ label: ctx => ` ${ctx.parsed.x}% load factor` }
+      }
+    },
+    scales:{
+      x:{
+        grid:{color:'rgba(255,255,255,0.04)'},
+        ticks:{color:'#64748B',font:{size:9},callback:v=>`${v}%`},
+        border:{display:false},
+        min:60,max:100
+      },
+      y:{
+        grid:{display:false},
+        ticks:{color:'#94A3B8',font:{size:10,weight:'500'}},
+        border:{display:false}
+      }
+    }
+  }
+});
+
+// ─── CHART 4: OTP TREND ───
+const otpMonths = ['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+const otpValues = [85.1,83.2,86.4,87.2,88.1,86.8,84.3,84.2,86.1,81.3,83.7,77.8];
+
+const otpCtx = document.getElementById('otpTrendChart').getContext('2d');
+const otpGradient = otpCtx.createLinearGradient(0,0,0,220);
+otpGradient.addColorStop(0,'rgba(0,119,182,0.2)');
+otpGradient.addColorStop(1,'rgba(0,119,182,0.01)');
+
+new Chart(otpCtx, {
+  type:'line',
+  data:{
+    labels: otpMonths,
+    datasets:[
+      {
+        label:'OTP %',
+        data: otpValues,
+        borderColor:'#0077B6',
+        borderWidth:2.5,
+        backgroundColor: otpGradient,
+        fill:true,
+        tension:0.35,
+        pointRadius: otpValues.map((_,i)=>i===11?5:3),
+        pointBackgroundColor: otpValues.map((v,i)=>i===11?'#FF5252':v>=85?'#00C853':v>=80?'#FFAB00':'#FF5252'),
+        pointBorderColor:'transparent',
+      },
+      {
+        label:'Target 85%',
+        data: Array(12).fill(85),
+        borderColor:'rgba(0,200,83,0.5)',
+        borderWidth:1.5,
+        borderDash:[5,4],
+        fill:false,
+        pointRadius:0,
+      }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    interaction:{intersect:false,mode:'index'},
+    plugins:{
+      legend:{
+        display:true,
+        position:'top',
+        labels:{boxWidth:12,padding:14,color:'#94A3B8',font:{size:10}}
+      },
+      tooltip:{
+        backgroundColor:'#1E293B',
+        borderColor:'rgba(255,255,255,0.1)',
+        borderWidth:1,
+        callbacks:{
+          afterLabel: (ctx)=>{
+            if(ctx.datasetIndex===0) {
+              const v=ctx.parsed.y;
+              if(ctx.dataIndex===10) return '⚠ Severe weather event';
+              if(v<80) return '⚠ Below threshold';
+            }
+          }
+        }
+      }
+    },
+    scales:{
+      x:{
+        grid:{color:'rgba(255,255,255,0.03)'},
+        ticks:{color:'#64748B',font:{size:9}},
+        border:{display:false}
+      },
+      y:{
+        grid:{color:'rgba(255,255,255,0.04)'},
+        ticks:{color:'#64748B',font:{size:9},callback:v=>`${v}%`},
+        border:{display:false},
+        min:70,max:92,
+        suggestedMin:75
+      }
+    }
+  }
+});
+
+// ─── RISK MATRIX ───
+(function buildRiskMatrix() {
+  const grid = document.getElementById('riskGrid');
+
+  const probLabels = ['V. High','High','Medium','Low','V. Low'];
+  // impact: 1=Very Low, 2=Low, 3=Medium, 4=High, 5=Very High
+  // prob: row 1=Very High, row 2=High, row 3=Medium, row 4=Low, row 5=Very Low
+
+  // Cell colors: indexed [prob_row][impact_col]
+  const cellColors = [
+    ['#1E4D2B','#1E4D2B','rgba(255,171,0,0.2)','rgba(255,82,82,0.25)','rgba(255,82,82,0.35)'],  // V.High prob
+    ['#1E4D2B','rgba(255,171,0,0.15)','rgba(255,171,0,0.25)','rgba(255,82,82,0.25)','rgba(255,82,82,0.35)'], // High prob
+    ['#1E4D2B','rgba(255,171,0,0.1)','rgba(255,214,0,0.15)','rgba(255,171,0,0.25)','rgba(255,82,82,0.2)'], // Med prob
+    ['rgba(0,200,83,0.07)','rgba(0,200,83,0.07)','rgba(255,214,0,0.1)','rgba(255,171,0,0.15)','rgba(255,171,0,0.2)'], // Low prob
+    ['rgba(0,200,83,0.05)','rgba(0,200,83,0.05)','rgba(0,200,83,0.07)','rgba(255,214,0,0.1)','rgba(255,171,0,0.12)'], // V.Low prob
+  ];
+
+  // risks: {name, prob_row (0-4), impact_col (0-4), color, detail}
+  const risks = [
+    {name:'DFW Weather',        prob:0, impact:3, cls:'risk-dot-red',   detail:'Prob: Very High | Impact: High\nEst. cost: $4.8M / season'},
+    {name:'Fuel Price +5%',     prob:1, impact:3, cls:'risk-dot-amber', detail:'Prob: High | Impact: High\nEst. cost: $3.2M annualized'},
+    {name:'Union Negotiation',  prob:3, impact:4, cls:'risk-dot-amber', detail:'Prob: Low | Impact: Very High\nEst. cost: $12M if disruption'},
+    {name:'IT System Failure',  prob:3, impact:3, cls:'risk-dot-amber', detail:'Prob: Low | Impact: High\nEst. cost: $1.8M / day downtime'},
+    {name:'Competitor Price War',prob:2, impact:2, cls:'risk-dot-yellow', detail:'Prob: Medium | Impact: Medium\nEst. revenue risk: $3.1M'},
+    {name:'Crew Shortage Q3',   prob:2, impact:2, cls:'risk-dot-yellow', detail:'Prob: Medium | Impact: Medium\nEst. cost: $2.4M in disruption'},
+  ];
+
+  // Build grid: 5 rows × 6 columns (label + 5 cells)
+  for(let r=0; r<5; r++) {
+    // Row label
+    const label = document.createElement('div');
+    label.style.cssText = 'display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:9px;font-weight:600;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em;';
+    label.textContent = probLabels[r];
+    grid.appendChild(label);
+
+    for(let c=0; c<5; c++) {
+      const cell = document.createElement('div');
+      cell.className = 'risk-cell';
+      cell.style.background = cellColors[r][c];
+      cell.style.borderRadius = '4px';
+      cell.style.position = 'relative';
+
+      // Place risk dots
+      risks.forEach(risk => {
+        if(risk.prob === r && risk.impact === c) {
+          const dot = document.createElement('div');
+          dot.className = `risk-dot ${risk.cls}`;
+          dot.style.position = 'relative';
+
+          const tip = document.createElement('div');
+          tip.className = 'risk-tooltip';
+          tip.innerHTML = `<strong style="color:var(--text);">${risk.name}</strong><br><span style="color:var(--text-dim);white-space:pre-line;">${risk.detail}</span>`;
+          dot.appendChild(tip);
+
+          dot.addEventListener('mouseenter', () => { tip.style.display='block'; });
+          dot.addEventListener('mouseleave', () => { tip.style.display='none'; });
+
+          cell.appendChild(dot);
+        }
+      });
+
+      grid.appendChild(cell);
+    }
+  }
+})();
+
+// ─── AI ASSISTANT ───
+const responses = {
+  "why are delays increasing?": `**Delay Root Cause Analysis — May 2026**
+
+OTP has declined from 83.7% in April to 77.8% in May — a 5.9 point deterioration. Root cause breakdown:
+
+**Primary Cause (48%): DFW Convective Weather**
+May has seen 7 significant thunderstorm events vs 3 in April. The DFW morning bank (06:00–09:00) is most vulnerable — 34 delays traced to ATC ground programs.
+
+**Secondary Cause (31%): Aircraft Turn Time Creep**
+Average turn time has increased from 42 to 49 minutes. Contributing factor: increased passenger volumes on DFW-MIA and DFW-CUN requiring additional boarding time.
+
+**Tertiary Cause (21%): Maintenance AOGs**
+N808AA and N813AA each had 1 unscheduled maintenance event causing 3–4 hour AOGs.
+
+**Financial Impact:** OTP decline cost approximately $2.1M in rebooking, compensation, and hotel costs.
+
+**Recommended Actions:**
+1. Add dedicated ATC liaison during morning DFW bank
+2. Extend scheduled turn times by 5 min on high-density routes
+3. Accelerate predictive maintenance on N808AA/N813AA
+
+Projected OTP recovery to 83%+ by June 15 if actions implemented.`,
+
+  "which routes are underperforming?": `**Route Performance Analysis**
+
+Underperforming routes requiring attention:
+
+🔴 **DFW-ORD** — Load Factor: 74.2% | RASM: $0.118 | Margin: 3.2%
+Chicago market facing intense Spirit/Frontier competition. Pricing 12% above market. Recommend yield adjustment -8% on advance purchase fares.
+
+🔴 **MIA-DEN** — Load Factor: 76.8% | RASM: $0.124 | Margin: 5.1%
+Seasonal weakness. Consider reducing to 5x weekly (from daily) June–August.
+
+🟡 **DFW-LAX** — Load Factor: 78.4% | RASM: $0.131 | Margin: 7.8%
+Recovering from United frequency increase. Premium cabin performing well (91% load). Recommend focus on business traveler segment.
+
+**Star Performers:**
+🟢 DFW-CUN: 91.2% LF | 24.3% margin
+🟢 DFW-MIA: 89.3% LF | 18.7% margin
+
+Total revenue at risk from underperformers: $4.2M annualized`,
+
+  "revenue risk assessment": `**Revenue Risk Report — May 30, 2026**
+
+**Total Revenue at Risk (30-day horizon): $12.4M**
+
+Risk Breakdown:
+• Weather disruption (DFW summer convective season): $4.8M
+• Competitive pricing pressure (DFW-ORD, DFW-LAX): $3.1M
+• Demand softening (leisure segment -3% forward bookings): $2.6M
+• Aircraft availability (N808AA reliability): $1.9M
+
+**Upside Opportunities: $8.7M**
+• DFW-CUN Q3 demand surge (up 18% YoY): $3.4M
+• Business travel recovery (corporate accounts +12% bookings): $2.8M
+• Ancillary optimization (bags, upgrades underpriced): $2.5M
+
+**Net Risk Position: -$3.7M vs plan**
+Confidence interval: 65%
+
+Recommendation: Approve ancillary repricing proposal immediately. Review DFW-ORD capacity allocation.`,
+
+  "weather financial impact": `**Weather Financial Impact Assessment — May 2026**
+
+DFW convective weather has been the single largest financial disruptor this month. Here is the full P&L impact:
+
+**Direct Costs: $3.4M**
+• Passenger rebooking: $1.2M (847 misconnects, avg $1,416 cost/pax)
+• Hotel accommodations: $0.8M (512 pax @ $156/night avg)
+• Meal vouchers & compensation: $0.4M
+• Crew repositioning costs: $0.6M
+• ATC fees / ground program delays: $0.4M
+
+**Revenue Displacement: $1.4M**
+• 34 flights with avg 48-min delay resulted in 6 flight cancellations
+• 6 cancellations × avg $234K revenue/flight = $1.4M displaced
+
+**Recovery Rate: 61%**
+$2.9M of $4.8M weather impact recovered through rebooking and schedule recovery.
+
+**Recommended Actions:**
+1. File $1.2M force majeure claim with DFW Airport Authority
+2. Activate Q3 weather contingency plan (pre-position crew in alternate bases)
+3. Negotiate flexible hotel block contracts before June 1 storm season peak`,
+
+  "fleet allocation recommendation": `**Fleet Allocation Strategic Recommendation — Q3 2026**
+
+Based on forward bookings, network performance, and maintenance schedule, here is the recommended fleet reallocation for Q3:
+
+**Current Fleet: 22 aircraft (20 active, 2 maintenance)**
+
+**Recommended Changes:**
+
+**Add capacity on DFW-CUN** (currently 1x daily → 2x daily)
+Forward bookings are 18% above Q3 2025. Summer leisure demand at peak. Projected incremental revenue: $3.4M over 90 days.
+
+**Reduce DFW-ORD** (daily → 5x weekly, Thu–Mon protection)
+74.2% load factor below break-even. Weekend loads strong (87%), weekday weak (68%). Frequency reduction saves $1.8M in operating costs while protecting high-yield days.
+
+**Introduce DFW-MBJ service** (Montego Bay, 3x weekly)
+Network planning model shows 84.2% projected LF. Caribbean leisure demand unmet from Dallas market. $8.2M first-year revenue potential.
+
+**Fleet Capital Recommendation:**
+Accelerate delivery of 2 additional A321XLR units (currently Q1 2027) to Q4 2026. Route opportunities exceed current capacity constraint by est. 12%.`,
+
+  "competitive positioning": `**Competitive Positioning Analysis — Q2 2026**
+
+**AERA AIR Market Position: Strong, with targeted vulnerabilities**
+
+**Overall Market Share (DFW hub): 18.3%** — up from 16.1% in Q2 2025.
+
+**Strengths vs. Key Competitors:**
+• vs. Southwest: AERA superior on premium cabin, NPS (71 vs 58), and ancillary revenue per pax ($58 vs $41)
+• vs. American (DFW co-hub): AERA winning on customer experience (4.4/5 vs 3.9/5) and schedule reliability historically
+• vs. Spirit/Frontier: Price premium justified — OTP advantage narrowing this month (attention required)
+
+**Vulnerabilities:**
+• DFW-ORD: Spirit has deployed additional A321neos — 14 weekly frequencies vs AERA's 7. Price gap is $87 one-way.
+• DFW-LAX: United launched 3x daily with lie-flat business product — impacting AERA premium share.
+
+**Competitive Threats (90-day horizon):**
+• Southwest rumored DFW-CUN seasonal entry (high confidence, October target)
+• Frontier DFW expansion announcement expected at June investor day
+
+**Strategic Recommendations:**
+1. Establish DFW-CUN as fortress route before Southwest entry — lock in corporate and loyalty contracts now
+2. Match Spirit DFW-ORD pricing on Tuesday/Wednesday only — defend weekend yield premium
+3. Accelerate AERA One premium product rollout to LAX market by August`
+};
+
+function formatResponse(text) {
+  return text
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\n/g, '\n');
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById('aiMessages');
+  const msg = document.createElement('div');
+  msg.className = `ai-message ${role}`;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  if(role === 'assistant') {
+    bubble.innerHTML = formatResponse(text);
+  } else {
+    bubble.textContent = text;
+  }
+  msg.appendChild(bubble);
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+}
+
+function addTyping() {
+  const container = document.getElementById('aiMessages');
+  const msg = document.createElement('div');
+  msg.className = 'ai-message assistant';
+  msg.id = 'typing-indicator';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  msg.appendChild(bubble);
+  container.appendChild(msg);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typing-indicator');
+  if(el) el.remove();
+}
+
+function sendMessage() {
+  const input = document.getElementById('aiInput');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  addMessage('user', text);
+
+  addTyping();
+  setTimeout(() => {
+    removeTyping();
+    const key = text.toLowerCase().replace(/[?]/g,'').trim();
+    let resp = responses[key];
+    if(!resp) {
+      // generic strategic response
+      resp = `**Strategic Analysis: "${text}"**
+
+Thank you for that query, Sarah. Based on current AERA AIR operational and financial data, here is my assessment:
+
+The question touches on a multi-dimensional strategic challenge that intersects our revenue performance, operational reliability, and competitive positioning. Current data across all 13 platform feeds shows interconnected drivers that require executive-level attention.
+
+**Revenue Dimension:** MTD performance at 94.2% of target ($38.4M vs $40.8M plan) suggests $2.4M in structural gap beyond weather-related disruption. Unit economics remain directionally sound — RASM of $0.138 vs CASM of $0.121 preserves a $0.017 spread, though compression risk exists in Q3 if fuel assumptions shift.
+
+**Operational Dimension:** The OTP decline to 77.8% is the most pressing operational signal. Each percentage point of OTP below target costs approximately $290K in direct disruption costs monthly. Recovery to 83%+ is achievable within 3 weeks given the recommended actions.
+
+**Strategic Dimension:** Network concentration at DFW (78% of operations) creates weather and competitive vulnerability. DFW-CUN represents the most defensible growth opportunity — 91.2% LF with 24.3% margin is exceptional. Protecting this route against Southwest entry is a Q3 priority.
+
+**Recommended Actions:**
+1. Convene revenue management, operations, and finance for joint action review by June 3
+2. Accelerate ancillary repricing — $2.5M upside with minimal customer friction
+3. Approve Q3 fleet reallocation proposal to shift capacity toward high-performing leisure routes`;
+    }
+    addMessage('assistant', resp);
+  }, 1400 + Math.random()*600);
+}
+
+function sendChip(el) {
+  document.getElementById('aiInput').value = el.textContent;
+  sendMessage();
+}
+
+// ─── DOWNLOAD TOAST ───
+function downloadReport() {
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3500);
+}
+
+</script>
+</body>
+</html>

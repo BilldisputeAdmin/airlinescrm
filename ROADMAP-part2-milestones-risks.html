@@ -1,0 +1,1695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Delivery Roadmap Part 2: Milestones &amp; Risks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#002B5B;--secondary:#0077B6;--accent:#00D4FF;
+  --success:#00C853;--warning:#FFAB00;--error:#FF5252;
+  --bg:#F8FAFC;--dark:#0F172A;
+  --nav-h:72px;--radius:12px;--radius-lg:20px;--radius-xl:28px;
+  --shadow:0 4px 24px rgba(0,43,91,0.10);--shadow-lg:0 12px 48px rgba(0,43,91,0.18);
+  --mono:'JetBrains Mono',monospace;
+  --phase1:#0077B6;--phase2:#00C853;--phase3:#FFAB00;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);overflow-x:hidden;padding-bottom:80px}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:'Inter',sans-serif;border:none;outline:none}
+
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);
+  background:rgba(0,43,91,0.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,212,255,0.15);
+  display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.nav-logo{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.nav-logo-mark{width:38px;height:38px;background:linear-gradient(135deg,#0077B6,#00D4FF);
+  border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:15px;color:#fff;letter-spacing:-0.5px}
+.nav-logo-text{font-size:20px;font-weight:800;color:#fff;letter-spacing:1px}
+.nav-logo-text span{color:#00D4FF}
+.nav-doc-links{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.nav-doc-links a{color:rgba(255,255,255,0.55);font-size:12px;font-weight:500;
+  padding:5px 11px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);transition:all 0.2s;white-space:nowrap}
+.nav-doc-links a:hover{color:rgba(255,255,255,0.9);border-color:rgba(0,212,255,0.4)}
+.nav-doc-links a.active{color:#00D4FF;border-color:rgba(0,212,255,0.5);background:rgba(0,212,255,0.06)}
+
+/* HERO */
+.hero{padding-top:var(--nav-h);background:linear-gradient(135deg,#001428 0%,#002B5B 40%,#003d80 70%,#0056a0 100%);
+  position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 80% 60% at 70% 50%,rgba(0,212,255,0.07),transparent);pointer-events:none}
+.hero-inner{max-width:1280px;margin:0 auto;padding:56px 60px 48px}
+.back-link{display:inline-flex;align-items:center;gap:8px;color:rgba(255,255,255,0.55);font-size:13px;
+  font-weight:500;margin-bottom:24px;padding:6px 14px;border-radius:8px;
+  border:1px solid rgba(255,255,255,0.12);transition:all 0.2s}
+.back-link:hover{color:#00D4FF;border-color:rgba(0,212,255,0.4)}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);
+  border-radius:100px;padding:5px 14px;color:#00D4FF;font-size:11px;
+  font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:20px}
+.hero-eyebrow-dot{width:5px;height:5px;border-radius:50%;background:#00D4FF;
+  box-shadow:0 0 6px #00D4FF;animation:pulse 2s ease infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hero-title{font-size:clamp(28px,3.5vw,48px);font-weight:900;color:#fff;
+  line-height:1.08;letter-spacing:-1.5px;margin-bottom:12px}
+.hero-title .grad{background:linear-gradient(135deg,#00D4FF,#7dd3fc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero-subtitle{font-size:16px;color:rgba(255,255,255,0.55);font-weight:500;letter-spacing:0.5px}
+.hero-bar{max-width:1280px;margin:0 auto;padding:20px 60px;
+  display:flex;align-items:center;gap:0;border-top:1px solid rgba(255,255,255,0.08)}
+.hero-bar-item{flex:1;text-align:center}
+.hero-bar-item+.hero-bar-item{border-left:1px solid rgba(255,255,255,0.08)}
+.hero-bar-num{font-size:22px;font-weight:900;color:#00D4FF;font-family:var(--mono);letter-spacing:-0.5px}
+.hero-bar-label{font-size:11px;color:rgba(255,255,255,0.45);font-weight:500;margin-top:3px}
+
+/* LAYOUT */
+.page-body{max-width:1280px;margin:0 auto;padding:0 60px}
+.doc-grid{display:grid;grid-template-columns:240px 1fr;gap:0;align-items:start;margin-top:60px}
+
+/* SIDEBAR TOC */
+.sidebar{position:sticky;top:calc(var(--nav-h) + 24px);max-height:calc(100vh - 120px);
+  overflow-y:auto;padding-right:20px;scrollbar-width:thin;scrollbar-color:rgba(0,43,91,0.2) transparent}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(0,43,91,0.2);border-radius:4px}
+.toc-heading{font-size:10px;font-weight:700;color:rgba(15,23,42,0.4);
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;padding-left:12px}
+.toc-link{display:block;font-size:13px;font-weight:500;color:rgba(15,23,42,0.55);
+  padding:8px 12px;border-radius:8px;border-left:2px solid transparent;transition:all 0.2s;margin-bottom:2px}
+.toc-link:hover{color:var(--secondary);background:rgba(0,119,182,0.06)}
+.toc-link.active{color:var(--secondary);background:rgba(0,119,182,0.08);border-left-color:var(--secondary)}
+.toc-link .toc-num{font-family:var(--mono);font-size:11px;color:rgba(15,23,42,0.3);margin-right:8px}
+.toc-sub{display:block;font-size:12px;font-weight:400;color:rgba(15,23,42,0.4);
+  padding:5px 12px 5px 24px;border-radius:8px;transition:all 0.2s;margin-bottom:1px}
+.toc-sub:hover{color:var(--secondary);background:rgba(0,119,182,0.05)}
+
+/* MAIN CONTENT */
+.main-content{padding-left:40px;min-width:0}
+
+/* SECTION */
+.doc-section{margin-bottom:80px;scroll-margin-top:calc(var(--nav-h) + 32px)}
+.section-header{margin-bottom:40px}
+.section-eyebrow{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,43,91,0.06);border:1px solid rgba(0,43,91,0.1);
+  border-radius:100px;padding:4px 12px;color:var(--primary);font-size:10px;
+  font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:14px}
+.section-title{font-size:clamp(22px,2.5vw,32px);font-weight:900;color:var(--dark);
+  letter-spacing:-0.5px;line-height:1.15}
+.section-title span{color:var(--secondary)}
+.section-desc{font-size:15px;color:rgba(15,23,42,0.6);line-height:1.8;margin-top:10px;max-width:720px}
+
+/* ────────────────────────────────────────────
+   SECTION 6: MILESTONE TIMELINE
+──────────────────────────────────────────── */
+.timeline{position:relative;padding:20px 0 40px}
+.timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--secondary),var(--accent),var(--success));
+  transform:translateX(-50%);border-radius:4px}
+
+.tm-item{display:grid;grid-template-columns:1fr 60px 1fr;gap:0;margin-bottom:40px;align-items:start;position:relative}
+
+/* center column: month bubble */
+.tm-center{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:18px}
+.tm-month{width:52px;height:52px;border-radius:50%;background:var(--phase-color, var(--secondary));
+  color:#fff;font-weight:900;font-size:12px;font-family:var(--mono);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 0 4px #fff,0 0 0 6px var(--phase-color, var(--secondary));
+  z-index:2;position:relative;flex-shrink:0}
+.tm-month.critical{background:var(--error);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--error),0 0 20px rgba(255,82,82,0.4)}
+.tm-month.milestone{background:var(--warning);box-shadow:0 0 0 4px #fff,0 0 0 6px var(--warning),0 0 18px rgba(255,171,0,0.4)}
+
+/* left / right cards */
+.tm-left{padding-right:24px;display:flex;justify-content:flex-end}
+.tm-right{padding-left:24px;display:flex;justify-content:flex-start}
+.tm-empty{/* placeholder */}
+
+.tm-card{background:#fff;border-radius:16px;border:1px solid rgba(0,43,91,0.09);
+  box-shadow:var(--shadow);padding:22px 24px;width:100%;max-width:460px;transition:all 0.25s}
+.tm-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px)}
+.tm-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:10px}
+.tm-card-title{font-size:15px;font-weight:800;color:var(--dark);line-height:1.3}
+.tm-card-title .star{color:var(--warning);font-size:16px;margin-left:4px}
+.tm-card-title .critical-star{color:var(--error);font-size:16px;margin-left:4px}
+.risk-badge{font-size:10px;font-weight:700;letter-spacing:0.8px;padding:3px 9px;
+  border-radius:100px;white-space:nowrap;flex-shrink:0;margin-top:2px}
+.risk-low{background:rgba(0,200,83,0.12);color:#008c3a}
+.risk-medium{background:rgba(255,171,0,0.15);color:#b37600}
+.risk-high{background:rgba(255,82,82,0.12);color:#c62828}
+.risk-critical{background:rgba(255,82,82,0.18);color:#b71c1c;border:1px solid rgba(255,82,82,0.3)}
+.tm-card-desc{font-size:13px;color:rgba(15,23,42,0.65);line-height:1.7;margin-bottom:14px}
+.tm-deliverables{margin-bottom:12px}
+.tm-deliverables-title{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(15,23,42,0.4);margin-bottom:7px}
+.tm-deliverables ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+.tm-deliverables li{font-size:12px;color:rgba(15,23,42,0.7);display:flex;align-items:flex-start;gap:6px;line-height:1.5}
+.tm-deliverables li::before{content:'▸';color:var(--secondary);font-size:10px;margin-top:2px;flex-shrink:0}
+.tm-card-footer{display:flex;align-items:center;justify-content:space-between;
+  border-top:1px solid rgba(0,43,91,0.06);padding-top:10px;margin-top:4px}
+.tm-owner{font-size:11px;color:rgba(15,23,42,0.5);font-weight:500}
+.tm-owner strong{color:var(--primary);font-weight:700}
+.phase-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.phase-dot.p1{background:var(--phase1)}
+.phase-dot.p2{background:var(--phase2)}
+.phase-dot.p3{background:var(--phase3)}
+.tm-phase-label{font-size:10px;font-weight:600;color:rgba(15,23,42,0.4);letter-spacing:0.5px}
+
+/* Critical milestone highlight */
+.tm-card.is-critical{border-color:rgba(255,82,82,0.3);background:linear-gradient(135deg,#fff9f9,#fff)}
+.tm-card.is-critical .tm-card-title{color:#b71c1c}
+.tm-card.is-star{border-color:rgba(255,171,0,0.3);background:linear-gradient(135deg,#fffdf5,#fff)}
+
+/* ────────────────────────────────────────────
+   SECTION 7: RISK REGISTER
+──────────────────────────────────────────── */
+.risk-layout{display:grid;grid-template-columns:420px 1fr;gap:40px;align-items:start;margin-bottom:40px}
+.heatmap-wrap{background:#fff;border-radius:16px;border:1px solid rgba(0,43,91,0.09);
+  box-shadow:var(--shadow);padding:28px}
+.heatmap-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:4px}
+.heatmap-sub{font-size:11px;color:rgba(15,23,42,0.5);margin-bottom:20px}
+.heatmap-container{position:relative}
+.heatmap-y-label{position:absolute;left:-22px;top:50%;transform:translateY(-50%) rotate(-90deg);
+  font-size:10px;font-weight:700;color:rgba(15,23,42,0.45);letter-spacing:1px;text-transform:uppercase;white-space:nowrap}
+.heatmap-x-label{text-align:center;font-size:10px;font-weight:700;
+  color:rgba(15,23,42,0.45);letter-spacing:1px;text-transform:uppercase;margin-top:8px}
+
+.risk-summary-cards{display:flex;flex-direction:column;gap:12px}
+.risk-summary-card{background:#fff;border-radius:12px;border:1px solid rgba(0,43,91,0.09);
+  box-shadow:var(--shadow);padding:16px 18px;display:flex;align-items:flex-start;gap:14px}
+.risk-num-badge{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:12px;font-weight:800;color:#fff;flex-shrink:0}
+.risk-num-badge.red{background:var(--error)}
+.risk-num-badge.orange{background:var(--warning)}
+.risk-num-badge.green{background:var(--success)}
+.risk-sum-title{font-size:13px;font-weight:700;color:var(--dark);margin-bottom:2px}
+.risk-sum-owner{font-size:11px;color:rgba(15,23,42,0.5)}
+
+/* risk table */
+.risk-table-wrap{overflow-x:auto;border-radius:16px;box-shadow:var(--shadow)}
+.risk-table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.risk-table thead th{background:var(--primary);color:rgba(255,255,255,0.85);font-size:11px;
+  font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:13px 16px;text-align:left;
+  white-space:nowrap}
+.risk-table tbody tr{border-bottom:1px solid rgba(0,43,91,0.06);transition:background 0.15s}
+.risk-table tbody tr:nth-child(even){background:rgba(0,43,91,0.025)}
+.risk-table tbody tr:hover{background:rgba(0,119,182,0.05)}
+.risk-table td{padding:13px 16px;font-size:13px;color:rgba(15,23,42,0.8);vertical-align:top;line-height:1.5}
+.risk-table td:first-child{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--secondary);text-align:center}
+.risk-name{font-weight:600;color:var(--dark);margin-bottom:3px}
+.risk-detail{font-size:12px;color:rgba(15,23,42,0.55)}
+.prob-badge,.impact-badge{font-size:10px;font-weight:700;letter-spacing:0.5px;padding:3px 8px;border-radius:6px;display:inline-block;white-space:nowrap}
+.prob-high{background:rgba(255,82,82,0.12);color:#c62828}
+.prob-medium{background:rgba(255,171,0,0.15);color:#b37600}
+.prob-low{background:rgba(0,200,83,0.12);color:#008c3a}
+.impact-critical{background:rgba(176,0,32,0.12);color:#b00020}
+.impact-high{background:rgba(255,82,82,0.12);color:#c62828}
+.impact-medium{background:rgba(255,171,0,0.15);color:#b37600}
+.impact-low{background:rgba(0,200,83,0.12);color:#008c3a}
+.rag-dot{width:14px;height:14px;border-radius:50%;display:inline-block}
+.rag-red{background:#FF5252;box-shadow:0 0 6px rgba(255,82,82,0.5)}
+.rag-orange{background:#FF8C00;box-shadow:0 0 6px rgba(255,140,0,0.4)}
+.rag-yellow{background:#FFAB00;box-shadow:0 0 6px rgba(255,171,0,0.4)}
+.risk-mit{font-size:12px;color:rgba(15,23,42,0.65);line-height:1.6}
+.risk-owner-cell{font-size:12px;font-weight:600;color:var(--primary);white-space:nowrap}
+.risk-review{font-size:11px;font-family:var(--mono);color:rgba(15,23,42,0.5)}
+
+/* ────────────────────────────────────────────
+   SECTION 8: METHODOLOGY
+──────────────────────────────────────────── */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:32px}
+.method-card{background:#fff;border-radius:16px;border:1px solid rgba(0,43,91,0.09);
+  box-shadow:var(--shadow);padding:24px}
+.method-card-title{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:18px;
+  display:flex;align-items:center;gap:8px}
+.method-card-title .icon{width:28px;height:28px;border-radius:8px;background:rgba(0,43,91,0.07);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+
+.squad-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.squad-item{background:rgba(0,43,91,0.04);border-radius:10px;padding:12px 14px;
+  border-left:3px solid var(--secondary)}
+.squad-name{font-size:12px;font-weight:700;color:var(--dark);margin-bottom:2px}
+.squad-size{font-size:11px;color:rgba(15,23,42,0.5)}
+
+.coord-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(0,43,91,0.06)}
+.coord-row:last-child{border-bottom:none}
+.coord-role{font-size:12px;font-weight:700;color:var(--primary);min-width:180px}
+.coord-desc{font-size:12px;color:rgba(15,23,42,0.6)}
+
+.sprint-table-wrap{overflow-x:auto;border-radius:12px;box-shadow:var(--shadow);margin-bottom:24px}
+.sprint-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+.sprint-table thead th{background:var(--primary);color:rgba(255,255,255,0.85);font-size:11px;
+  font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:11px 16px;text-align:left}
+.sprint-table tbody tr{border-bottom:1px solid rgba(0,43,91,0.06)}
+.sprint-table tbody tr:nth-child(even){background:rgba(0,43,91,0.025)}
+.sprint-table tbody tr:hover{background:rgba(0,119,182,0.05)}
+.sprint-table td{padding:12px 16px;font-size:13px;color:rgba(15,23,42,0.8);vertical-align:top;line-height:1.5}
+.sprint-table td:first-child{font-weight:600;color:var(--secondary)}
+
+.env-table-wrap{overflow-x:auto;border-radius:12px;box-shadow:var(--shadow);margin-bottom:24px}
+.env-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+.env-table thead th{background:var(--secondary);color:rgba(255,255,255,0.9);font-size:11px;
+  font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:11px 16px;text-align:left}
+.env-table tbody tr{border-bottom:1px solid rgba(0,43,91,0.06)}
+.env-table tbody tr:nth-child(even){background:rgba(0,43,91,0.025)}
+.env-table tbody tr:hover{background:rgba(0,119,182,0.05)}
+.env-table td{padding:12px 16px;font-size:13px;color:rgba(15,23,42,0.8);vertical-align:top}
+.env-name{font-family:var(--mono);font-weight:700;color:var(--primary);font-size:12px}
+
+.dod-card{background:#fff;border-radius:16px;border:1px solid rgba(0,43,91,0.09);
+  box-shadow:var(--shadow);padding:28px}
+.dod-title{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:20px;
+  display:flex;align-items:center;gap:8px}
+.dod-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dod-item{display:flex;align-items:flex-start;gap:10px;padding:10px 14px;
+  background:rgba(0,200,83,0.04);border-radius:10px;border:1px solid rgba(0,200,83,0.15)}
+.dod-check{width:20px;height:20px;border-radius:6px;background:var(--success);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.dod-check svg{width:11px;height:11px;stroke:#fff;stroke-width:2.5;fill:none}
+.dod-text{font-size:12px;color:rgba(15,23,42,0.75);line-height:1.5;font-weight:500}
+
+/* ────────────────────────────────────────────
+   SECTION 9: GOVERNANCE
+──────────────────────────────────────────── */
+.raci-wrap{overflow-x:auto;border-radius:16px;box-shadow:var(--shadow);margin-bottom:32px}
+.raci-table{width:100%;border-collapse:collapse;background:#fff;border-radius:16px;overflow:hidden}
+.raci-table thead th{background:var(--primary);color:rgba(255,255,255,0.85);font-size:11px;
+  font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:13px 16px;text-align:center;
+  white-space:nowrap}
+.raci-table thead th:first-child{text-align:left;min-width:200px}
+.raci-table tbody tr{border-bottom:1px solid rgba(0,43,91,0.06)}
+.raci-table tbody tr:nth-child(even){background:rgba(0,43,91,0.025)}
+.raci-table tbody tr:hover{background:rgba(0,119,182,0.04)}
+.raci-table td{padding:12px 16px;font-size:13px;text-align:center;font-weight:700}
+.raci-table td:first-child{text-align:left;font-size:13px;color:rgba(15,23,42,0.8);font-weight:500}
+.raci-r{color:#fff;background:var(--secondary);border-radius:6px;padding:3px 8px;font-size:12px}
+.raci-a{color:#fff;background:var(--primary);border-radius:6px;padding:3px 8px;font-size:12px}
+.raci-c{color:#fff;background:var(--warning);border-radius:6px;padding:3px 8px;font-size:12px}
+.raci-i{color:rgba(15,23,42,0.45);background:rgba(15,23,42,0.06);border-radius:6px;padding:3px 8px;font-size:12px}
+.raci-legend{display:flex;align-items:center;gap:16px;margin-top:12px;flex-wrap:wrap}
+.raci-legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(15,23,42,0.65)}
+
+/* escalation path */
+.escalation-card{background:#fff;border-radius:16px;border:1px solid rgba(0,43,91,0.09);
+  box-shadow:var(--shadow);padding:28px;margin-bottom:28px}
+.escalation-title{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:20px}
+.escalation-flow{display:flex;align-items:flex-start;gap:0;overflow-x:auto;padding-bottom:8px}
+.esc-step{display:flex;flex-direction:column;align-items:center;gap:0;flex-shrink:0;min-width:140px}
+.esc-node{background:var(--primary);color:#fff;border-radius:12px;padding:12px 16px;
+  text-align:center;font-size:12px;font-weight:700;width:120px;line-height:1.4}
+.esc-time{font-size:10px;color:rgba(255,255,255,0.6);font-weight:400;margin-top:3px;font-family:var(--mono)}
+.esc-arrow{display:flex;align-items:center;padding:0 4px;margin-top:18px;flex-shrink:0}
+.esc-arrow svg{width:24px;height:20px;color:var(--accent)}
+.esc-p1{background:#fff;border:2px solid var(--error);border-radius:12px;padding:12px;
+  margin-top:20px;display:flex;align-items:flex-start;gap:10px}
+.esc-p1-badge{background:var(--error);color:#fff;font-size:10px;font-weight:800;
+  letter-spacing:0.5px;padding:3px 8px;border-radius:6px;flex-shrink:0;white-space:nowrap;margin-top:2px}
+.esc-p1-text{font-size:13px;color:rgba(15,23,42,0.75);line-height:1.5}
+
+/* reporting table */
+.report-table-wrap{overflow-x:auto;border-radius:12px;box-shadow:var(--shadow)}
+.report-table{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}
+.report-table thead th{background:var(--secondary);color:rgba(255,255,255,0.9);font-size:11px;
+  font-weight:700;letter-spacing:0.8px;text-transform:uppercase;padding:11px 16px;text-align:left}
+.report-table tbody tr{border-bottom:1px solid rgba(0,43,91,0.06)}
+.report-table tbody tr:nth-child(even){background:rgba(0,43,91,0.025)}
+.report-table td{padding:12px 16px;font-size:13px;color:rgba(15,23,42,0.8);vertical-align:top;line-height:1.5}
+.report-table td:first-child{font-weight:600;color:var(--dark)}
+.freq-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:6px;
+  background:rgba(0,43,91,0.08);color:var(--primary);font-family:var(--mono)}
+
+/* ────────────────────────────────────────────
+   SUCCESS CRITERIA
+──────────────────────────────────────────── */
+.success-section{margin-bottom:80px;scroll-margin-top:calc(var(--nav-h) + 32px)}
+.success-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:32px}
+.success-card{background:#fff;border-radius:20px;border:1px solid rgba(0,200,83,0.2);
+  box-shadow:var(--shadow);padding:28px;display:flex;align-items:flex-start;gap:18px;transition:all 0.25s}
+.success-card:hover{box-shadow:var(--shadow-lg);transform:translateY(-2px);border-color:rgba(0,200,83,0.4)}
+.success-check{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--success),#00a846);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.success-check svg{width:22px;height:22px;stroke:#fff;stroke-width:2.5;fill:none}
+.success-num{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:var(--success);margin-bottom:6px}
+.success-title{font-size:15px;font-weight:800;color:var(--dark);margin-bottom:8px;line-height:1.3}
+.success-desc{font-size:13px;color:rgba(15,23,42,0.6);line-height:1.6}
+.success-metric{display:inline-flex;align-items:center;gap:4px;margin-top:10px;
+  background:rgba(0,200,83,0.08);border:1px solid rgba(0,200,83,0.2);
+  border-radius:8px;padding:4px 12px;font-size:12px;font-weight:700;color:#00a846;font-family:var(--mono)}
+
+/* UTIL */
+.divider{height:1px;background:linear-gradient(90deg,transparent,rgba(0,43,91,0.1),transparent);margin:48px 0}
+.info-callout{background:rgba(0,119,182,0.06);border:1px solid rgba(0,119,182,0.15);
+  border-radius:12px;padding:16px 20px;font-size:13px;color:rgba(15,23,42,0.7);
+  line-height:1.7;margin-bottom:28px}
+.info-callout strong{color:var(--primary)}
+
+@media print{
+  .navbar{position:relative}
+  .sidebar{display:none}
+  .doc-grid{grid-template-columns:1fr}
+  .main-content{padding-left:0}
+  .tm-card:hover,.success-card:hover{transform:none;box-shadow:var(--shadow)}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════ NAVBAR ═══════ -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">AE</div>
+    <div class="nav-logo-text">AERA <span>AIR</span></div>
+  </div>
+  <div class="nav-doc-links">
+    <a href="ASSUMPTIONS-register.html">Assumptions</a>
+    <a href="BFA-business-functional-architecture.html">BFA</a>
+    <a href="TA-technical-architecture.html">Technical Arch</a>
+    <a href="TS-technology-stack.html">Tech Stack</a>
+    <a href="ROADMAP-delivery-plan.html">Roadmap Pt 1</a>
+    <a href="ROADMAP-part2-milestones-risks.html" class="active">Roadmap Pt 2</a>
+  </div>
+</nav>
+
+<!-- ═══════ HERO ═══════ -->
+<header class="hero">
+  <div class="hero-inner">
+    <a href="ROADMAP-delivery-plan.html" class="back-link">
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,2 4,7 9,12"/></svg>
+      Back to Part 1 — Delivery Plan
+    </a>
+    <div class="hero-eyebrow">
+      <span class="hero-eyebrow-dot"></span>
+      Delivery Roadmap · Part 2 of 2
+    </div>
+    <h1 class="hero-title">AERA AIR — <span class="grad">Delivery Roadmap</span><br>(Part 2)</h1>
+    <p class="hero-subtitle">Milestones &nbsp;·&nbsp; Risks &nbsp;·&nbsp; Methodology &nbsp;·&nbsp; Governance</p>
+  </div>
+  <div class="hero-bar">
+    <div class="hero-bar-item">
+      <div class="hero-bar-num">12</div>
+      <div class="hero-bar-label">Key Milestones</div>
+    </div>
+    <div class="hero-bar-item">
+      <div class="hero-bar-num">10</div>
+      <div class="hero-bar-label">Tracked Risks</div>
+    </div>
+    <div class="hero-bar-item">
+      <div class="hero-bar-num">8</div>
+      <div class="hero-bar-label">Delivery Squads</div>
+    </div>
+    <div class="hero-bar-item">
+      <div class="hero-bar-num">6</div>
+      <div class="hero-bar-label">Success Criteria</div>
+    </div>
+    <div class="hero-bar-item">
+      <div class="hero-bar-num">M10</div>
+      <div class="hero-bar-label">First Flight Target</div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════ BODY ═══════ -->
+<div class="page-body">
+  <div class="doc-grid">
+
+    <!-- SIDEBAR TOC -->
+    <aside class="sidebar">
+      <div class="toc-heading">Contents</div>
+      <a href="#milestones" class="toc-link">
+        <span class="toc-num">6</span> Delivery Milestones
+      </a>
+      <a href="#risks" class="toc-link">
+        <span class="toc-num">7</span> Risk Register
+      </a>
+      <a href="#methodology" class="toc-link">
+        <span class="toc-num">8</span> Delivery Methodology
+      </a>
+      <a href="#governance" class="toc-link">
+        <span class="toc-num">9</span> Governance
+      </a>
+      <a href="#success" class="toc-link">
+        <span class="toc-num">★</span> Success Criteria
+      </a>
+      <div style="margin-top:32px;padding:14px 12px;background:rgba(0,43,91,0.04);border-radius:10px">
+        <div style="font-size:10px;font-weight:700;color:rgba(15,23,42,0.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Phase Legend</div>
+        <div style="display:flex;flex-direction:column;gap:7px">
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(15,23,42,0.6)">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--phase1);flex-shrink:0"></div>Phase 1 · M1–M12
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(15,23,42,0.6)">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--phase2);flex-shrink:0"></div>Phase 2 · M13–M24
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:12px;color:rgba(15,23,42,0.6)">
+            <div style="width:10px;height:10px;border-radius:50%;background:var(--phase3);flex-shrink:0"></div>Phase 3 · M25–M36
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- ══════════════════════════════════════
+           SECTION 6: DELIVERY MILESTONES
+      ══════════════════════════════════════ -->
+      <section id="milestones" class="doc-section">
+        <div class="section-header">
+          <div class="section-eyebrow">Section 6</div>
+          <h2 class="section-title">Delivery <span>Milestones</span></h2>
+          <p class="section-desc">12 programme milestones spanning all three phases, from Architecture Freeze in Month 3 to Programme Complete at Month 36. Critical milestones are highlighted in red; starred milestones mark phase completions.</p>
+        </div>
+
+        <div class="timeline">
+
+          <!-- M3 — LEFT -->
+          <div class="tm-item">
+            <div class="tm-left">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Architecture Freeze</div>
+                  <span class="risk-badge risk-low">LOW</span>
+                </div>
+                <p class="tm-card-desc">All architecture decisions locked and approved by Steering Committee. AWS environments live. AERA Design System v1.0 shipped to Storybook.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>Architecture decision records signed off</li>
+                    <li>All 5 ADRs approved by Steering Committee</li>
+                    <li>Design system published to Storybook</li>
+                    <li>Dev environment fully operational</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> CTO</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p1"></div>
+                    <span class="tm-phase-label">Phase 1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase1)">M3</div>
+            </div>
+            <div class="tm-right"></div>
+          </div>
+
+          <!-- M4 — RIGHT -->
+          <div class="tm-item">
+            <div class="tm-left"></div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase1)">M4</div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Foundation Complete <span style="color:var(--warning)">◆</span></div>
+                  <span class="risk-badge risk-low">LOW</span>
+                </div>
+                <p class="tm-card-desc">Platform foundation fully operational. All 30 engineers onboarded and productive. First code deployed to production via the health-check endpoint.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>EKS cluster live and passing health checks</li>
+                    <li>Kafka event bus running</li>
+                    <li>Kong API gateway processing first requests</li>
+                    <li>CI/CD pipeline green — 30 FTEs onboarded</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> Programme Director</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p1"></div>
+                    <span class="tm-phase-label">Phase 1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- M8 — LEFT -->
+          <div class="tm-item">
+            <div class="tm-left">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Booking Engine Alpha</div>
+                  <span class="risk-badge risk-medium">MEDIUM</span>
+                </div>
+                <p class="tm-card-desc">End-to-end booking flow working in staging. Passengers can search, select, pay, and receive confirmation. Amadeus GDS connected with live test fares.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>Flight search returning live test fares from Amadeus</li>
+                    <li>Stripe payment processing test transactions</li>
+                    <li>Booking confirmation email via SES</li>
+                    <li>Seat map functional in all viewports</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> Customer Experience Lead</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p1"></div>
+                    <span class="tm-phase-label">Phase 1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase1)">M8</div>
+            </div>
+            <div class="tm-right"></div>
+          </div>
+
+          <!-- M10 — RIGHT CRITICAL -->
+          <div class="tm-item">
+            <div class="tm-left"></div>
+            <div class="tm-center">
+              <div class="tm-month critical">M10</div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-card is-critical">
+                <div class="tm-card-header">
+                  <div class="tm-card-title" style="color:#b71c1c">FIRST FLIGHT <span class="critical-star">★</span></div>
+                  <span class="risk-badge risk-critical">CRITICAL</span>
+                </div>
+                <p class="tm-card-desc">DFW-MIA, DFW-DEN, and DFW-LAX routes open for booking and operations. Real passengers. Real revenue. This is the most critical milestone in the programme.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>Public website live at aeraair.com</li>
+                    <li>Mobile app released on App Store + Play Store</li>
+                    <li>OCC monitoring all 3 routes live</li>
+                    <li>Crew management processing real crew assignments</li>
+                    <li>Maintenance tracking real aircraft</li>
+                    <li>AERA AI handling live customer queries</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> CEO + Programme Director</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p1"></div>
+                    <span class="tm-phase-label">Phase 1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- M12 — LEFT -->
+          <div class="tm-item">
+            <div class="tm-left">
+              <div class="tm-card is-star">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Phase 1 Complete <span class="star">★</span></div>
+                  <span class="risk-badge risk-low">LOW</span>
+                </div>
+                <p class="tm-card-desc">All Phase 1 deliverables signed off. Post-go-live stabilisation complete. Performance baselines established. Ready for Phase 2 kickoff.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>8 core services stable in production</li>
+                    <li>NPS baseline established from passenger survey</li>
+                    <li>Load testing passed at 2× current volume</li>
+                    <li>Phase 1 retrospective complete — Phase 2 approved</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> Programme Director</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p1"></div>
+                    <span class="tm-phase-label">Phase 1</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-center">
+              <div class="tm-month milestone">M12</div>
+            </div>
+            <div class="tm-right"></div>
+          </div>
+
+          <!-- M16 — RIGHT -->
+          <div class="tm-item">
+            <div class="tm-left"></div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase2)">M16</div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Full Domestic Network</div>
+                  <span class="risk-badge risk-medium">MEDIUM</span>
+                </div>
+                <p class="tm-card-desc">All 14 domestic routes operational. Revenue management AI active and making pricing decisions autonomously. AERA Rewards reaching 100K members.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>14 routes live across the domestic network</li>
+                    <li>Dynamic pricing making 3,000+ decisions/day</li>
+                    <li>Customer 360 profiles for 500K+ passengers</li>
+                    <li>Revenue management AI in semi-autonomous mode</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> COO + Revenue Lead</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p2"></div>
+                    <span class="tm-phase-label">Phase 2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- M18 — LEFT -->
+          <div class="tm-item">
+            <div class="tm-left">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Biometric Airports Live</div>
+                  <span class="risk-badge risk-medium">MEDIUM</span>
+                </div>
+                <p class="tm-card-desc">DFW and MIA biometric check-in fully operational. Sub-10-second ID verification. Smart baggage RFID tracking live across both hubs.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>Vision-Box biometric kiosks live at DFW Terminal E + MIA</li>
+                    <li>RFID baggage tracking covering 95%+ of bags</li>
+                    <li>Average check-in time reduced to &lt;90 seconds</li>
+                    <li>Digital airport operational dashboard live</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> VP Airports + Platform Lead</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p2"></div>
+                    <span class="tm-phase-label">Phase 2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase2)">M18</div>
+            </div>
+            <div class="tm-right"></div>
+          </div>
+
+          <!-- M20 — RIGHT -->
+          <div class="tm-item">
+            <div class="tm-left"></div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase2)">M20</div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Customer Intelligence Live</div>
+                  <span class="risk-badge risk-low">LOW</span>
+                </div>
+                <p class="tm-card-desc">Full Customer 360 platform operational. AI personalisation serving targeted offers. NPS and churn prediction tracking in real-time.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>360° profiles for all 2M+ passengers</li>
+                    <li>Personalisation engine serving upgrade/ancillary offers</li>
+                    <li>Churn prediction model live (flagging at-risk high-value passengers)</li>
+                    <li>Customer health score for all Gold+ members</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> CMO + AI Lead</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p2"></div>
+                    <span class="tm-phase-label">Phase 2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- M24 — LEFT -->
+          <div class="tm-item">
+            <div class="tm-left">
+              <div class="tm-card is-star">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Phase 2 Complete <span class="star">★</span></div>
+                  <span class="risk-badge risk-low">LOW</span>
+                </div>
+                <p class="tm-card-desc">All advanced capabilities live. Peak team at 127 FTEs. Digital Twin v1.0 operational. Executive Command Centre live and advising leadership.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>All 13 platform modules fully operational</li>
+                    <li>Digital Twin synced within 5 seconds of real-world state</li>
+                    <li>Executive AI advisor answering strategic queries</li>
+                    <li>International routes (DFW-CUN, DFW-JFK) fully operational</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> Programme Director</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p2"></div>
+                    <span class="tm-phase-label">Phase 2</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-center">
+              <div class="tm-month milestone">M24</div>
+            </div>
+            <div class="tm-right"></div>
+          </div>
+
+          <!-- M28 — RIGHT -->
+          <div class="tm-item">
+            <div class="tm-left"></div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase3)">M28</div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-card">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Programme Break-Even</div>
+                  <span class="risk-badge risk-medium">MEDIUM</span>
+                </div>
+                <p class="tm-card-desc">Cumulative technology investment of $47.2M recovered through operational revenue. Platform has paid for itself and ROI turns positive.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>Finance dashboard confirms break-even crossing</li>
+                    <li>FinOps report showing cloud cost per booking below $4</li>
+                    <li>Total programme ROI positive from this month forward</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> CFO</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p3"></div>
+                    <span class="tm-phase-label">Phase 3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- M35 — LEFT -->
+          <div class="tm-item">
+            <div class="tm-left">
+              <div class="tm-card" style="border-color:rgba(255,171,0,0.25)">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">DFW-LHR International Launch</div>
+                  <span class="risk-badge risk-high">HIGH</span>
+                </div>
+                <p class="tm-card-desc">First transatlantic route operational. A321XLR fleet addition complete. EU GDPR compliance confirmed by Data Protection Officer for European operations.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>DOT foreign carrier permit granted</li>
+                    <li>LHR slot secured</li>
+                    <li>A321XLR crew type-rated and available</li>
+                    <li>GDPR compliance signed off by DPO — First London-Dallas flight operated</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> CEO + VP Network</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p3"></div>
+                    <span class="tm-phase-label">Phase 3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="tm-center">
+              <div class="tm-month" style="--phase-color:var(--phase3)">M35</div>
+            </div>
+            <div class="tm-right"></div>
+          </div>
+
+          <!-- M36 — RIGHT -->
+          <div class="tm-item">
+            <div class="tm-left"></div>
+            <div class="tm-center">
+              <div class="tm-month milestone">M36</div>
+            </div>
+            <div class="tm-right">
+              <div class="tm-card is-star">
+                <div class="tm-card-header">
+                  <div class="tm-card-title">Programme Complete <span class="star">★★</span></div>
+                  <span class="risk-badge risk-low">LOW</span>
+                </div>
+                <p class="tm-card-desc">All 36 months delivered. Full operational AI autonomy achieved. Open API ecosystem launched. Programme closes and transitions to BAU operations.</p>
+                <div class="tm-deliverables">
+                  <div class="tm-deliverables-title">Key Deliverables</div>
+                  <ul>
+                    <li>Digital Twin v2.0 at &lt;1s fidelity</li>
+                    <li>80%+ routine operational decisions AI-autonomous</li>
+                    <li>Open API developer portal live with 3 launch partners</li>
+                    <li>Programme retrospective delivered to Board — BAU team (95 FTEs) operational</li>
+                  </ul>
+                </div>
+                <div class="tm-card-footer">
+                  <div class="tm-owner"><strong>Owner:</strong> CTO</div>
+                  <div style="display:flex;align-items:center;gap:6px">
+                    <div class="phase-dot p3"></div>
+                    <span class="tm-phase-label">Phase 3</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- /timeline -->
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ══════════════════════════════════════
+           SECTION 7: RISK REGISTER
+      ══════════════════════════════════════ -->
+      <section id="risks" class="doc-section">
+        <div class="section-header">
+          <div class="section-eyebrow">Section 7</div>
+          <h2 class="section-title">Risk <span>Register</span></h2>
+          <p class="section-desc">Top 10 delivery risks assessed by probability × impact. Each risk has a named owner and a concrete mitigation plan. The heatmap plots all risks by position.</p>
+        </div>
+
+        <div class="risk-layout">
+          <!-- HEATMAP -->
+          <div class="heatmap-wrap">
+            <div class="heatmap-title">Risk Heatmap — Probability × Impact</div>
+            <div class="heatmap-sub">Hover over dots to identify risks</div>
+            <div class="heatmap-container" style="padding-left:28px">
+              <div class="heatmap-y-label">Impact →</div>
+              <svg viewBox="0 0 340 310" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:360px">
+                <!-- background cells 5×5 -->
+                <!-- Row 5 (top, Critical impact): green→amber→red -->
+                <rect x="30" y="10" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="91" y="10" width="60" height="56" fill="#fff9e6" rx="3"/>
+                <rect x="152" y="10" width="60" height="56" fill="#fff3cd" rx="3"/>
+                <rect x="213" y="10" width="60" height="56" fill="#ffe0b2" rx="3"/>
+                <rect x="274" y="10" width="60" height="56" fill="#ffcdd2" rx="3"/>
+                <!-- Row 4 (High impact) -->
+                <rect x="30" y="67" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="91" y="67" width="60" height="56" fill="#fff9e6" rx="3"/>
+                <rect x="152" y="67" width="60" height="56" fill="#fff3cd" rx="3"/>
+                <rect x="213" y="67" width="60" height="56" fill="#ffcdd2" rx="3"/>
+                <rect x="274" y="67" width="60" height="56" fill="#ef9a9a" rx="3"/>
+                <!-- Row 3 (Medium impact) -->
+                <rect x="30" y="124" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="91" y="124" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="152" y="124" width="60" height="56" fill="#fff9e6" rx="3"/>
+                <rect x="213" y="124" width="60" height="56" fill="#fff3cd" rx="3"/>
+                <rect x="274" y="124" width="60" height="56" fill="#ffe0b2" rx="3"/>
+                <!-- Row 2 (Low impact) -->
+                <rect x="30" y="181" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="91" y="181" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="152" y="181" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="213" y="181" width="60" height="56" fill="#fff9e6" rx="3"/>
+                <rect x="274" y="181" width="60" height="56" fill="#fff3cd" rx="3"/>
+                <!-- Row 1 (Very Low impact) -->
+                <rect x="30" y="238" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="91" y="238" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="152" y="238" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="213" y="238" width="60" height="56" fill="#e8f5e9" rx="3"/>
+                <rect x="274" y="238" width="60" height="56" fill="#e8f5e9" rx="3"/>
+
+                <!-- Y-axis labels -->
+                <text x="26" y="42" font-size="8" fill="#888" text-anchor="end" font-family="Inter,sans-serif">Crit.</text>
+                <text x="26" y="99" font-size="8" fill="#888" text-anchor="end" font-family="Inter,sans-serif">High</text>
+                <text x="26" y="156" font-size="8" fill="#888" text-anchor="end" font-family="Inter,sans-serif">Med.</text>
+                <text x="26" y="213" font-size="8" fill="#888" text-anchor="end" font-family="Inter,sans-serif">Low</text>
+                <text x="26" y="270" font-size="8" fill="#888" text-anchor="end" font-family="Inter,sans-serif">V.Low</text>
+
+                <!-- X-axis labels -->
+                <text x="60" y="302" font-size="8" fill="#888" text-anchor="middle" font-family="Inter,sans-serif">V.Low</text>
+                <text x="121" y="302" font-size="8" fill="#888" text-anchor="middle" font-family="Inter,sans-serif">Low</text>
+                <text x="182" y="302" font-size="8" fill="#888" text-anchor="middle" font-family="Inter,sans-serif">Med.</text>
+                <text x="243" y="302" font-size="8" fill="#888" text-anchor="middle" font-family="Inter,sans-serif">High</text>
+                <text x="304" y="302" font-size="8" fill="#888" text-anchor="middle" font-family="Inter,sans-serif">V.High</text>
+
+                <!-- Risk Dots: (col=prob, row=impact). col 1=VLow x=60,2=Low x=121,3=Med x=182,4=High x=243,5=VHigh x=304; row 1=VLow y=266,2=Low y=209,3=Med y=152,4=High y=95,5=Crit y=38 -->
+
+                <!-- 1. Engineering talent shortfall: High prob, High impact => col4, row4 => x=243, y=95 -->
+                <circle cx="243" cy="95" r="12" fill="#FF5252" opacity="0.9"/>
+                <text x="243" y="99" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">1</text>
+
+                <!-- 2. GDS integration delay: Medium prob, High impact => col3, row4 => x=182, y=95 -->
+                <circle cx="182" cy="95" r="12" fill="#FF8C00" opacity="0.9"/>
+                <text x="182" y="99" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">2</text>
+
+                <!-- 3. FAA delay: Low prob, Critical impact => col2, row5 => x=121, y=38 -->
+                <circle cx="121" cy="38" r="12" fill="#FF5252" opacity="0.9"/>
+                <text x="121" y="42" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">3</text>
+
+                <!-- 4. M10 missed: Medium prob, Critical impact => col3, row5 => x=182, y=38 -->
+                <circle cx="182" cy="38" r="12" fill="#b71c1c" opacity="0.95"/>
+                <text x="182" y="42" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">4</text>
+
+                <!-- 5. Scope creep: High prob, Medium impact => col4, row3 => x=243, y=152 -->
+                <circle cx="243" cy="152" r="12" fill="#FF8C00" opacity="0.9"/>
+                <text x="243" y="156" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">5</text>
+
+                <!-- 6. AI underperformance: Medium prob, High impact => col3, row4 shifted slightly => x=182, y=80 -->
+                <circle cx="207" cy="95" r="12" fill="#FF8C00" opacity="0.9"/>
+                <text x="207" y="99" font-size="9" fill="#fff" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">6</text>
+
+                <!-- 7. Biometric delay: Medium prob, Medium impact => col3, row3 => x=182, y=152 -->
+                <circle cx="182" cy="152" r="12" fill="#FFAB00" opacity="0.9"/>
+                <text x="182" y="156" font-size="9" fill="#555" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">7</text>
+
+                <!-- 8. Cloud costs: Medium prob, Medium impact => col3, row3 shifted => x=207, y=152 -->
+                <circle cx="207" cy="167" r="12" fill="#FFAB00" opacity="0.9"/>
+                <text x="207" y="171" font-size="9" fill="#555" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">8</text>
+
+                <!-- 9. Leadership departure: Low prob, High impact => col2, row4 => x=121, y=95 -->
+                <circle cx="121" cy="95" r="12" fill="#FFAB00" opacity="0.9"/>
+                <text x="121" y="99" font-size="9" fill="#555" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">9</text>
+
+                <!-- 10. LHR slot: High prob, Low impact => col4, row2 => x=243, y=209 -->
+                <circle cx="243" cy="209" r="12" fill="#FFAB00" opacity="0.9"/>
+                <text x="243" y="213" font-size="9" fill="#555" text-anchor="middle" font-weight="700" font-family="Inter,sans-serif">10</text>
+
+                <!-- Axis lines -->
+                <line x1="30" y1="10" x2="30" y2="294" stroke="#ccc" stroke-width="1"/>
+                <line x1="30" y1="294" x2="334" y2="294" stroke="#ccc" stroke-width="1"/>
+              </svg>
+            </div>
+            <div class="heatmap-x-label">Probability →</div>
+          </div>
+
+          <!-- TOP 4 RISK SUMMARY -->
+          <div class="risk-summary-cards">
+            <div class="risk-summary-card">
+              <div class="risk-num-badge red">4</div>
+              <div>
+                <div class="risk-sum-title">M10 FIRST FLIGHT Missed</div>
+                <div class="risk-sum-owner">Medium Prob · Critical Impact · Owner: Programme Director</div>
+              </div>
+            </div>
+            <div class="risk-summary-card">
+              <div class="risk-num-badge red">3</div>
+              <div>
+                <div class="risk-sum-title">FAA Part 121 Certificate Delayed</div>
+                <div class="risk-sum-owner">Low Prob · Critical Impact · Owner: COO + Compliance</div>
+              </div>
+            </div>
+            <div class="risk-summary-card">
+              <div class="risk-num-badge red">1</div>
+              <div>
+                <div class="risk-sum-title">Engineering Talent Shortfall</div>
+                <div class="risk-sum-owner">High Prob · High Impact · Owner: CTO</div>
+              </div>
+            </div>
+            <div class="risk-summary-card">
+              <div class="risk-num-badge orange">2</div>
+              <div>
+                <div class="risk-sum-title">GDS Integration Delay</div>
+                <div class="risk-sum-owner">Medium Prob · High Impact · Owner: Integrations Lead</div>
+              </div>
+            </div>
+            <div class="risk-summary-card">
+              <div class="risk-num-badge orange">6</div>
+              <div>
+                <div class="risk-sum-title">AI Models Underperform in Production</div>
+                <div class="risk-sum-owner">Medium Prob · High Impact · Owner: AI/ML Lead</div>
+              </div>
+            </div>
+          </div>
+        </div><!-- /risk-layout -->
+
+        <!-- RISK TABLE -->
+        <div class="risk-table-wrap">
+          <table class="risk-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Risk</th>
+                <th>Prob</th>
+                <th>Impact</th>
+                <th>RAG</th>
+                <th>Mitigation</th>
+                <th>Owner</th>
+                <th>Review</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td><div class="risk-name">Engineering Talent Shortfall</div><div class="risk-detail">Go, ML engineers — market competition intense</div></td>
+                <td><span class="prob-badge prob-high">HIGH</span></td>
+                <td><span class="impact-badge impact-high">HIGH</span></td>
+                <td><div class="rag-dot rag-red"></div></td>
+                <td class="risk-mit">Start recruitment 3 months before phase start. Use contractor bridge roles. Engage specialist recruiters (Toptal, Lambda School).</td>
+                <td class="risk-owner-cell">CTO</td>
+                <td class="risk-review">Monthly</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td><div class="risk-name">Amadeus GDS NDC Integration</div><div class="risk-detail">Complexity delays booking engine go-live</div></td>
+                <td><span class="prob-badge prob-medium">MEDIUM</span></td>
+                <td><span class="impact-badge impact-high">HIGH</span></td>
+                <td><div class="rag-dot rag-orange"></div></td>
+                <td class="risk-mit">Begin integration spike in M3. Engage Amadeus Professional Services (est. $120K). Have IATA EDIFACT as fallback.</td>
+                <td class="risk-owner-cell">Integrations Lead</td>
+                <td class="risk-review">Monthly</td>
+              </tr>
+              <tr>
+                <td>3</td>
+                <td><div class="risk-name">FAA Part 121 Certificate Delayed</div><div class="risk-detail">Certificate delayed beyond M10 go-live</div></td>
+                <td><span class="prob-badge prob-medium">MEDIUM</span></td>
+                <td><span class="impact-badge impact-critical">CRITICAL</span></td>
+                <td><div class="rag-dot rag-red"></div></td>
+                <td class="risk-mit">Engage FAA consultant from M1. Parallel-track certification with platform build. Build 4-week buffer into M10 milestone.</td>
+                <td class="risk-owner-cell">COO + Compliance</td>
+                <td class="risk-review">Weekly</td>
+              </tr>
+              <tr>
+                <td>4</td>
+                <td><div class="risk-name">M10 FIRST FLIGHT Missed</div><div class="risk-detail">Compounded delays across multiple workstreams</div></td>
+                <td><span class="prob-badge prob-medium">MEDIUM</span></td>
+                <td><span class="impact-badge impact-critical">CRITICAL</span></td>
+                <td><div class="rag-dot rag-red"></div></td>
+                <td class="risk-mit">Feature freeze at M8 for go-live scope. War room approach from M9. CEO visibility on blockers from M7.</td>
+                <td class="risk-owner-cell">Programme Director</td>
+                <td class="risk-review">Weekly from M7</td>
+              </tr>
+              <tr>
+                <td>5</td>
+                <td><div class="risk-name">Scope Creep in Phase 1</div><div class="risk-detail">Adding non-critical features mid-increment</div></td>
+                <td><span class="prob-badge prob-high">HIGH</span></td>
+                <td><span class="impact-badge impact-medium">MEDIUM</span></td>
+                <td><div class="rag-dot rag-orange"></div></td>
+                <td class="risk-mit">Strict PI planning with locked scope per increment. Defer list managed by Product Council. No mid-sprint scope additions.</td>
+                <td class="risk-owner-cell">Programme Director</td>
+                <td class="risk-review">Each sprint</td>
+              </tr>
+              <tr>
+                <td>6</td>
+                <td><div class="risk-name">AI/ML Models Underperform in Production</div><div class="risk-detail">Staging metrics not replicating in live environment</div></td>
+                <td><span class="prob-badge prob-medium">MEDIUM</span></td>
+                <td><span class="impact-badge impact-high">HIGH</span></td>
+                <td><div class="rag-dot rag-orange"></div></td>
+                <td class="risk-mit">Human-in-the-loop for all AI decisions in Phase 1. Phased rollout (5%→20%→100%). Model performance gate before autonomy granted.</td>
+                <td class="risk-owner-cell">AI/ML Lead</td>
+                <td class="risk-review">Monthly</td>
+              </tr>
+              <tr>
+                <td>7</td>
+                <td><div class="risk-name">Vision-Box Biometric Vendor Delay</div><div class="risk-detail">Integration delayed post-contract signature</div></td>
+                <td><span class="prob-badge prob-medium">MEDIUM</span></td>
+                <td><span class="impact-badge impact-medium">MEDIUM</span></td>
+                <td><div class="rag-dot rag-yellow"></div></td>
+                <td class="risk-mit">Gate contract signature by M10. Parallel-develop manual fallback check-in. Penalty clauses in SLA.</td>
+                <td class="risk-owner-cell">VP Airports</td>
+                <td class="risk-review">Bi-monthly</td>
+              </tr>
+              <tr>
+                <td>8</td>
+                <td><div class="risk-name">Cloud Costs 40% Over Estimate</div><div class="risk-detail">Unoptimised code and over-provisioned infrastructure</div></td>
+                <td><span class="prob-badge prob-medium">MEDIUM</span></td>
+                <td><span class="impact-badge impact-medium">MEDIUM</span></td>
+                <td><div class="rag-dot rag-yellow"></div></td>
+                <td class="risk-mit">FinOps tagging from M1. Weekly cost review. Reserved instances purchased at M8. Auto-scaling caps configured.</td>
+                <td class="risk-owner-cell">Platform Lead</td>
+                <td class="risk-review">Weekly</td>
+              </tr>
+              <tr>
+                <td>9</td>
+                <td><div class="risk-name">Key Leadership Departure</div><div class="risk-detail">Programme Director or Domain Lead mid-delivery</div></td>
+                <td><span class="prob-badge prob-low">LOW</span></td>
+                <td><span class="impact-badge impact-high">HIGH</span></td>
+                <td><div class="rag-dot rag-yellow"></div></td>
+                <td class="risk-mit">Succession plan documented for all 9 lead roles. Knowledge in Confluence. Deputy named for each lead.</td>
+                <td class="risk-owner-cell">CPO</td>
+                <td class="risk-review">Quarterly</td>
+              </tr>
+              <tr>
+                <td>10</td>
+                <td><div class="risk-name">LHR Slot Not Acquired by M35</div><div class="risk-detail">Heathrow slot availability insufficient</div></td>
+                <td><span class="prob-badge prob-high">HIGH</span></td>
+                <td><span class="impact-badge impact-low">LOW</span></td>
+                <td><div class="rag-dot rag-yellow"></div></td>
+                <td class="risk-mit">Treat LHR as stretch goal. Paris CDG prepared as alternative international launch. Slot broker engaged from M20.</td>
+                <td class="risk-owner-cell">VP Network</td>
+                <td class="risk-review">Quarterly</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ══════════════════════════════════════
+           SECTION 8: DELIVERY METHODOLOGY
+      ══════════════════════════════════════ -->
+      <section id="methodology" class="doc-section">
+        <div class="section-header">
+          <div class="section-eyebrow">Section 8</div>
+          <h2 class="section-title">Delivery <span>Methodology</span></h2>
+          <p class="section-desc">AERA AIR delivers using SAFe (Scaled Agile Framework) with 8 domain squads, 8-week Programme Increments, and ArgoCD-powered continuous deployment to production.</p>
+        </div>
+
+        <!-- SQUAD STRUCTURE -->
+        <div class="method-card" style="margin-bottom:24px">
+          <div class="method-card-title">
+            <div class="icon">👥</div>
+            Squad Structure — 8 Domains · ~58 Engineers at Peak Phase 1
+          </div>
+          <div class="squad-grid">
+            <div class="squad-item">
+              <div class="squad-name">1. Customer Experience Squad</div>
+              <div class="squad-size">8 people · 1 PM + 1 Tech Lead + 5 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">2. Operations &amp; OCC Squad</div>
+              <div class="squad-size">8 people · 1 PM + 1 Tech Lead + 5 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">3. Revenue &amp; Pricing Squad</div>
+              <div class="squad-size">7 people · 1 PM + 1 Tech Lead + 4 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">4. Engineering/Maintenance Squad</div>
+              <div class="squad-size">7 people · 1 PM + 1 Tech Lead + 4 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">5. Crew Systems Squad</div>
+              <div class="squad-size">6 people · 1 PM + 1 Tech Lead + 3 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">6. AI / ML Platform Squad</div>
+              <div class="squad-size">7 people · 1 PM + 1 Tech Lead + 4 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">7. Data Platform Squad</div>
+              <div class="squad-size">7 people · 1 PM + 1 Tech Lead + 4 Engineers + 1 QA</div>
+            </div>
+            <div class="squad-item">
+              <div class="squad-name">8. Platform Engineering Squad</div>
+              <div class="squad-size">8 people · 1 PM + 1 Tech Lead + 5 Engineers + 1 QA</div>
+            </div>
+          </div>
+          <div style="margin-top:16px;padding:12px 16px;background:rgba(0,43,91,0.04);border-radius:10px">
+            <div class="coord-row">
+              <div class="coord-role">Programme Director</div>
+              <div class="coord-desc">Owns the release train. Resolves cross-squad blockers within 24 hours. Reports weekly to Steering Committee.</div>
+            </div>
+            <div class="coord-row">
+              <div class="coord-role">Release Train Engineer (RTE)</div>
+              <div class="coord-desc">Facilitates PI Planning, System Demos, and Inspect &amp; Adapt ceremonies every 8 weeks across all squads.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SPRINT CALENDAR -->
+        <div class="sprint-table-wrap">
+          <table class="sprint-table">
+            <thead>
+              <tr>
+                <th>Cadence</th>
+                <th>Event</th>
+                <th>Duration</th>
+                <th>Participants</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Daily</td>
+                <td>Squad standup</td>
+                <td>15 min</td>
+                <td>Squad members</td>
+              </tr>
+              <tr>
+                <td>Weekly</td>
+                <td>Engineering sync</td>
+                <td>60 min</td>
+                <td>All Tech Leads</td>
+              </tr>
+              <tr>
+                <td>Bi-weekly</td>
+                <td>Sprint planning</td>
+                <td>2 hours</td>
+                <td>Squad</td>
+              </tr>
+              <tr>
+                <td>Bi-weekly</td>
+                <td>Sprint review + retro</td>
+                <td>2 hours</td>
+                <td>Squad + Product Owner</td>
+              </tr>
+              <tr>
+                <td>Every 8 weeks</td>
+                <td>PI Planning</td>
+                <td>2 days</td>
+                <td>All squads</td>
+              </tr>
+              <tr>
+                <td>Every 8 weeks</td>
+                <td>System Demo</td>
+                <td>2 hours</td>
+                <td>All squads + stakeholders</td>
+              </tr>
+              <tr>
+                <td>Monthly</td>
+                <td>Steering Committee</td>
+                <td>90 min</td>
+                <td>CEO, CTO, CFO, COO, Programme Director</td>
+              </tr>
+              <tr>
+                <td>Quarterly</td>
+                <td>Board update</td>
+                <td>60 min</td>
+                <td>Board + Executive team</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ENVIRONMENTS TABLE -->
+        <h3 style="font-size:15px;font-weight:800;color:var(--primary);margin:28px 0 14px;display:flex;align-items:center;gap:8px">
+          <span style="width:24px;height:24px;border-radius:7px;background:rgba(0,43,91,0.07);display:inline-flex;align-items:center;justify-content:center;font-size:13px">🌐</span>
+          Environment Pipeline
+        </h3>
+        <div class="env-table-wrap">
+          <table class="env-table">
+            <thead>
+              <tr>
+                <th>Environment</th>
+                <th>Purpose</th>
+                <th>Deployment Trigger</th>
+                <th>Owner</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="env-name">Development</span></td>
+                <td>Individual feature work and local integration</td>
+                <td>Manual / on commit</td>
+                <td>Each squad</td>
+              </tr>
+              <tr>
+                <td><span class="env-name">Staging</span></td>
+                <td>Integration testing across all services</td>
+                <td>On PR merge to main</td>
+                <td>Platform team</td>
+              </tr>
+              <tr>
+                <td><span class="env-name">UAT</span></td>
+                <td>Business acceptance testing</td>
+                <td>After staging sign-off</td>
+                <td>Product Managers</td>
+              </tr>
+              <tr>
+                <td><span class="env-name">Pre-Production</span></td>
+                <td>Final validation and load testing</td>
+                <td>Release candidate tag</td>
+                <td>SRE team</td>
+              </tr>
+              <tr>
+                <td><span class="env-name">Production</span></td>
+                <td>Live system — real passengers</td>
+                <td>Approved release + ArgoCD</td>
+                <td>SRE + on-call</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- DEFINITION OF DONE -->
+        <h3 style="font-size:15px;font-weight:800;color:var(--primary);margin:28px 0 14px;display:flex;align-items:center;gap:8px">
+          <span style="width:24px;height:24px;border-radius:7px;background:rgba(0,200,83,0.1);display:inline-flex;align-items:center;justify-content:center;font-size:13px">✓</span>
+          Definition of Done
+        </h3>
+        <div class="dod-card">
+          <div class="dod-title">A story is DONE when ALL of the following criteria are met:</div>
+          <div class="dod-grid">
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Code reviewed by ≥2 engineers</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Unit test coverage ≥80%</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Integration tests passing</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Security scan (Snyk) clean — no HIGH/CRITICAL CVEs</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Performance tested (p99 latency within SLO)</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Feature flagged if &gt;1,000 users affected</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">OpenAPI spec updated</div>
+            </div>
+            <div class="dod-item">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Monitoring dashboards updated</div>
+            </div>
+            <div class="dod-item" style="grid-column:1/-1">
+              <div class="dod-check"><svg viewBox="0 0 11 11"><polyline points="1,6 4,9 10,2"/></svg></div>
+              <div class="dod-text">Product Owner accepted in UAT</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ══════════════════════════════════════
+           SECTION 9: GOVERNANCE
+      ══════════════════════════════════════ -->
+      <section id="governance" class="doc-section">
+        <div class="section-header">
+          <div class="section-eyebrow">Section 9</div>
+          <h2 class="section-title">Governance <span>&amp; Reporting</span></h2>
+          <p class="section-desc">Clear accountability for all major decisions. The RACI below defines who is Responsible, Accountable, Consulted, and Informed for each decision class.</p>
+        </div>
+
+        <!-- RACI MATRIX -->
+        <div class="raci-wrap">
+          <table class="raci-table">
+            <thead>
+              <tr>
+                <th>Decision</th>
+                <th>CEO</th>
+                <th>CTO</th>
+                <th>CFO</th>
+                <th>COO</th>
+                <th>Prog. Director</th>
+                <th>Domain Lead</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Architecture changes</td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-r">R</span></td>
+              </tr>
+              <tr>
+                <td>Budget approval &gt;$500K</td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-i">I</span></td>
+              </tr>
+              <tr>
+                <td>Go / No-Go for milestone</td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-c">C</span></td>
+              </tr>
+              <tr>
+                <td>Headcount changes</td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-c">C</span></td>
+              </tr>
+              <tr>
+                <td>Vendor selection &gt;$100K</td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-c">C</span></td>
+              </tr>
+              <tr>
+                <td>Scope changes (Phase)</td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-c">C</span></td>
+              </tr>
+              <tr>
+                <td>Security incident response</td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-r">R</span></td>
+                <td><span class="raci-c">C</span></td>
+              </tr>
+              <tr>
+                <td>Production deployment</td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-a">A</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-i">I</span></td>
+                <td><span class="raci-c">C</span></td>
+                <td><span class="raci-r">R</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="raci-legend">
+          <div class="raci-legend-item"><span class="raci-r" style="padding:2px 7px;border-radius:5px;font-size:11px">R</span> Responsible — does the work</div>
+          <div class="raci-legend-item"><span class="raci-a" style="padding:2px 7px;border-radius:5px;font-size:11px">A</span> Accountable — owns the outcome</div>
+          <div class="raci-legend-item"><span class="raci-c" style="padding:2px 7px;border-radius:5px;font-size:11px;background:var(--warning);color:#fff">C</span> Consulted — input required</div>
+          <div class="raci-legend-item"><span class="raci-i" style="padding:2px 7px;border-radius:5px;font-size:11px;background:rgba(15,23,42,0.08);color:rgba(15,23,42,0.5)">I</span> Informed — kept up to date</div>
+        </div>
+
+        <!-- ESCALATION PATH -->
+        <h3 style="font-size:15px;font-weight:800;color:var(--primary);margin:36px 0 16px;display:flex;align-items:center;gap:8px">
+          <span style="width:24px;height:24px;border-radius:7px;background:rgba(0,43,91,0.07);display:inline-flex;align-items:center;justify-content:center;font-size:13px">⬆</span>
+          Escalation Path
+        </h3>
+        <div class="escalation-card">
+          <div class="escalation-title">Standard Blocker Escalation</div>
+          <div class="escalation-flow">
+            <div class="esc-step">
+              <div class="esc-node">Squad Blocker<div class="esc-time">identified</div></div>
+            </div>
+            <div class="esc-arrow">
+              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="10" x2="20" y2="10"/><polyline points="14,4 20,10 14,16"/></svg>
+            </div>
+            <div class="esc-step">
+              <div class="esc-node" style="background:var(--secondary)">Domain Lead<div class="esc-time">same day</div></div>
+            </div>
+            <div class="esc-arrow">
+              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="10" x2="20" y2="10"/><polyline points="14,4 20,10 14,16"/></svg>
+            </div>
+            <div class="esc-step">
+              <div class="esc-node" style="background:var(--secondary)">Programme Director<div class="esc-time">within 24h</div></div>
+            </div>
+            <div class="esc-arrow">
+              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="10" x2="20" y2="10"/><polyline points="14,4 20,10 14,16"/></svg>
+            </div>
+            <div class="esc-step">
+              <div class="esc-node" style="background:#005a99">CTO<div class="esc-time">within 48h</div></div>
+            </div>
+            <div class="esc-arrow">
+              <svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="2" y1="10" x2="20" y2="10"/><polyline points="14,4 20,10 14,16"/></svg>
+            </div>
+            <div class="esc-step">
+              <div class="esc-node" style="background:#003a6e">Steering Committee<div class="esc-time">next fortnightly</div></div>
+            </div>
+          </div>
+          <div class="esc-p1" style="margin-top:20px">
+            <span class="esc-p1-badge">P1 INCIDENT</span>
+            <span class="esc-p1-text">Production incident or critical blocker: <strong>CTO notified immediately</strong> — CEO briefed within 2 hours — War room convened within 4 hours.</span>
+          </div>
+        </div>
+
+        <!-- REPORTING PACK -->
+        <h3 style="font-size:15px;font-weight:800;color:var(--primary);margin:28px 0 14px;display:flex;align-items:center;gap:8px">
+          <span style="width:24px;height:24px;border-radius:7px;background:rgba(0,43,91,0.07);display:inline-flex;align-items:center;justify-content:center;font-size:13px">📋</span>
+          Reporting Pack
+        </h3>
+        <div class="report-table-wrap">
+          <table class="report-table">
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>Audience</th>
+                <th>Frequency</th>
+                <th>Contents</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Weekly Engineering Report</td>
+                <td>Programme Director</td>
+                <td><span class="freq-badge">Weekly</span></td>
+                <td>Sprint progress, blockers, velocity, risks</td>
+              </tr>
+              <tr>
+                <td>Steering Committee Pack</td>
+                <td>CEO / CTO / CFO / COO</td>
+                <td><span class="freq-badge">Fortnightly</span></td>
+                <td>Milestone RAG, budget burn, risk register top 5, decisions needed</td>
+              </tr>
+              <tr>
+                <td>Board Update</td>
+                <td>Board of Directors</td>
+                <td><span class="freq-badge">Quarterly</span></td>
+                <td>Programme KPIs, investment vs. plan, go-live readiness, strategic risks</td>
+              </tr>
+              <tr>
+                <td>AWS Cost Report</td>
+                <td>CTO + CFO</td>
+                <td><span class="freq-badge">Weekly</span></td>
+                <td>Cloud spend by domain, anomalies, forecast vs. budget</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- ══════════════════════════════════════
+           SUCCESS CRITERIA
+      ══════════════════════════════════════ -->
+      <section id="success" class="success-section">
+        <div class="section-header">
+          <div class="section-eyebrow">Programme Success</div>
+          <h2 class="section-title">Success <span>Criteria</span></h2>
+          <p class="section-desc">The programme is considered successful when ALL of the following criteria are met. These are the non-negotiables — the measures against which the programme will be formally closed.</p>
+        </div>
+
+        <div class="success-grid">
+          <div class="success-card">
+            <div class="success-check">
+              <svg viewBox="0 0 22 22"><polyline points="3,12 8,17 19,6"/></svg>
+            </div>
+            <div>
+              <div class="success-num">Criterion 1</div>
+              <div class="success-title">FIRST FLIGHT by Month 10</div>
+              <div class="success-desc">Revenue-generating passenger flights operated on DFW-MIA with full digital platform support. Real bookings, real crew, real operations.</div>
+              <div class="success-metric">Target: M10</div>
+            </div>
+          </div>
+          <div class="success-card">
+            <div class="success-check">
+              <svg viewBox="0 0 22 22"><polyline points="3,12 8,17 19,6"/></svg>
+            </div>
+            <div>
+              <div class="success-num">Criterion 2</div>
+              <div class="success-title">Full Domestic Network by Month 16</div>
+              <div class="success-desc">All 14 domestic routes operational with load factor above 80%. Revenue management AI making autonomous pricing decisions.</div>
+              <div class="success-metric">14 routes · Load factor &gt;80%</div>
+            </div>
+          </div>
+          <div class="success-card">
+            <div class="success-check">
+              <svg viewBox="0 0 22 22"><polyline points="3,12 8,17 19,6"/></svg>
+            </div>
+            <div>
+              <div class="success-num">Criterion 3</div>
+              <div class="success-title">NPS ≥70</div>
+              <div class="success-desc">Sustained Net Promoter Score of 70 or above from Month 12 onward, measured quarterly from real passenger surveys across all routes.</div>
+              <div class="success-metric">NPS ≥ 70 sustained</div>
+            </div>
+          </div>
+          <div class="success-card">
+            <div class="success-check">
+              <svg viewBox="0 0 22 22"><polyline points="3,12 8,17 19,6"/></svg>
+            </div>
+            <div>
+              <div class="success-num">Criterion 4</div>
+              <div class="success-title">Booking API Uptime ≥99.97%</div>
+              <div class="success-desc">The core booking API SLO of 99.97% availability maintained continuously from go-live at Month 10 through to programme close.</div>
+              <div class="success-metric">SLO: 99.97% uptime</div>
+            </div>
+          </div>
+          <div class="success-card">
+            <div class="success-check">
+              <svg viewBox="0 0 22 22"><polyline points="3,12 8,17 19,6"/></svg>
+            </div>
+            <div>
+              <div class="success-num">Criterion 5</div>
+              <div class="success-title">Technology Cost Within Budget</div>
+              <div class="success-desc">Total programme technology cost at or below $50M — allowing a 6% buffer above the $47.2M baseline estimate. Measured by CFO at programme close.</div>
+              <div class="success-metric">Budget ceiling: $50M</div>
+            </div>
+          </div>
+          <div class="success-card">
+            <div class="success-check">
+              <svg viewBox="0 0 22 22"><polyline points="3,12 8,17 19,6"/></svg>
+            </div>
+            <div>
+              <div class="success-num">Criterion 6</div>
+              <div class="success-title">Break-Even by Month 30</div>
+              <div class="success-desc">Total technology investment recovered from revenue contribution by Month 30. Platform has paid for itself. CFO confirms positive cumulative ROI.</div>
+              <div class="success-metric">Break-even ≤ M30</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer ribbon -->
+        <div style="margin-top:48px;background:linear-gradient(135deg,var(--primary),#003d80);border-radius:20px;padding:32px 36px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap">
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.5);margin-bottom:6px">Document</div>
+            <div style="font-size:20px;font-weight:900;color:#fff">AERA AIR — Delivery Roadmap, Part 2</div>
+            <div style="font-size:13px;color:rgba(255,255,255,0.55);margin-top:4px">Sections 6–9 · Milestones · Risks · Methodology · Governance</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <a href="ROADMAP-delivery-plan.html" style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);color:rgba(255,255,255,0.8);font-size:13px;font-weight:600;padding:10px 20px;border-radius:10px;transition:all 0.2s">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8,2 3,6.5 8,11"/></svg>
+              Back to Part 1
+            </a>
+            <div style="font-family:var(--mono);font-size:12px;color:rgba(255,255,255,0.4)">v1.0 · May 2026</div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+</div>
+
+<script>
+// TOC active highlighting on scroll
+(function(){
+  const sections = document.querySelectorAll('[id]');
+  const tocLinks = document.querySelectorAll('.toc-link');
+  function onScroll(){
+    let current = '';
+    sections.forEach(s=>{
+      const rect = s.getBoundingClientRect();
+      if(rect.top <= 120) current = s.id;
+    });
+    tocLinks.forEach(l=>{
+      l.classList.toggle('active', l.getAttribute('href')==='#'+current);
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+})();
+</script>
+</body>
+</html>

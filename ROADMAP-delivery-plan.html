@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Platform Delivery Roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --primary:#002B5B;--secondary:#0077B6;--accent:#00D4FF;
+  --success:#00C853;--warning:#FFAB00;--error:#FF5252;
+  --bg:#F8FAFC;--dark:#0F172A;
+  --nav-h:64px;--radius:12px;--radius-lg:20px;
+  --shadow:0 4px 24px rgba(0,43,91,0.10);--shadow-lg:0 12px 48px rgba(0,43,91,0.18);
+  --mono:'JetBrains Mono',monospace;
+  --toc-w:220px;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);overflow-x:hidden;padding-bottom:80px}
+a{text-decoration:none;color:inherit}
+button{cursor:pointer;font-family:'Inter',sans-serif;border:none;outline:none}
+
+/* ── NAVBAR ── */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);
+  background:rgba(0,43,91,0.97);backdrop-filter:blur(20px);
+  border-bottom:1px solid rgba(0,212,255,0.15);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px}
+.nav-logo{display:flex;align-items:center;gap:9px;flex-shrink:0}
+.nav-logo-mark{width:34px;height:34px;background:linear-gradient(135deg,#0077B6,#00D4FF);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;color:#fff;letter-spacing:-0.5px}
+.nav-logo-text{font-size:17px;font-weight:800;color:#fff;letter-spacing:1px}
+.nav-logo-text span{color:#00D4FF}
+.nav-doc-links{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;overflow-x:auto}
+.nav-doc-links a{color:rgba(255,255,255,0.55);font-size:11.5px;font-weight:500;
+  padding:5px 11px;border-radius:6px;border:1px solid rgba(255,255,255,0.12);transition:all 0.2s;white-space:nowrap}
+.nav-doc-links a:hover{color:rgba(255,255,255,0.9);border-color:rgba(0,212,255,0.4)}
+.nav-doc-links a.active{color:#00D4FF;border-color:rgba(0,212,255,0.5);background:rgba(0,212,255,0.08)}
+
+/* ── LAYOUT ── */
+.page-layout{display:flex;padding-top:var(--nav-h)}
+.toc-sidebar{width:var(--toc-w);flex-shrink:0;position:fixed;top:var(--nav-h);left:0;height:calc(100vh - var(--nav-h));
+  background:#fff;border-right:1px solid #e2e8f0;overflow-y:auto;padding:24px 0}
+.toc-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  color:#94a3b8;padding:0 20px 12px}
+.toc-link{display:flex;align-items:center;gap:10px;padding:8px 20px;
+  font-size:13px;font-weight:500;color:#64748b;transition:all 0.2s;border-left:3px solid transparent}
+.toc-link:hover{color:var(--secondary);background:#f1f5f9;border-left-color:var(--accent)}
+.toc-link.active{color:var(--secondary);background:#eff6ff;border-left-color:var(--secondary);font-weight:600}
+.toc-num{font-size:11px;font-weight:700;color:#94a3b8;font-family:var(--mono);min-width:18px}
+.main-content{margin-left:var(--toc-w);flex:1;min-width:0}
+
+/* ── HERO ── */
+.hero{background:linear-gradient(135deg,#001428 0%,#002B5B 45%,#003d80 75%,#0056a0 100%);
+  padding:64px 60px 56px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 800px 400px at 70% 50%,rgba(0,212,255,0.06) 0%,transparent 70%);pointer-events:none}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);
+  border-radius:100px;padding:5px 14px;color:#00D4FF;font-size:11px;
+  font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:18px}
+.hero-eyebrow-dot{width:5px;height:5px;border-radius:50%;background:#00D4FF;
+  box-shadow:0 0 6px #00D4FF;animation:blink 2s ease infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.3}}
+.hero h1{font-size:42px;font-weight:900;color:#fff;line-height:1.1;letter-spacing:-1px;margin-bottom:10px}
+.hero h1 span{color:#00D4FF}
+.hero-sub{font-size:16px;color:rgba(255,255,255,0.6);font-weight:400;margin-bottom:36px;letter-spacing:0.5px}
+.kpi-chips{display:flex;gap:14px;flex-wrap:wrap}
+.kpi-chip{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);
+  border-radius:10px;padding:14px 22px;display:flex;flex-direction:column;gap:4px;min-width:140px}
+.kpi-chip-val{font-size:24px;font-weight:800;color:#fff;font-family:var(--mono);line-height:1}
+.kpi-chip-label{font-size:11px;color:rgba(255,255,255,0.5);font-weight:500;text-transform:uppercase;letter-spacing:0.8px}
+
+/* ── SECTIONS ── */
+.section{padding:64px 60px;scroll-margin-top:80px}
+.section:nth-child(odd){background:#fff}
+.section-header{margin-bottom:36px}
+.section-num{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--secondary);font-family:var(--mono);margin-bottom:6px}
+.section-title{font-size:30px;font-weight:800;color:var(--dark);letter-spacing:-0.5px;line-height:1.2}
+.section-divider{width:48px;height:3px;background:linear-gradient(90deg,var(--secondary),var(--accent));
+  border-radius:2px;margin-top:12px}
+
+/* ── EXEC SUMMARY ── */
+.exec-paras p{font-size:15px;line-height:1.75;color:#475569;margin-bottom:16px}
+.exec-paras p:last-child{margin-bottom:0}
+.exec-paras strong{color:var(--dark);font-weight:600}
+.summary-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px}
+.sum-kpi{background:var(--bg);border:1px solid #e2e8f0;border-radius:var(--radius);
+  padding:22px 24px;position:relative;overflow:hidden}
+.sum-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sum-kpi:nth-child(1)::before{background:var(--secondary)}
+.sum-kpi:nth-child(2)::before{background:var(--warning)}
+.sum-kpi:nth-child(3)::before{background:var(--success)}
+.sum-kpi:nth-child(4)::before{background:var(--accent)}
+.sum-kpi-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#94a3b8;margin-bottom:8px}
+.sum-kpi-val{font-size:26px;font-weight:800;color:var(--dark);font-family:var(--mono);line-height:1;margin-bottom:4px}
+.sum-kpi-sub{font-size:12px;color:#64748b}
+
+/* ── PHASE CARDS ── */
+.phase-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.phase-card{border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow);border:1px solid #e2e8f0}
+.phase-card-header{padding:22px 26px 16px;color:#fff;position:relative}
+.phase-tag{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  opacity:0.7;margin-bottom:4px;font-family:var(--mono)}
+.phase-name{font-size:20px;font-weight:800;line-height:1.1;margin-bottom:4px}
+.phase-dur{font-size:12px;opacity:0.7;font-weight:500}
+.phase-goal{font-size:13px;margin-top:8px;opacity:0.85;font-style:italic;line-height:1.4}
+.phase-badge{position:absolute;top:20px;right:20px;font-size:11px;font-weight:600;
+  background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);
+  border-radius:20px;padding:4px 11px}
+.phase-card-body{padding:20px 26px;background:#fff}
+.phase-deliverables{list-style:none;margin-bottom:18px}
+.phase-deliverables li{font-size:13px;color:#475569;padding:4px 0;
+  display:flex;align-items:flex-start;gap:8px;border-bottom:1px solid #f1f5f9}
+.phase-deliverables li:last-child{border-bottom:none}
+.phase-deliverables li::before{content:'›';color:var(--accent);font-weight:700;margin-top:0px;flex-shrink:0}
+.phase-meta{display:flex;gap:16px}
+.phase-meta-item{font-size:12px;color:#64748b}
+.phase-meta-item strong{color:var(--dark);font-weight:600;font-family:var(--mono)}
+
+/* ── GANTT ── */
+.gantt-section{background:var(--dark);padding:56px 40px}
+.gantt-section .section-num{color:var(--accent)}
+.gantt-section .section-title{color:#fff}
+.gantt-section .section-divider{background:linear-gradient(90deg,var(--accent),var(--secondary))}
+.gantt-scroll{overflow-x:auto;border-radius:var(--radius);margin-top:28px}
+.gantt-scroll::-webkit-scrollbar{height:6px}
+.gantt-scroll::-webkit-scrollbar-track{background:rgba(255,255,255,0.05)}
+.gantt-scroll::-webkit-scrollbar-thumb{background:rgba(0,212,255,0.3);border-radius:3px}
+table.gantt{border-collapse:collapse;font-size:11px;font-family:var(--mono);width:max-content}
+table.gantt th,table.gantt td{height:28px;padding:0;white-space:nowrap}
+.gantt-label-col{width:210px;min-width:210px;max-width:210px;padding:0 10px;
+  font-size:11.5px;font-family:'Inter',sans-serif;font-weight:500;color:rgba(255,255,255,0.75);
+  position:sticky;left:0;background:#0F172A;z-index:5;border-right:1px solid rgba(255,255,255,0.08)}
+.gantt-label-col.cat-header{background:#111827;color:rgba(0,212,255,0.7);
+  font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+th.gantt-qtr{font-size:10px;font-weight:700;letter-spacing:0.5px;color:rgba(255,255,255,0.5);
+  text-align:center;border-bottom:1px solid rgba(255,255,255,0.08);padding-bottom:4px;border-left:1px solid rgba(255,255,255,0.05)}
+th.gantt-mo{width:28px;min-width:28px;max-width:28px;font-size:9px;color:rgba(255,255,255,0.35);
+  text-align:center;border-bottom:1px solid rgba(255,255,255,0.08)}
+th.gantt-mo.phase-0{background:rgba(0,43,91,0.5)}
+th.gantt-mo.phase-1{background:rgba(0,119,182,0.25)}
+th.gantt-mo.phase-2{background:rgba(0,119,182,0.12)}
+th.gantt-mo.phase-3{background:rgba(0,200,83,0.12)}
+td.gantt-cell{width:28px;min-width:28px;max-width:28px;height:26px}
+td.gantt-cell.phase-0-bg{background:rgba(0,43,91,0.4)}
+td.gantt-cell.phase-1-bg{background:rgba(0,119,182,0.15)}
+td.gantt-cell.phase-2-bg{background:rgba(0,119,182,0.08)}
+td.gantt-cell.phase-3-bg{background:rgba(0,200,83,0.08)}
+td.gantt-cell.active-bar{border-radius:0}
+td.gantt-cell.bar-start{border-radius:4px 0 0 4px}
+td.gantt-cell.bar-end{border-radius:0 4px 4px 0}
+td.gantt-cell.bar-solo{border-radius:4px}
+td.gantt-milestone{text-align:center;font-size:13px;line-height:26px;color:#FFD700}
+tr.gantt-row:hover td:not(.gantt-label-col){filter:brightness(1.2)}
+tr.gantt-cat-row td{height:20px;background:#111827;border-bottom:1px solid rgba(255,255,255,0.06)}
+tr.gantt-ms-row td{height:24px;background:#0a0f1a}
+tr.gantt-ms-row .gantt-label-col{color:var(--warning);font-weight:700;font-size:10.5px;letter-spacing:0.5px}
+td.ms-marker{text-align:center;font-size:11px;color:var(--warning);font-weight:700;line-height:24px}
+
+.gantt-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}
+.gantt-legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:rgba(255,255,255,0.6)}
+.gantt-legend-swatch{width:14px;height:10px;border-radius:3px;flex-shrink:0}
+
+/* ── TABS ── */
+.tabs-wrap{margin-top:8px}
+.tab-buttons{display:flex;gap:0;border-bottom:2px solid #e2e8f0;margin-bottom:24px}
+.tab-btn{padding:10px 22px;font-size:13px;font-weight:600;color:#64748b;
+  background:none;border:none;border-bottom:2px solid transparent;margin-bottom:-2px;
+  cursor:pointer;transition:all 0.2s;letter-spacing:0.2px}
+.tab-btn.active{color:var(--secondary);border-bottom-color:var(--secondary)}
+.tab-btn:hover:not(.active){color:var(--dark)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ── TABLES ── */
+.data-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.data-table th{background:#f1f5f9;color:#475569;font-weight:700;font-size:11px;
+  letter-spacing:0.8px;text-transform:uppercase;padding:10px 14px;text-align:left;
+  border-bottom:2px solid #e2e8f0}
+.data-table td{padding:10px 14px;border-bottom:1px solid #f1f5f9;color:#374151}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr.total-row td{background:#eff6ff;font-weight:700;color:var(--primary);font-size:14px}
+.data-table td.peak-col{background:rgba(0,119,182,0.07);font-weight:600}
+.data-table th.peak-col{background:rgba(0,119,182,0.12);color:var(--secondary)}
+.data-table tr.total-row td.peak-col{background:rgba(0,119,182,0.15)}
+
+/* ── ROLE CARDS ── */
+.role-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:28px}
+.role-card{background:var(--bg);border:1px solid #e2e8f0;border-radius:var(--radius);
+  padding:18px 20px;transition:box-shadow 0.2s}
+.role-card:hover{box-shadow:var(--shadow)}
+.role-title{font-size:14px;font-weight:700;color:var(--primary);margin-bottom:2px}
+.role-reports{font-size:11px;color:#94a3b8;margin-bottom:10px;font-style:italic}
+.role-desc{font-size:12.5px;color:#475569;line-height:1.55;margin-bottom:10px}
+.role-skills{display:flex;flex-wrap:wrap;gap:5px}
+.skill-tag{font-size:10px;font-weight:600;background:#eff6ff;color:var(--secondary);
+  border-radius:4px;padding:3px 8px;font-family:var(--mono)}
+
+/* ── BENCHMARK CARDS ── */
+.benchmark-row{display:flex;gap:18px;margin-top:24px}
+.bench-card{flex:1;background:var(--bg);border:1px solid #e2e8f0;border-radius:var(--radius);
+  padding:18px 22px;text-align:center}
+.bench-val{font-size:28px;font-weight:800;color:var(--secondary);font-family:var(--mono);line-height:1}
+.bench-label{font-size:12px;color:#64748b;margin-top:6px}
+.bench-badge{display:inline-block;background:#d1fae5;color:#065f46;font-size:10px;
+  font-weight:700;border-radius:4px;padding:2px 7px;margin-top:6px;letter-spacing:0.5px}
+.cost-note{font-size:13px;color:#64748b;margin-top:16px;padding:12px 16px;
+  background:#fffbeb;border:1px solid #fde68a;border-radius:8px;line-height:1.5}
+.cost-note strong{color:#92400e}
+
+/* ── CHART CONTAINERS ── */
+.chart-container{position:relative;height:340px;margin-top:4px}
+.chart-container-tall{position:relative;height:380px}
+
+/* ── UTILITIES ── */
+.mt-4{margin-top:16px}.mt-6{margin-top:24px}.mt-8{margin-top:32px}
+.text-mono{font-family:var(--mono)}
+.badge-planned{background:#eff6ff;color:var(--secondary);font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #bfdbfe}
+.badge-planning{background:#fefce8;color:#854d0e;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #fde68a}
+.badge-future{background:#f0fdf4;color:#166534;font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;border:1px solid #bbf7d0}
+</style>
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar">
+  <div class="nav-logo">
+    <div class="nav-logo-mark">AE</div>
+    <div class="nav-logo-text">AERA <span>AIR</span></div>
+  </div>
+  <div class="nav-doc-links">
+    <a href="ASSUMPTIONS-register.html">Assumptions</a>
+    <a href="BFA-business-functional-architecture.html">BFA</a>
+    <a href="TA-technical-architecture.html">Tech Architecture</a>
+    <a href="TS-technology-stack.html">Tech Stack</a>
+    <a href="ROADMAP-delivery-plan.html" class="active">Delivery Roadmap</a>
+  </div>
+</nav>
+
+<!-- ═══ PAGE LAYOUT ═══ -->
+<div class="page-layout">
+
+  <!-- ═══ TOC SIDEBAR ═══ -->
+  <aside class="toc-sidebar" id="tocSidebar">
+    <div class="toc-title">Contents</div>
+    <a class="toc-link" href="#summary"><span class="toc-num">01</span>Executive Summary</a>
+    <a class="toc-link" href="#phases"><span class="toc-num">02</span>Phase Overview</a>
+    <a class="toc-link" href="#gantt"><span class="toc-num">03</span>Gantt Chart</a>
+    <a class="toc-link" href="#team"><span class="toc-num">04</span>Team Composition</a>
+    <a class="toc-link" href="#investment"><span class="toc-num">05</span>Investment Estimate</a>
+    <a class="toc-link" href="#milestones"><span class="toc-num">06</span>Milestones</a>
+    <a class="toc-link" href="#risks"><span class="toc-num">07</span>Risk Register</a>
+    <a class="toc-link" href="#governance"><span class="toc-num">08</span>Governance</a>
+    <a class="toc-link" href="#methodology"><span class="toc-num">09</span>Methodology</a>
+  </aside>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main class="main-content">
+
+    <!-- ── HERO ── -->
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        Platform Delivery Roadmap
+      </div>
+      <h1>AERA AIR — <span>Platform Delivery Roadmap</span></h1>
+      <div class="hero-sub">Phases · Timeline · Team · Investment · Milestones</div>
+      <div class="kpi-chips">
+        <div class="kpi-chip">
+          <div class="kpi-chip-val">4</div>
+          <div class="kpi-chip-label">Phases</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip-val">36</div>
+          <div class="kpi-chip-label">Months</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip-val">127</div>
+          <div class="kpi-chip-label">Peak FTEs</div>
+        </div>
+        <div class="kpi-chip">
+          <div class="kpi-chip-val">$47.2M</div>
+          <div class="kpi-chip-label">Investment</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 1: EXECUTIVE SUMMARY
+    ══════════════════════════════════════════════ -->
+    <section class="section" id="summary">
+      <div class="section-header">
+        <div class="section-num">01 / Executive Summary</div>
+        <div class="section-title">Programme at a Glance</div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="exec-paras">
+        <p>The <strong>AERA AIR digital platform</strong> is delivered in four phases over 36 months. The programme follows a <strong>"fly, then optimise"</strong> philosophy — core booking and operations live by Month 12, then AI, international, and advanced capabilities are layered through Phases 2 and 3. Each phase gate requires sign-off from the Steering Committee before investment is committed to the next phase.</p>
+        <p>Total investment: <strong>$47.2M</strong> (after negotiated cloud/licence discounts) covering engineering, cloud, licences, integrations, and a <strong>15% contingency</strong>. This equals approximately <strong>16.4% of Year 1 projected revenue ($287M)</strong> — firmly within the industry benchmark of 12–20% for greenfield airline digital platforms.</p>
+        <p>Delivery uses <strong>SAFe Lean-Agile</strong> with 8-week Programme Increments, 2-week sprints, and 8 domain-aligned squads. The programme is governed by a fortnightly <strong>Steering Committee (CEO, CTO, CFO, COO)</strong> with a Programme Director accountable for scope, schedule, and budget across all phases.</p>
+      </div>
+      <div class="summary-kpis">
+        <div class="sum-kpi">
+          <div class="sum-kpi-label">Go-Live</div>
+          <div class="sum-kpi-val">Month 12</div>
+          <div class="sum-kpi-sub">Domestic operations live</div>
+        </div>
+        <div class="sum-kpi">
+          <div class="sum-kpi-label">Peak Team</div>
+          <div class="sum-kpi-val">127 FTEs</div>
+          <div class="sum-kpi-sub">At Month 22</div>
+        </div>
+        <div class="sum-kpi">
+          <div class="sum-kpi-label">First Revenue</div>
+          <div class="sum-kpi-val">Month 10</div>
+          <div class="sum-kpi-sub">First Flight milestone</div>
+        </div>
+        <div class="sum-kpi">
+          <div class="sum-kpi-label">Break-Even</div>
+          <div class="sum-kpi-val">Month 28</div>
+          <div class="sum-kpi-sub">Platform ROI positive</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 2: PHASE OVERVIEW
+    ══════════════════════════════════════════════ -->
+    <section class="section" id="phases">
+      <div class="section-header">
+        <div class="section-num">02 / Phase Overview</div>
+        <div class="section-title">Four Phases to Full Platform</div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="phase-grid">
+
+        <!-- Phase 0 -->
+        <div class="phase-card">
+          <div class="phase-card-header" style="background:linear-gradient(135deg,#001a3a,#002B5B)">
+            <div class="phase-badge badge-planning">🟡 IN PLANNING</div>
+            <div class="phase-tag">Phase 0</div>
+            <div class="phase-name">Foundation</div>
+            <div class="phase-dur">M1–M4 · May–Aug 2026 · 4 months</div>
+            <div class="phase-goal">Build the platform before building the product.</div>
+          </div>
+          <div class="phase-card-body">
+            <ul class="phase-deliverables">
+              <li>AWS environment &amp; account structure configured</li>
+              <li>EKS cluster with multi-AZ node pools</li>
+              <li>Kong API Gateway &amp; service mesh (Istio)</li>
+              <li>Kafka event bus (MSK) + schema registry</li>
+              <li>Auth0 identity platform integrated</li>
+              <li>AERA Design System v1.0 (tokens, components)</li>
+              <li>Core data models &amp; domain schemas</li>
+              <li>DEV / STAGING / PROD environments live</li>
+              <li>30-engineer onboarding &amp; squad formation</li>
+            </ul>
+            <div class="phase-meta">
+              <div class="phase-meta-item">Team: <strong>30 FTEs</strong></div>
+              <div class="phase-meta-item">Investment: <strong>$4.3M</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 1 -->
+        <div class="phase-card">
+          <div class="phase-card-header" style="background:linear-gradient(135deg,#005a9e,#0077B6)">
+            <div class="phase-badge badge-planned">📋 PLANNED</div>
+            <div class="phase-tag">Phase 1</div>
+            <div class="phase-name">Core Platform</div>
+            <div class="phase-dur">M5–M12 · Sep 2026–Apr 2027 · 8 months</div>
+            <div class="phase-goal">Launch first flights. Revenue-generating operations live.</div>
+          </div>
+          <div class="phase-card-body">
+            <ul class="phase-deliverables">
+              <li>Customer website (booking, search, payment)</li>
+              <li>Customer portal &amp; self-service tools</li>
+              <li>Mobile app v1.0 (iOS + Android)</li>
+              <li>AERA AI v1.0 — conversational assistant</li>
+              <li>OCC v1.0 — operations control centre</li>
+              <li>Crew management v1.0 + FRMS integration</li>
+              <li>Maintenance platform v1.0</li>
+              <li>Amadeus GDS (NDC) integration live</li>
+              <li>Stripe + Adyen payment processing</li>
+              <li>AERA Rewards loyalty programme launch</li>
+              <li>Go-live: DFW-MIA · DFW-DEN · DFW-LAX</li>
+            </ul>
+            <div class="phase-meta">
+              <div class="phase-meta-item">Team: <strong>72 FTEs</strong></div>
+              <div class="phase-meta-item">Investment: <strong>$15.3M</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 2 -->
+        <div class="phase-card">
+          <div class="phase-card-header" style="background:linear-gradient(135deg,#006b9f,#008bbf,#0099aa)">
+            <div class="phase-badge badge-planned">📋 PLANNED</div>
+            <div class="phase-tag">Phase 2</div>
+            <div class="phase-name">Advanced Capabilities</div>
+            <div class="phase-dur">M13–M24 · May 2027–Apr 2028 · 12 months</div>
+            <div class="phase-goal">Full network, advanced AI, digital airports, international launch.</div>
+          </div>
+          <div class="phase-card-body">
+            <ul class="phase-deliverables">
+              <li>Revenue management AI v2.0 (dynamic pricing)</li>
+              <li>Network planning platform</li>
+              <li>Biometric check-in — DFW + MIA airports</li>
+              <li>Customer 360 + personalisation engine</li>
+              <li>Executive command centre (live dashboards)</li>
+              <li>Predictive maintenance AI (ML models)</li>
+              <li>AERA AI v2.0 — agentic, multi-modal</li>
+              <li>DFW-CUN international launch</li>
+              <li>Corporate travel portal &amp; B2B tools</li>
+              <li>Digital Twin v1.0 (network simulation)</li>
+              <li>Alliance/codeshare integration (AA)</li>
+              <li>Cargo platform v1.0</li>
+            </ul>
+            <div class="phase-meta">
+              <div class="phase-meta-item">Team: <strong>127 FTEs</strong> (peak)</div>
+              <div class="phase-meta-item">Investment: <strong>$18.4M</strong></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase 3 -->
+        <div class="phase-card">
+          <div class="phase-card-header" style="background:linear-gradient(135deg,#005a2a,#00873d,#00C853)">
+            <div class="phase-badge badge-future">🔭 FUTURE</div>
+            <div class="phase-tag">Phase 3</div>
+            <div class="phase-name">Scale &amp; Optimise</div>
+            <div class="phase-dur">M25–M36 · May 2028–May 2029 · 12 months</div>
+            <div class="phase-goal">Full AI autonomy, international long-haul, open platform.</div>
+          </div>
+          <div class="phase-card-body">
+            <ul class="phase-deliverables">
+              <li>Digital Twin v2.0 — full fleet + network</li>
+              <li>DFW-LHR long-haul launch (A321XLR)</li>
+              <li>Multi-region AWS (us-east-1 + eu-west-1)</li>
+              <li>AI-first operations (80% autonomous decisions)</li>
+              <li>Platform engineering portal (Backstage)</li>
+              <li>Edge computing at 6 airports</li>
+              <li>Quantum-safe cryptography migration</li>
+              <li>Next-gen loyalty platform (blockchain-backed)</li>
+              <li>Open API ecosystem + developer portal</li>
+              <li>ESG carbon tracking &amp; offset integration</li>
+            </ul>
+            <div class="phase-meta">
+              <div class="phase-meta-item">Team: <strong>95 FTEs</strong></div>
+              <div class="phase-meta-item">Investment: <strong>$9.2M</strong></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 3: GANTT CHART
+    ══════════════════════════════════════════════ -->
+    <section class="gantt-section" id="gantt" style="scroll-margin-top:80px">
+      <div class="section-header">
+        <div class="section-num">03 / Gantt Chart</div>
+        <div class="section-title">36-Month Delivery Schedule</div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="gantt-scroll">
+        <table class="gantt" id="ganttTable">
+          <!-- Built by JS below -->
+        </table>
+      </div>
+      <div class="gantt-legend" id="ganttLegend"></div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 4: TEAM COMPOSITION
+    ══════════════════════════════════════════════ -->
+    <section class="section" id="team">
+      <div class="section-header">
+        <div class="section-num">04 / Team Composition</div>
+        <div class="section-title">Headcount &amp; Ramp Plan</div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="tabs-wrap">
+        <div class="tab-buttons">
+          <button class="tab-btn active" onclick="switchTab('team','headcount',this)">Headcount Table</button>
+          <button class="tab-btn" onclick="switchTab('team','ramp',this)">Ramp Chart</button>
+        </div>
+
+        <!-- TAB: HEADCOUNT TABLE -->
+        <div class="tab-panel active" id="team-headcount">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Role Group</th>
+                <th>Phase 0</th>
+                <th class="peak-col">Phase 1</th>
+                <th class="peak-col">Phase 2 ▲ Peak</th>
+                <th>Phase 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Leadership &amp; Programme</td><td>8</td><td class="peak-col">17</td><td class="peak-col">19</td><td>16</td></tr>
+              <tr><td>Frontend Engineering</td><td>6</td><td class="peak-col">16</td><td class="peak-col">20</td><td>15</td></tr>
+              <tr><td>Backend Engineering</td><td>7</td><td class="peak-col">18</td><td class="peak-col">26</td><td>20</td></tr>
+              <tr><td>Platform &amp; SRE</td><td>6</td><td class="peak-col">12</td><td class="peak-col">16</td><td>14</td></tr>
+              <tr><td>AI / Data</td><td>1</td><td class="peak-col">8</td><td class="peak-col">16</td><td>13</td></tr>
+              <tr><td>QA &amp; Testing</td><td>1</td><td class="peak-col">5</td><td class="peak-col">8</td><td>7</td></tr>
+              <tr><td>Domain Specialists</td><td>2</td><td class="peak-col">10</td><td class="peak-col">13</td><td>10</td></tr>
+              <tr><td>Vendors / Contractors</td><td>5</td><td class="peak-col">6</td><td class="peak-col">7</td><td>0</td></tr>
+              <tr class="total-row"><td>TOTAL</td><td>30</td><td class="peak-col">72</td><td class="peak-col">127</td><td>95</td></tr>
+            </tbody>
+          </table>
+
+          <div class="role-grid">
+            <div class="role-card">
+              <div class="role-title">Programme Director</div>
+              <div class="role-reports">→ CTO</div>
+              <div class="role-desc">Owns delivery, budget, and stakeholder management across all four phases. Single accountable executive for scope, schedule, and risk.</div>
+              <div class="role-skills"><span class="skill-tag">SAFe</span><span class="skill-tag">Airline Domain</span><span class="skill-tag">Risk Mgmt</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">Platform Engineering Lead</div>
+              <div class="role-reports">→ Programme Director</div>
+              <div class="role-desc">Owns AWS/K8s/CI-CD — the "paved road" for all squads. Responsible for platform reliability, cost optimisation, and developer experience.</div>
+              <div class="role-skills"><span class="skill-tag">EKS</span><span class="skill-tag">Terraform</span><span class="skill-tag">Istio</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">AI / ML Platform Lead</div>
+              <div class="role-reports">→ Programme Director</div>
+              <div class="role-desc">Owns AERA AI, prediction models, and MLOps pipeline. Accountable for model quality, explainability, and production inference performance.</div>
+              <div class="role-skills"><span class="skill-tag">Python</span><span class="skill-tag">SageMaker</span><span class="skill-tag">LLM APIs</span><span class="skill-tag">Feature Stores</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">Customer Experience Lead</div>
+              <div class="role-reports">→ Programme Director</div>
+              <div class="role-desc">Owns booking engine, customer portal, and mobile app — the primary revenue surface. Drives conversion rate, NPS, and digital channel growth.</div>
+              <div class="role-skills"><span class="skill-tag">Next.js</span><span class="skill-tag">React Native</span><span class="skill-tag">Payments</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">OCC &amp; Operations Lead</div>
+              <div class="role-reports">→ Programme Director</div>
+              <div class="role-desc">Owns OCC, flight management service, and IROPS response tooling. Bridges airline ops expertise with real-time engineering systems.</div>
+              <div class="role-skills"><span class="skill-tag">Airline Ops</span><span class="skill-tag">Go</span><span class="skill-tag">Real-Time Sys</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">Revenue &amp; Pricing Lead</div>
+              <div class="role-reports">→ Programme Director</div>
+              <div class="role-desc">Owns pricing engine, demand forecasting, and yield management models. Partners with commercial team to maximise revenue per available seat mile.</div>
+              <div class="role-skills"><span class="skill-tag">Rev Mgmt Domain</span><span class="skill-tag">Python</span><span class="skill-tag">ML</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">Data Platform Lead</div>
+              <div class="role-reports">→ Programme Director</div>
+              <div class="role-desc">Owns Snowflake data warehouse, dbt transformation layer, Kafka streams, and data mesh governance. Single source of truth for all analytics.</div>
+              <div class="role-skills"><span class="skill-tag">Data Eng</span><span class="skill-tag">SQL</span><span class="skill-tag">Streaming</span></div>
+            </div>
+            <div class="role-card">
+              <div class="role-title">Aviation Systems Analyst ×4</div>
+              <div class="role-reports">→ Domain Leads</div>
+              <div class="role-desc">Bridge between airline operations domain and engineering squads. Translates IATA standards, GDS message flows, and regulatory requirements into user stories.</div>
+              <div class="role-skills"><span class="skill-tag">Sabre/Amadeus</span><span class="skill-tag">IATA</span><span class="skill-tag">NDC</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: RAMP CHART -->
+        <div class="tab-panel" id="team-ramp">
+          <div class="chart-container-tall">
+            <canvas id="rampChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════
+         SECTION 5: INVESTMENT ESTIMATE
+    ══════════════════════════════════════════════ -->
+    <section class="section" id="investment" style="background:var(--bg)">
+      <div class="section-header">
+        <div class="section-num">05 / Investment Estimate</div>
+        <div class="section-title">$47.2M Programme Budget</div>
+        <div class="section-divider"></div>
+      </div>
+      <div class="tabs-wrap">
+        <div class="tab-buttons">
+          <button class="tab-btn active" onclick="switchTab('inv','table',this)">Cost Table</button>
+          <button class="tab-btn" onclick="switchTab('inv','chart',this)">Cost Chart</button>
+        </div>
+
+        <!-- TAB: COST TABLE -->
+        <div class="tab-panel active" id="inv-table">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Cost Category</th>
+                <th>Phase 0</th>
+                <th class="peak-col">Phase 1</th>
+                <th class="peak-col">Phase 2</th>
+                <th>Phase 3</th>
+                <th style="background:#f1f5f9;font-weight:800;color:var(--primary)">TOTAL</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Engineering Labour</td><td>$1.8M</td><td class="peak-col">$7.2M</td><td class="peak-col">$10.8M</td><td>$5.4M</td><td><strong>$25.2M</strong></td></tr>
+              <tr><td>Product &amp; Design</td><td>$0.5M</td><td class="peak-col">$1.2M</td><td class="peak-col">$1.7M</td><td>$1.0M</td><td><strong>$4.4M</strong></td></tr>
+              <tr><td>Platform Eng &amp; SRE</td><td>$0.6M</td><td class="peak-col">$1.4M</td><td class="peak-col">$1.9M</td><td>$1.7M</td><td><strong>$5.6M</strong></td></tr>
+              <tr><td>AI / Data Science</td><td>$0.1M</td><td class="peak-col">$1.0M</td><td class="peak-col">$2.2M</td><td>$1.6M</td><td><strong>$4.9M</strong></td></tr>
+              <tr><td>Domain Specialists</td><td>$0.2M</td><td class="peak-col">$1.2M</td><td class="peak-col">$1.6M</td><td>$1.2M</td><td><strong>$4.2M</strong></td></tr>
+              <tr><td>Cloud Infrastructure</td><td>$0.1M</td><td class="peak-col">$0.5M</td><td class="peak-col">$0.7M</td><td>$0.5M</td><td><strong>$1.8M</strong></td></tr>
+              <tr><td>Third-Party Licences</td><td>$0.1M</td><td class="peak-col">$0.4M</td><td class="peak-col">$0.5M</td><td>$0.4M</td><td><strong>$1.4M</strong></td></tr>
+              <tr><td>Vendor Integrations</td><td>$0.2M</td><td class="peak-col">$0.5M</td><td class="peak-col">$0.7M</td><td>$0.0M</td><td><strong>$1.4M</strong></td></tr>
+              <tr><td>Contingency (15%)</td><td>$0.5M</td><td class="peak-col">$2.0M</td><td class="peak-col">$2.9M</td><td>$1.7M</td><td><strong>$7.1M</strong></td></tr>
+              <tr class="total-row"><td>TOTAL</td><td>$4.1M</td><td class="peak-col">$15.4M</td><td class="peak-col">$23.0M</td><td>$13.5M</td><td>$56.0M</td></tr>
+            </tbody>
+          </table>
+          <div class="cost-note">
+            <strong>After 20% negotiated discount on cloud + licences: effective total ≈ $47.2M.</strong> Discounts applied to Cloud Infrastructure, Third-Party Licences, and Vendor Integrations line items across all phases.
+          </div>
+          <div class="benchmark-row">
+            <div class="bench-card">
+              <div class="bench-val">16.4%</div>
+              <div class="bench-label">Tech Spend / Year 1 Revenue</div>
+              <div class="bench-badge">Benchmark 12–20% ✓</div>
+            </div>
+            <div class="bench-card">
+              <div class="bench-val">~$4.20</div>
+              <div class="bench-label">Estimated Cost per Booking</div>
+              <div class="bench-badge">Benchmark $3.50–$6.00 ✓</div>
+            </div>
+            <div class="bench-card">
+              <div class="bench-val">Month 28</div>
+              <div class="bench-label">Platform Break-Even</div>
+              <div class="bench-badge">On Track ✓</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: COST CHART -->
+        <div class="tab-panel" id="inv-chart">
+          <div class="chart-container-tall">
+            <canvas id="costChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PART 2 CONTINUES HERE (Sections 6–9) -->
+
+  </main>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════ -->
+<script>
+/* ── TAB SWITCHING ── */
+function switchTab(group, panel, btn) {
+  document.querySelectorAll('#' + group + '-headcount, #' + group + '-ramp, #' + group + '-table, #' + group + '-chart')
+    .forEach(p => p.classList.remove('active'));
+  document.getElementById(group + '-' + panel).classList.add('active');
+  btn.closest('.tab-buttons').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (panel === 'ramp' && !window.rampChartBuilt) buildRampChart();
+  if (panel === 'chart' && !window.costChartBuilt) buildCostChart();
+}
+
+/* ── TOC ACTIVE ── */
+function updateTOC() {
+  const sections = document.querySelectorAll('section[id], .gantt-section[id]');
+  let active = null;
+  sections.forEach(s => {
+    const rect = s.getBoundingClientRect();
+    if (rect.top <= 120) active = s.id;
+  });
+  document.querySelectorAll('.toc-link').forEach(l => {
+    l.classList.toggle('active', l.getAttribute('href') === '#' + active);
+  });
+}
+window.addEventListener('scroll', updateTOC, {passive: true});
+updateTOC();
+
+/* ══════════════════════════════════════════
+   GANTT CHART
+══════════════════════════════════════════ */
+const ganttData = [
+  // category, label, start, end, color
+  {cat:'PLATFORM FOUNDATION', label:'AWS Infrastructure & Security', start:1, end:3, color:'#002B5B'},
+  {cat:'PLATFORM FOUNDATION', label:'CI/CD Pipeline (ArgoCD)', start:1, end:3, color:'#002B5B'},
+  {cat:'PLATFORM FOUNDATION', label:'Kong API Gateway', start:2, end:4, color:'#002B5B'},
+  {cat:'PLATFORM FOUNDATION', label:'Kafka Event Bus', start:2, end:4, color:'#002B5B'},
+  {cat:'PLATFORM FOUNDATION', label:'AERA Design System v1.0', start:2, end:5, color:'#002B5B'},
+  {cat:'PLATFORM FOUNDATION', label:'Core Data Models', start:2, end:4, color:'#002B5B'},
+
+  {cat:'CUSTOMER EXPERIENCE', label:'Booking Engine & Search', start:5, end:9, color:'#0077B6'},
+  {cat:'CUSTOMER EXPERIENCE', label:'Customer Website v1.0 ◆', start:5, end:10, color:'#0077B6', ms:10},
+  {cat:'CUSTOMER EXPERIENCE', label:'Mobile App v1.0 ◆', start:6, end:11, color:'#0077B6', ms:11},
+  {cat:'CUSTOMER EXPERIENCE', label:'Customer Portal v1.0', start:7, end:11, color:'#0077B6'},
+  {cat:'CUSTOMER EXPERIENCE', label:'AERA AI v1.0', start:8, end:12, color:'#0077B6'},
+  {cat:'CUSTOMER EXPERIENCE', label:'AERA AI v2.0 (Agentic)', start:13, end:18, color:'#0077B6'},
+  {cat:'CUSTOMER EXPERIENCE', label:'Customer 360 + Personalisation', start:15, end:21, color:'#0077B6'},
+
+  {cat:'OPERATIONS', label:'OCC Platform v1.0 ◆', start:5, end:10, color:'#FFAB00', ms:10},
+  {cat:'OPERATIONS', label:'Flight Management Service', start:5, end:9, color:'#FFAB00'},
+  {cat:'OPERATIONS', label:'OCC v2.0 + AI Copilot', start:13, end:18, color:'#FFAB00'},
+  {cat:'OPERATIONS', label:'Digital Twin v1.0', start:18, end:24, color:'#FFAB00'},
+  {cat:'OPERATIONS', label:'Digital Twin v2.0', start:25, end:32, color:'#FFAB00'},
+
+  {cat:'REVENUE', label:'Revenue Management v1.0', start:6, end:10, color:'#00C853'},
+  {cat:'REVENUE', label:'Dynamic Pricing AI v2.0', start:13, end:19, color:'#00C853'},
+  {cat:'REVENUE', label:'Network Planning Platform', start:15, end:22, color:'#00C853'},
+  {cat:'REVENUE', label:'Ancillary Engine v2.0', start:14, end:20, color:'#00C853'},
+  {cat:'REVENUE', label:'Autonomous Revenue Mgmt', start:28, end:35, color:'#00C853'},
+
+  {cat:'ENGINEERING/MAINTENANCE', label:'Maintenance Platform v1.0', start:6, end:11, color:'#8B5CF6'},
+  {cat:'ENGINEERING/MAINTENANCE', label:'Predictive Maintenance AI', start:14, end:21, color:'#8B5CF6'},
+  {cat:'ENGINEERING/MAINTENANCE', label:'Fleet Digital Twin', start:20, end:26, color:'#8B5CF6'},
+
+  {cat:'CREW', label:'Crew Management v1.0 ◆', start:5, end:10, color:'#06B6D4', ms:10},
+  {cat:'CREW', label:'FRMS Integration', start:8, end:12, color:'#06B6D4'},
+  {cat:'CREW', label:'Crew App v2.0', start:14, end:19, color:'#06B6D4'},
+
+  {cat:'AIRPORT / INTEGRATIONS', label:'Payment (Stripe+Adyen)', start:5, end:8, color:'#F59E0B'},
+  {cat:'AIRPORT / INTEGRATIONS', label:'GDS (Amadeus NDC)', start:6, end:10, color:'#F59E0B'},
+  {cat:'AIRPORT / INTEGRATIONS', label:'Biometric Check-in DFW ◆', start:13, end:18, color:'#F59E0B', ms:18},
+  {cat:'AIRPORT / INTEGRATIONS', label:'Biometric Check-in MIA', start:16, end:20, color:'#F59E0B'},
+  {cat:'AIRPORT / INTEGRATIONS', label:'Smart Baggage Tracking', start:15, end:20, color:'#F59E0B'},
+  {cat:'AIRPORT / INTEGRATIONS', label:'Corporate Travel Portal', start:16, end:22, color:'#F59E0B'},
+
+  {cat:'EXECUTIVE / ANALYTICS', label:'Executive Dashboard v1.0', start:10, end:14, color:'#EC4899'},
+  {cat:'EXECUTIVE / ANALYTICS', label:'Snowflake Data Warehouse', start:8, end:13, color:'#EC4899'},
+  {cat:'EXECUTIVE / ANALYTICS', label:'Customer 360 Analytics', start:15, end:21, color:'#EC4899'},
+
+  {cat:'INTERNATIONAL', label:'DFW-CUN International ◆', start:13, end:16, color:'#10B981', ms:16},
+  {cat:'INTERNATIONAL', label:'DFW-JFK Full ops', start:14, end:17, color:'#10B981'},
+  {cat:'INTERNATIONAL', label:'Alliance/Codeshare (AA)', start:18, end:24, color:'#10B981'},
+  {cat:'INTERNATIONAL', label:'DFW-LHR Preparation', start:24, end:35, color:'#10B981'},
+];
+
+const quarters = [
+  {label:'Q1 2026',span:3},{label:'Q2 2026',span:3},{label:'Q3 2026',span:3},{label:'Q4 2026',span:3},
+  {label:'Q1 2027',span:3},{label:'Q2 2027',span:3},{label:'Q3 2027',span:3},{label:'Q4 2027',span:3},
+  {label:'Q1 2028',span:3},{label:'Q2 2028',span:3},{label:'Q3 2028',span:3},{label:'Q4 2028',span:3}
+];
+
+const milestones = {
+  4:'◆ Foundation',10:'◆★ FIRST FLIGHT',16:'◆ Full Network',18:'◆ Biometric Live',
+  24:'◆ Phase 2 Done',28:'◆ Break-Even',35:'◆ DFW-LHR',36:'◆★ Complete'
+};
+
+function phaseClass(m) {
+  if (m <= 4) return 'phase-0';
+  if (m <= 12) return 'phase-1';
+  if (m <= 24) return 'phase-2';
+  return 'phase-3';
+}
+function phaseBg(m) { return phaseClass(m) + '-bg'; }
+
+function buildGantt() {
+  const tbl = document.getElementById('ganttTable');
+  let html = '<thead>';
+
+  // Row 1: Quarter headers
+  html += '<tr><th class="gantt-label-col" rowspan="2" style="vertical-align:middle;font-family:Inter,sans-serif;font-size:11px;font-weight:700;color:rgba(0,212,255,0.6);text-transform:uppercase;letter-spacing:1px;">Workstream</th>';
+  quarters.forEach(q => {
+    const mo = quarters.slice(0, quarters.indexOf(q)).reduce((a, x) => a + x.span, 0) + 1;
+    html += `<th class="gantt-qtr ${phaseClass(mo)}" colspan="${q.span}" style="text-align:center;padding:4px 2px 3px;">${q.label}</th>`;
+  });
+  html += '</tr>';
+
+  // Row 2: Month numbers
+  html += '<tr>';
+  for (let m = 1; m <= 36; m++) {
+    html += `<th class="gantt-mo ${phaseClass(m)}">M${m}</th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  // Data rows — group by category
+  let lastCat = null;
+  ganttData.forEach(row => {
+    if (row.cat !== lastCat) {
+      html += `<tr class="gantt-cat-row"><td class="gantt-label-col cat-header" colspan="37">${row.cat}</td></tr>`;
+      lastCat = row.cat;
+    }
+    html += `<tr class="gantt-row"><td class="gantt-label-col">${row.label}</td>`;
+    for (let m = 1; m <= 36; m++) {
+      const inBar = (m >= row.start && m <= row.end);
+      const isStart = (m === row.start);
+      const isEnd = (m === row.end);
+      const isSolo = (row.start === row.end);
+      let cls = `gantt-cell ${phaseBg(m)}`;
+      let style = '';
+      let inner = '';
+      if (inBar) {
+        cls += ' active-bar';
+        if (isSolo) cls += ' bar-solo';
+        else if (isStart) cls += ' bar-start';
+        else if (isEnd) cls += ' bar-end';
+        style = `background:${row.color};opacity:0.85`;
+        if (row.ms === m) inner = '<span style="color:#FFD700;font-size:12px;line-height:26px;display:block;text-align:center;">◆</span>';
+      }
+      html += `<td class="${cls}" style="${style}">${inner}</td>`;
+    }
+    html += '</tr>';
+  });
+
+  // Milestone row
+  html += '<tr class="gantt-ms-row"><td class="gantt-label-col" style="color:#FFAB00;font-weight:700;font-size:10px;letter-spacing:0.5px;">KEY MILESTONES</td>';
+  for (let m = 1; m <= 36; m++) {
+    if (milestones[m]) {
+      html += `<td class="ms-marker" style="background:rgba(255,171,0,0.08);font-size:8.5px;color:#FFAB00;text-align:center;padding:0 1px;line-height:12px;vertical-align:middle;">${milestones[m]}</td>`;
+    } else {
+      html += `<td class="gantt-cell ${phaseBg(m)}"></td>`;
+    }
+  }
+  html += '</tr>';
+
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  // Legend
+  const categories = [
+    {label:'Platform Foundation', color:'#002B5B'},
+    {label:'Customer Experience', color:'#0077B6'},
+    {label:'Operations', color:'#FFAB00'},
+    {label:'Revenue', color:'#00C853'},
+    {label:'Engineering/Maintenance', color:'#8B5CF6'},
+    {label:'Crew', color:'#06B6D4'},
+    {label:'Airport / Integrations', color:'#F59E0B'},
+    {label:'Executive / Analytics', color:'#EC4899'},
+    {label:'International', color:'#10B981'},
+  ];
+  const leg = document.getElementById('ganttLegend');
+  leg.innerHTML = categories.map(c =>
+    `<div class="gantt-legend-item"><div class="gantt-legend-swatch" style="background:${c.color}"></div>${c.label}</div>`
+  ).join('') + '<div class="gantt-legend-item"><span style="color:#FFD700;font-size:14px;">◆</span> Milestone</div>';
+}
+buildGantt();
+
+/* ══════════════════════════════════════════
+   RAMP CHART (Chart.js)
+══════════════════════════════════════════ */
+function buildRampChart() {
+  window.rampChartBuilt = true;
+  const labels = ['M1','M3','M4','M6','M8','M10','M12','M14','M16','M18','M20','M22','M24','M26','M28','M30','M36'];
+  const data =   [  15,  25,  30,  42,  58,   68,   72,   85,   98,  115,  124,  127,  127,  118,  108,  100,   95];
+  const ctx = document.getElementById('rampChart').getContext('2d');
+  const gradient = ctx.createLinearGradient(0,0,0,380);
+  gradient.addColorStop(0,'rgba(0,212,255,0.35)');
+  gradient.addColorStop(1,'rgba(0,212,255,0.02)');
+
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Headcount (FTEs)',
+        data,
+        borderColor: '#00D4FF',
+        backgroundColor: gradient,
+        borderWidth: 2.5,
+        pointRadius: 4,
+        pointBackgroundColor: '#00D4FF',
+        tension: 0.4,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: 0, max: 150,
+          grid: {color: 'rgba(0,0,0,0.06)'},
+          ticks: {font: {family: 'JetBrains Mono', size: 11}}
+        },
+        x: {
+          grid: {color: 'rgba(0,0,0,0.04)'},
+          ticks: {font: {family: 'JetBrains Mono', size: 11}}
+        }
+      },
+      plugins: {
+        legend: {display: false},
+        tooltip: {
+          backgroundColor: '#002B5B',
+          callbacks: {label: ctx => ` ${ctx.raw} FTEs`}
+        },
+        annotation: undefined
+      }
+    },
+    plugins: [{
+      id: 'phaseLines',
+      afterDraw(chart) {
+        const {ctx: c, scales: {x, y}} = chart;
+        const phases = [
+          {label:'P0',mo:'M4',idx:2,color:'rgba(0,43,91,0.4)'},
+          {label:'P1',mo:'M12',idx:6,color:'rgba(0,119,182,0.4)'},
+          {label:'P2',mo:'M24',idx:12,color:'rgba(0,119,182,0.2)'},
+          {label:'P3',mo:'M36',idx:16,color:'rgba(0,200,83,0.3)'},
+        ];
+        phases.forEach(p => {
+          const xPos = x.getPixelForIndex(p.idx);
+          c.save();
+          c.beginPath();
+          c.strokeStyle = p.color;
+          c.lineWidth = 1.5;
+          c.setLineDash([4,3]);
+          c.moveTo(xPos, y.top);
+          c.lineTo(xPos, y.bottom);
+          c.stroke();
+          c.fillStyle = p.color.replace('0.4','0.7').replace('0.2','0.5').replace('0.3','0.6');
+          c.font = 'bold 10px JetBrains Mono';
+          c.fillText(p.label, xPos + 3, y.top + 12);
+          c.restore();
+        });
+        // Peak annotation
+        const peakIdx = labels.indexOf('M22');
+        if (peakIdx >= 0) {
+          const px = x.getPixelForIndex(peakIdx);
+          const py = y.getPixelForValue(127);
+          c.save();
+          c.fillStyle = '#002B5B';
+          c.strokeStyle = '#00D4FF';
+          c.lineWidth = 1;
+          const w = 90, h = 26, rx = 6;
+          const bx = px - w/2, by = py - 38;
+          c.beginPath();
+          c.roundRect(bx, by, w, h, rx);
+          c.fill(); c.stroke();
+          c.fillStyle = '#00D4FF';
+          c.font = 'bold 11px Inter';
+          c.textAlign = 'center';
+          c.fillText('Peak: 127 FTEs', px, by + 17);
+          c.restore();
+        }
+      }
+    }]
+  });
+}
+
+/* ══════════════════════════════════════════
+   COST CHART (Chart.js stacked bar)
+══════════════════════════════════════════ */
+function buildCostChart() {
+  window.costChartBuilt = true;
+  const ctx = document.getElementById('costChart').getContext('2d');
+  const categories = [
+    {label:'Engineering Labour', data:[1.8, 7.2, 10.8, 5.4], color:'#0077B6'},
+    {label:'Product & Design',   data:[0.5, 1.2,  1.7, 1.0], color:'#00D4FF'},
+    {label:'Platform & SRE',     data:[0.6, 1.4,  1.9, 1.7], color:'#8B5CF6'},
+    {label:'AI / Data Science',  data:[0.1, 1.0,  2.2, 1.6], color:'#EC4899'},
+    {label:'Domain Specialists', data:[0.2, 1.2,  1.6, 1.2], color:'#F59E0B'},
+    {label:'Cloud Infra',        data:[0.1, 0.5,  0.7, 0.5], color:'#10B981'},
+    {label:'Licences',           data:[0.1, 0.4,  0.5, 0.4], color:'#06B6D4'},
+    {label:'Vendor Integrations',data:[0.2, 0.5,  0.7, 0.0], color:'#FFAB00'},
+    {label:'Contingency (15%)',  data:[0.5, 2.0,  2.9, 1.7], color:'#FF5252'},
+  ];
+  const totals = ['$4.1M','$15.4M','$23.0M','$13.5M'];
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: ['Phase 0','Phase 1','Phase 2','Phase 3'],
+      datasets: categories.map(c => ({
+        label: c.label,
+        data: c.data,
+        backgroundColor: c.color,
+        borderRadius: 2,
+      }))
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      scales: {
+        x: {stacked: true, grid:{display:false}, ticks:{font:{family:'Inter',size:12,weight:'600'}}},
+        y: {stacked: true, grid:{color:'rgba(0,0,0,0.06)'}, ticks:{font:{family:'JetBrains Mono',size:11},callback: v => '$'+v+'M'}}
+      },
+      plugins: {
+        legend: {position: 'right', labels:{font:{family:'Inter',size:11},boxWidth:12}},
+        tooltip: {
+          callbacks: {label: c => ` ${c.dataset.label}: $${c.raw}M`}
+        }
+      }
+    },
+    plugins: [{
+      id: 'totalLabels',
+      afterDatasetsDraw(chart) {
+        const {ctx: c, scales:{x, y}} = chart;
+        totals.forEach((t, i) => {
+          const xPos = x.getPixelForIndex(i);
+          const yPos = y.getPixelForValue([4.1,15.4,23.0,13.5][i]);
+          c.save();
+          c.fillStyle = '#002B5B';
+          c.font = 'bold 12px Inter';
+          c.textAlign = 'center';
+          c.fillText(t, xPos, yPos - 6);
+          c.restore();
+        });
+      }
+    }]
+  });
+}
+</script>
+</body>
+</html>

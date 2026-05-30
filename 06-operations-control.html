@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Operations Control Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --error: #FF5252;
+  --bg: #0F172A;
+  --card: rgba(255,255,255,0.05);
+  --border: rgba(0,212,255,0.2);
+  --text: #E2E8F0;
+  --text-dim: #94A3B8;
+  --sidebar-w: 220px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; }
+a { color: inherit; text-decoration: none; }
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,212,255,0.3); border-radius: 2px; }
+
+/* ── SIDEBAR ── */
+#sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-w);
+  background: rgba(0,20,50,0.95);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 200;
+  transition: width 0.3s ease;
+  backdrop-filter: blur(20px);
+}
+#sidebar.collapsed { width: 52px; }
+#sidebar .logo {
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  min-height: 60px;
+}
+#sidebar .logo-mark {
+  width: 28px; height: 28px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--secondary));
+  border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 12px; color: #fff; letter-spacing: -0.5px;
+}
+#sidebar .logo-text {
+  font-weight: 800; font-size: 13px; letter-spacing: 1px;
+  color: #fff; white-space: nowrap; overflow: hidden;
+}
+#sidebar .logo-text span { color: var(--accent); }
+#sidebar .collapse-btn {
+  position: absolute; right: -12px; top: 22px;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--bg); border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 10px; color: var(--accent);
+  transition: transform 0.3s;
+}
+#sidebar.collapsed .collapse-btn { transform: rotate(180deg); }
+#sidebar nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+#sidebar nav a {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 14px;
+  font-size: 11.5px; font-weight: 500;
+  color: var(--text-dim);
+  transition: all 0.2s;
+  white-space: nowrap; overflow: hidden;
+  border-left: 2px solid transparent;
+  position: relative;
+}
+#sidebar nav a:hover { color: var(--text); background: rgba(0,212,255,0.06); }
+#sidebar nav a.active {
+  color: var(--accent); background: rgba(0,212,255,0.1);
+  border-left-color: var(--accent);
+}
+#sidebar nav a .nav-icon { font-size: 14px; flex-shrink: 0; width: 20px; text-align: center; }
+#sidebar nav a .nav-label { flex: 1; }
+#sidebar nav a .nav-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: rgba(0,212,255,0.4);
+  margin-right: 2px;
+}
+#sidebar .sidebar-footer {
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+  font-size: 10px; color: var(--text-dim);
+  white-space: nowrap; overflow: hidden;
+}
+#sidebar.collapsed nav a .nav-label,
+#sidebar.collapsed nav a .nav-num,
+#sidebar.collapsed .logo-text,
+#sidebar.collapsed .sidebar-footer { opacity: 0; pointer-events: none; }
+
+/* ── MAIN LAYOUT ── */
+#app {
+  margin-left: var(--sidebar-w);
+  height: 100vh;
+  display: flex; flex-direction: column;
+  transition: margin-left 0.3s ease;
+  overflow: hidden;
+}
+#app.sidebar-collapsed { margin-left: 52px; }
+
+/* ── STATUS BAR ── */
+#statusbar {
+  height: 44px; flex-shrink: 0;
+  background: rgba(0,15,35,0.95);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px; gap: 0;
+  position: relative;
+  overflow: hidden;
+}
+.ticker-wrap {
+  flex: 1; overflow: hidden; display: flex; align-items: center;
+}
+.ticker-track {
+  display: flex; align-items: center; gap: 32px;
+  animation: ticker-scroll 60s linear infinite;
+  white-space: nowrap;
+}
+@keyframes ticker-scroll {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: flex; align-items: center; gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--text-dim);
+  flex-shrink: 0;
+}
+.ticker-item .label { color: rgba(0,212,255,0.6); font-size: 10px; }
+.ticker-item .val { color: var(--text); font-weight: 600; }
+.ticker-item .val.green { color: var(--success); }
+.ticker-item .val.amber { color: var(--warning); }
+.ticker-item .val.red { color: var(--error); }
+.pulse-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+.pulse-dot.green { background: var(--success); box-shadow: 0 0 6px var(--success); }
+.pulse-dot.amber { background: var(--warning); box-shadow: 0 0 6px var(--warning); }
+.pulse-dot.red { background: var(--error); box-shadow: 0 0 6px var(--error); }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.6);} }
+
+.statusbar-right {
+  display: flex; align-items: center; gap: 12px;
+  flex-shrink: 0; padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+#live-clock {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; color: var(--accent);
+  letter-spacing: 0.5px;
+}
+.notif-bell {
+  position: relative; cursor: pointer;
+  font-size: 16px;
+  transition: transform 0.2s;
+}
+.notif-bell:hover { transform: scale(1.1); }
+.notif-badge {
+  position: absolute; top: -4px; right: -4px;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--error); font-size: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #fff;
+}
+.user-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; background: var(--card);
+  border: 1px solid var(--border); border-radius: 20px;
+  font-size: 10px; font-weight: 500; cursor: pointer;
+}
+.user-avatar {
+  width: 20px; height: 20px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--secondary), var(--accent));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 8px; font-weight: 700; color: #fff;
+}
+.emergency-btn {
+  padding: 5px 12px;
+  background: rgba(255,82,82,0.15);
+  border: 1px solid var(--error);
+  border-radius: 4px;
+  color: var(--error);
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+.emergency-btn:hover { background: rgba(255,82,82,0.3); }
+
+/* ── CONTENT AREA ── */
+#content {
+  flex: 1; overflow: hidden;
+  display: flex; flex-direction: column;
+  gap: 0;
+}
+
+/* ── VIEW TOGGLE ── */
+#view-toggle-bar {
+  height: 38px; flex-shrink: 0;
+  background: rgba(0,10,30,0.8);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center;
+  padding: 0 16px; gap: 8px;
+}
+.view-btn {
+  padding: 4px 14px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: transparent; color: var(--text-dim);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.view-btn.active { background: rgba(0,212,255,0.15); color: var(--accent); border-color: var(--accent); }
+.weather-toggle {
+  margin-left: auto;
+  padding: 4px 14px;
+  border: 1px solid rgba(255,171,0,0.4);
+  border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+  cursor: pointer;
+  background: transparent; color: var(--warning);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transition: all 0.2s;
+}
+.weather-toggle.active { background: rgba(255,171,0,0.15); }
+.section-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: rgba(0,212,255,0.4);
+  letter-spacing: 1px; text-transform: uppercase;
+}
+
+/* ── 3-COL MAIN ── */
+#main-cols {
+  flex: 1; overflow: hidden;
+  display: grid;
+  grid-template-columns: 20% 1fr 30%;
+  gap: 0;
+}
+
+/* ── LEFT PANEL ── */
+#left-panel {
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: rgba(0,8,25,0.6);
+}
+.panel-header {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.panel-title {
+  font-size: 10px; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent);
+}
+.panel-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; padding: 1px 6px;
+  background: rgba(0,212,255,0.1);
+  border: 1px solid var(--border);
+  border-radius: 10px; color: var(--accent);
+}
+
+/* alerts feed */
+#alerts-feed {
+  flex: 0 0 auto;
+  height: 42%;
+  overflow: hidden;
+  position: relative;
+}
+#alerts-scroll {
+  position: absolute; top: 0; left: 0; right: 0;
+  padding: 6px;
+}
+.alert-item {
+  display: flex; align-items: flex-start; gap: 6px;
+  padding: 7px 8px;
+  border-radius: 5px;
+  margin-bottom: 4px;
+  border-left: 2px solid transparent;
+  font-size: 10.5px;
+  background: rgba(255,255,255,0.02);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.alert-item:hover { background: rgba(0,212,255,0.05); }
+.alert-item.critical { border-left-color: var(--error); }
+.alert-item.warning { border-left-color: var(--warning); }
+.alert-item.info { border-left-color: var(--success); }
+.alert-icon { font-size: 10px; flex-shrink: 0; margin-top: 1px; }
+.alert-body { flex: 1; }
+.alert-msg { color: var(--text); line-height: 1.4; }
+.alert-time {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text-dim);
+  margin-top: 2px;
+}
+
+/* risk matrix */
+#risk-matrix {
+  flex: 1;
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.risk-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+.risk-header {
+  display: flex; justify-content: space-between;
+  align-items: center; margin-bottom: 5px;
+}
+.risk-label { font-size: 10px; font-weight: 600; color: var(--text-dim); }
+.risk-level {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; font-weight: 700;
+  padding: 1px 6px; border-radius: 3px;
+}
+.risk-level.high { color: var(--error); background: rgba(255,82,82,0.15); }
+.risk-level.medium { color: var(--warning); background: rgba(255,171,0,0.15); }
+.risk-level.low { color: var(--success); background: rgba(0,200,83,0.15); }
+.risk-level.minimal { color: #60efb0; background: rgba(96,239,176,0.1); }
+.risk-bar-bg {
+  height: 4px; background: rgba(255,255,255,0.06);
+  border-radius: 2px; overflow: hidden;
+}
+.risk-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width 1s ease;
+}
+.risk-bar-fill.high { background: linear-gradient(90deg, var(--error), #ff8a80); }
+.risk-bar-fill.medium { background: linear-gradient(90deg, var(--warning), #ffd740); }
+.risk-bar-fill.low { background: linear-gradient(90deg, var(--success), #69f0ae); }
+.risk-bar-fill.minimal { background: linear-gradient(90deg, #60efb0, #b9f6ca); }
+
+/* ── CENTER PANEL ── */
+#center-panel {
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: rgba(0,5,20,0.8);
+}
+
+/* MAP */
+#map-view {
+  flex: 0 0 52%;
+  position: relative;
+  overflow: hidden;
+  background: #020e2a;
+  border-bottom: 1px solid var(--border);
+}
+#world-map-svg {
+  width: 100%; height: 100%;
+}
+.map-overlay-label {
+  position: absolute; top: 8px; left: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: rgba(0,212,255,0.5);
+  letter-spacing: 1px;
+}
+.airport-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  fill: rgba(0,212,255,0.8);
+  font-weight: 600;
+}
+
+/* aircraft tooltip */
+#ac-tooltip {
+  position: absolute;
+  background: rgba(2,14,42,0.97);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 11px;
+  min-width: 200px;
+  display: none;
+  z-index: 100;
+  box-shadow: 0 0 20px rgba(0,212,255,0.2);
+  backdrop-filter: blur(20px);
+}
+#ac-tooltip .tt-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 700;
+  color: var(--accent); margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+#ac-tooltip .tt-row {
+  display: flex; justify-content: space-between;
+  gap: 16px; margin-bottom: 4px;
+}
+#ac-tooltip .tt-key { color: var(--text-dim); font-size: 10px; }
+#ac-tooltip .tt-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; font-weight: 600; color: var(--text);
+}
+#ac-tooltip .tt-status { font-weight: 700; }
+#ac-tooltip .tt-status.on-time { color: var(--success); }
+#ac-tooltip .tt-status.delayed { color: var(--warning); }
+#ac-tooltip .tt-status.diverted { color: var(--error); }
+
+/* weather overlay */
+#weather-overlay { display: none; }
+#weather-overlay.visible { display: block; }
+
+/* TABLE VIEW */
+#table-view {
+  flex: 0 0 52%;
+  overflow-y: auto;
+  border-bottom: 1px solid var(--border);
+  display: none;
+}
+#table-view.visible, #map-view.visible { display: block; }
+#map-view.visible { display: block; }
+
+.flights-table {
+  width: 100%; border-collapse: collapse;
+  font-size: 11px;
+}
+.flights-table thead th {
+  position: sticky; top: 0; z-index: 10;
+  background: rgba(0,10,30,0.98);
+  padding: 8px 10px;
+  text-align: left;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--accent); border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.flights-table thead th:hover { color: #fff; }
+.flights-table tbody tr {
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  transition: background 0.15s;
+  cursor: pointer;
+}
+.flights-table tbody tr:hover { background: rgba(0,212,255,0.05); }
+.flights-table tbody tr.on-time { border-left: 3px solid var(--success); }
+.flights-table tbody tr.delayed { border-left: 3px solid var(--warning); }
+.flights-table tbody tr.diverted { border-left: 3px solid var(--error); }
+.flights-table td {
+  padding: 7px 10px;
+  vertical-align: middle;
+}
+.flight-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 700; color: var(--accent);
+}
+.aircraft-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-dim);
+}
+.route-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px; font-weight: 600;
+}
+.time-cell {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px; color: var(--text-dim);
+}
+.status-badge {
+  padding: 2px 8px; border-radius: 3px;
+  font-size: 9px; font-weight: 700;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  white-space: nowrap;
+}
+.status-badge.on-time { background: rgba(0,200,83,0.15); color: var(--success); }
+.status-badge.delayed { background: rgba(255,171,0,0.15); color: var(--warning); }
+.status-badge.diverted { background: rgba(255,82,82,0.15); color: var(--error); }
+.pax-cell { font-family: 'JetBrains Mono', monospace; font-size: 10px; }
+.progress-wrap {
+  display: flex; align-items: center; gap: 6px;
+}
+.prog-bar-bg {
+  flex: 1; height: 4px; background: rgba(255,255,255,0.08);
+  border-radius: 2px; min-width: 60px; overflow: hidden;
+}
+.prog-bar-fill {
+  height: 100%; border-radius: 2px;
+  transition: width 0.5s;
+}
+.prog-bar-fill.green { background: linear-gradient(90deg, var(--success), #69f0ae); }
+.prog-bar-fill.amber { background: linear-gradient(90deg, var(--warning), #ffd740); }
+.prog-bar-fill.red { background: linear-gradient(90deg, var(--error), #ff8a80); }
+.prog-pct {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px; color: var(--text-dim); flex-shrink: 0;
+}
+
+/* FLIGHTS TABLE (bottom of center) */
+#flights-section {
+  flex: 1; overflow-y: auto;
+}
+
+/* ── RIGHT PANEL ── */
+#right-panel {
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  background: rgba(0,8,25,0.7);
+}
+#copilot-header {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px;
+}
+.copilot-indicator {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse-dot 1.5s infinite;
+}
+.copilot-title {
+  font-size: 10px; font-weight: 800;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent);
+}
+.copilot-sub { font-size: 9px; color: var(--text-dim); margin-left: auto; }
+
+#chat-messages {
+  flex: 1; overflow-y: auto;
+  padding: 10px;
+  display: flex; flex-direction: column;
+  gap: 10px;
+}
+.msg-bubble {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.msg-bubble.ai {
+  background: rgba(0,212,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 2px 8px 8px 8px;
+  align-self: flex-start;
+  color: var(--text);
+}
+.msg-bubble.user {
+  background: rgba(0,119,182,0.25);
+  border: 1px solid rgba(0,119,182,0.4);
+  border-radius: 8px 2px 8px 8px;
+  align-self: flex-end;
+  color: var(--text);
+}
+.msg-bubble strong { color: var(--accent); }
+.msg-bubble em { color: var(--warning); font-style: normal; }
+.typing-indicator {
+  align-self: flex-start;
+  padding: 8px 14px;
+  background: rgba(0,212,255,0.06);
+  border: 1px solid var(--border);
+  border-radius: 2px 8px 8px 8px;
+  display: none;
+}
+.typing-dots { display: flex; gap: 4px; align-items: center; }
+.typing-dots span {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--accent); opacity: 0.4;
+}
+.typing-dots span:nth-child(1) { animation: tdot 1.2s 0s infinite; }
+.typing-dots span:nth-child(2) { animation: tdot 1.2s 0.2s infinite; }
+.typing-dots span:nth-child(3) { animation: tdot 1.2s 0.4s infinite; }
+@keyframes tdot { 0%,100%{opacity:0.4;transform:translateY(0);} 50%{opacity:1;transform:translateY(-3px);} }
+
+#chip-row {
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 5px;
+}
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 9.5px; font-weight: 600;
+  color: var(--text-dim); background: transparent;
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,212,255,0.08); }
+
+#chat-input-row {
+  padding: 10px;
+  display: flex; gap: 6px;
+  border-top: 1px solid var(--border);
+}
+#chat-input {
+  flex: 1; background: rgba(0,212,255,0.05);
+  border: 1px solid var(--border); border-radius: 6px;
+  color: var(--text); padding: 7px 10px;
+  font-size: 11px; font-family: 'Inter', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+#chat-input:focus { border-color: var(--accent); }
+#chat-input::placeholder { color: var(--text-dim); }
+#send-btn {
+  padding: 7px 14px;
+  background: linear-gradient(135deg, var(--secondary), var(--accent));
+  border: none; border-radius: 6px;
+  color: #fff; font-size: 11px; font-weight: 700;
+  cursor: pointer; transition: opacity 0.2s;
+}
+#send-btn:hover { opacity: 0.85; }
+
+/* approve/review/dismiss buttons inside AI messages */
+.action-btn-row { display: flex; gap: 6px; margin-top: 8px; }
+.action-btn {
+  padding: 4px 12px; border-radius: 4px;
+  font-size: 10px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  border: 1px solid;
+}
+.action-btn.approve { border-color: var(--success); color: var(--success); background: rgba(0,200,83,0.1); }
+.action-btn.review { border-color: var(--warning); color: var(--warning); background: rgba(255,171,0,0.1); }
+.action-btn.dismiss { border-color: var(--error); color: var(--error); background: rgba(255,82,82,0.1); }
+
+/* ── KPI BOTTOM BAR ── */
+#kpi-bar {
+  height: 76px; flex-shrink: 0;
+  border-top: 1px solid var(--border);
+  background: rgba(0,10,30,0.9);
+  display: grid; grid-template-columns: repeat(4,1fr);
+  gap: 0;
+}
+.kpi-card {
+  padding: 10px 16px;
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; justify-content: center;
+}
+.kpi-card:last-child { border-right: none; }
+.kpi-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px;
+}
+.kpi-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px; font-weight: 700;
+  color: var(--text);
+}
+.kpi-value.amber { color: var(--warning); }
+.kpi-delta {
+  font-size: 9px; margin-top: 2px;
+}
+.kpi-delta.up { color: var(--success); }
+.kpi-delta.down { color: var(--error); }
+.kpi-delta.warn { color: var(--warning); }
+
+/* ── EMERGENCY MODAL ── */
+#emergency-modal {
+  display: none;
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,0.85);
+  backdrop-filter: blur(8px);
+  align-items: center; justify-content: center;
+}
+#emergency-modal.open { display: flex; }
+.modal-box {
+  background: #0a0f1e;
+  border: 2px solid var(--error);
+  border-radius: 12px;
+  padding: 32px;
+  max-width: 520px; width: 90%;
+  box-shadow: 0 0 60px rgba(255,82,82,0.3);
+}
+.modal-title {
+  font-size: 18px; font-weight: 900;
+  color: var(--error); letter-spacing: 1px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.modal-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 20px; }
+.modal-protocol-list { list-style: none; padding: 0; }
+.modal-protocol-list li {
+  padding: 10px 14px; margin-bottom: 8px;
+  background: rgba(255,82,82,0.08);
+  border: 1px solid rgba(255,82,82,0.2);
+  border-radius: 6px;
+  font-size: 12px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer; transition: all 0.2s;
+}
+.modal-protocol-list li:hover { background: rgba(255,82,82,0.18); }
+.modal-protocol-list li .proto-icon { font-size: 16px; }
+.modal-actions { display: flex; gap: 10px; margin-top: 20px; }
+.modal-cancel {
+  flex: 1; padding: 10px;
+  border: 1px solid var(--border); border-radius: 6px;
+  background: transparent; color: var(--text-dim);
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  transition: all 0.2s;
+}
+.modal-cancel:hover { border-color: var(--text); color: var(--text); }
+.modal-activate {
+  flex: 1; padding: 10px;
+  border: none; border-radius: 6px;
+  background: var(--error); color: #fff;
+  font-size: 12px; font-weight: 800; cursor: pointer;
+  letter-spacing: 0.5px; text-transform: uppercase;
+  transition: opacity 0.2s;
+}
+.modal-activate:hover { opacity: 0.85; }
+
+/* aircraft on SVG */
+.aircraft-icon { cursor: pointer; }
+.aircraft-icon:hover .aircraft-body { filter: brightness(1.5); }
+
+/* grid lines on map */
+.map-grid { stroke: rgba(0,212,255,0.04); stroke-width: 0.5; }
+
+/* ROUTE PULSE ANIMATION */
+@keyframes route-dash {
+  to { stroke-dashoffset: -20; }
+}
+.route-line {
+  stroke-dasharray: 6 4;
+  animation: route-dash 2s linear infinite;
+}
+
+/* scrollbar for flights section */
+#flights-section::-webkit-scrollbar { width: 3px; }
+
+/* glow scan line on map */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(200%); }
+}
+.scan-line {
+  position: absolute; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,212,255,0.15), transparent);
+  pointer-events: none;
+  animation: scanline 4s linear infinite;
+}
+
+/* Neon glow effect on borders */
+#left-panel { box-shadow: inset -1px 0 20px rgba(0,212,255,0.02); }
+#right-panel { box-shadow: inset 1px 0 20px rgba(0,212,255,0.02); }
+
+/* corner brackets aesthetic */
+.corner-tl, .corner-br {
+  position: absolute;
+  width: 12px; height: 12px;
+  border-color: var(--accent);
+  border-style: solid;
+  opacity: 0.5;
+}
+.corner-tl { top: 4px; left: 4px; border-width: 1px 0 0 1px; }
+.corner-br { bottom: 4px; right: 4px; border-width: 0 1px 1px 0; }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="logo">
+    <div class="logo-mark">AA</div>
+    <div class="logo-text">AERA <span>AIR</span></div>
+  </div>
+  <div class="collapse-btn" onclick="toggleSidebar()" title="Toggle sidebar">&#x276E;</div>
+  <nav>
+    <a href="01-customer-experience.html"><span class="nav-num">01</span><span class="nav-icon">✦</span><span class="nav-label">Customer Experience</span></a>
+    <a href="02-customer-portal.html"><span class="nav-num">02</span><span class="nav-icon">◈</span><span class="nav-label">Customer Portal</span></a>
+    <a href="03-mobile-app.html"><span class="nav-num">03</span><span class="nav-icon">◉</span><span class="nav-label">Mobile App</span></a>
+    <a href="04-aera-ai.html"><span class="nav-num">04</span><span class="nav-icon">⬡</span><span class="nav-label">AERA AI</span></a>
+    <a href="05-digital-airport.html"><span class="nav-num">05</span><span class="nav-icon">◫</span><span class="nav-label">Digital Airport</span></a>
+    <a href="06-operations-control.html" class="active"><span class="nav-num">06</span><span class="nav-icon">⊛</span><span class="nav-label">Operations Control</span></a>
+    <a href="07-crew-management.html"><span class="nav-num">07</span><span class="nav-icon">◎</span><span class="nav-label">Crew Management</span></a>
+    <a href="08-maintenance.html"><span class="nav-num">08</span><span class="nav-icon">⚙</span><span class="nav-label">Maintenance</span></a>
+    <a href="09-revenue-management.html"><span class="nav-num">09</span><span class="nav-icon">◈</span><span class="nav-label">Revenue Management</span></a>
+    <a href="10-network-planning.html"><span class="nav-num">10</span><span class="nav-icon">◉</span><span class="nav-label">Network Planning</span></a>
+    <a href="11-customer-360.html"><span class="nav-num">11</span><span class="nav-icon">⊙</span><span class="nav-label">Customer 360</span></a>
+    <a href="12-executive-command.html"><span class="nav-num">12</span><span class="nav-icon">◆</span><span class="nav-label">Executive Command</span></a>
+    <a href="13-digital-twin.html"><span class="nav-num">13</span><span class="nav-icon">⬟</span><span class="nav-label">Digital Twin</span></a>
+  </nav>
+  <div class="sidebar-footer">OCC v4.2.1 &bull; BUILD 2026.150</div>
+</nav>
+
+<!-- APP WRAPPER -->
+<div id="app">
+
+  <!-- STATUS BAR -->
+  <div id="statusbar">
+    <div class="ticker-wrap">
+      <div class="ticker-track" id="ticker-track">
+        <!-- duplicated for seamless loop -->
+      </div>
+    </div>
+    <div class="statusbar-right">
+      <div id="live-clock">--:--:-- CST</div>
+      <div class="notif-bell" onclick="alert('3 unread operational alerts')">🔔<span class="notif-badge">3</span></div>
+      <div class="user-chip">
+        <div class="user-avatar">MC</div>
+        <span>Michael Chen | Ops Controller</span>
+      </div>
+      <button class="emergency-btn" onclick="openEmergency()">⚠ EMERGENCY</button>
+    </div>
+  </div>
+
+  <!-- VIEW TOGGLE BAR -->
+  <div id="view-toggle-bar">
+    <button class="view-btn active" onclick="setView('map')" id="btn-map">⊛ MAP VIEW</button>
+    <button class="view-btn" onclick="setView('table')" id="btn-table">≡ TABLE VIEW</button>
+    <span class="section-tag" style="margin-left:12px;">LIVE OPERATIONS — AERA AIR NETWORK</span>
+    <button class="weather-toggle" id="weather-btn" onclick="toggleWeather()">☁ WEATHER OVERLAY: OFF</button>
+  </div>
+
+  <!-- MAIN 3-COL -->
+  <div id="main-cols">
+
+    <!-- LEFT: ALERTS + RISK -->
+    <div id="left-panel">
+      <div class="panel-header">
+        <span class="panel-title">OPERATIONAL ALERTS</span>
+        <span class="panel-badge" id="alert-count">6</span>
+      </div>
+      <div id="alerts-feed">
+        <div id="alerts-scroll"></div>
+      </div>
+
+      <div id="risk-matrix">
+        <div class="panel-header">
+          <span class="panel-title">RISK MATRIX</span>
+          <span class="panel-badge">LIVE</span>
+        </div>
+        <div style="flex:1;overflow-y:auto;">
+          <div class="risk-item">
+            <div class="risk-header">
+              <span class="risk-label">WEATHER RISK</span>
+              <span class="risk-level high">HIGH</span>
+            </div>
+            <div class="risk-bar-bg"><div class="risk-bar-fill high" style="width:75%"></div></div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-header">
+              <span class="risk-label">MAINTENANCE RISK</span>
+              <span class="risk-level low">LOW</span>
+            </div>
+            <div class="risk-bar-bg"><div class="risk-bar-fill low" style="width:15%"></div></div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-header">
+              <span class="risk-label">CREW RISK</span>
+              <span class="risk-level minimal">MINIMAL</span>
+            </div>
+            <div class="risk-bar-bg"><div class="risk-bar-fill minimal" style="width:10%"></div></div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-header">
+              <span class="risk-label">REVENUE RISK</span>
+              <span class="risk-level medium">MEDIUM</span>
+            </div>
+            <div class="risk-bar-bg"><div class="risk-bar-fill medium" style="width:45%"></div></div>
+          </div>
+          <div class="risk-item">
+            <div class="risk-header">
+              <span class="risk-label">PASSENGER RISK</span>
+              <span class="risk-level low">LOW</span>
+            </div>
+            <div class="risk-bar-bg"><div class="risk-bar-fill low" style="width:20%"></div></div>
+          </div>
+          <div class="risk-item" style="padding-top:10px;border-bottom:none;">
+            <div style="font-size:9px;color:var(--text-dim);margin-bottom:6px;font-weight:700;letter-spacing:1px;">SYSTEM STATUS</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;">
+              <div style="font-size:9px;color:var(--success);">● ACARS ONLINE</div>
+              <div style="font-size:9px;color:var(--success);">● RADAR ACTIVE</div>
+              <div style="font-size:9px;color:var(--success);">● ATC LINK UP</div>
+              <div style="font-size:9px;color:var(--warning);">● WX FEED LAG</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER: MAP + FLIGHTS TABLE -->
+    <div id="center-panel">
+
+      <!-- MAP VIEW -->
+      <div id="map-view" class="visible" style="position:relative;">
+        <div class="scan-line"></div>
+        <div class="map-overlay-label">AERA AIR ROUTE NETWORK — NORTH AMERICA / CARIBBEAN</div>
+        <svg id="world-map-svg" viewBox="0 0 800 420" preserveAspectRatio="xMidYMid meet" style="display:block;width:100%;height:100%;">
+          <defs>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="2.5" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <filter id="glow-strong">
+              <feGaussianBlur stdDeviation="4" result="coloredBlur"/>
+              <feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <radialGradient id="hub-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#00D4FF" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#00D4FF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="storm-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FF5252" stop-opacity="0.6"/>
+              <stop offset="70%" stop-color="#FFAB00" stop-opacity="0.3"/>
+              <stop offset="100%" stop-color="#FFAB00" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Ocean background -->
+          <rect width="800" height="420" fill="#020e2a"/>
+
+          <!-- Grid lines -->
+          <g stroke="rgba(0,212,255,0.05)" stroke-width="0.5">
+            <line x1="0" y1="105" x2="800" y2="105"/>
+            <line x1="0" y1="210" x2="800" y2="210"/>
+            <line x1="0" y1="315" x2="800" y2="315"/>
+            <line x1="200" y1="0" x2="200" y2="420"/>
+            <line x1="400" y1="0" x2="400" y2="420"/>
+            <line x1="600" y1="0" x2="600" y2="420"/>
+          </g>
+
+          <!-- LAND MASSES - simplified but recognizable -->
+          <!-- Continental USA -->
+          <path d="M120,60 L280,55 L310,65 L340,70 L360,75 L370,90 L365,100 L375,110 L390,115 L395,125 L385,135 L370,140 L360,150 L350,160 L340,165 L320,168 L300,165 L280,160 L260,155 L240,158 L220,162 L200,160 L185,155 L175,145 L165,140 L155,130 L148,120 L140,110 L125,100 L115,90 L112,75 Z"
+            fill="rgba(15,35,70,0.9)" stroke="rgba(0,212,255,0.25)" stroke-width="1"/>
+
+          <!-- Florida peninsula -->
+          <path d="M310,165 L315,170 L320,180 L318,195 L315,205 L308,210 L300,205 L298,195 L300,185 L305,175 Z"
+            fill="rgba(15,35,70,0.9)" stroke="rgba(0,212,255,0.25)" stroke-width="1"/>
+
+          <!-- Great Lakes (simplified) -->
+          <ellipse cx="285" cy="95" rx="18" ry="7" fill="rgba(2,14,42,0.8)" stroke="rgba(0,212,255,0.15)" stroke-width="0.5"/>
+          <ellipse cx="260" cy="88" rx="10" ry="5" fill="rgba(2,14,42,0.8)" stroke="rgba(0,212,255,0.15)" stroke-width="0.5"/>
+
+          <!-- Baja California -->
+          <path d="M115,165 L118,170 L116,185 L113,200 L110,215 L108,220 L112,215 L115,200 L118,185 L120,170 L118,162 Z"
+            fill="rgba(15,35,70,0.8)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+
+          <!-- Mexico mainland -->
+          <path d="M120,165 L180,162 L210,168 L230,175 L240,185 L235,200 L225,210 L215,215 L200,218 L185,215 L170,210 L158,205 L148,210 L140,220 L135,228 L130,225 L128,215 L125,205 L120,195 L115,185 L118,175 Z"
+            fill="rgba(15,35,70,0.8)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+
+          <!-- Yucatan peninsula -->
+          <path d="M200,218 L210,225 L215,240 L210,248 L205,245 L200,235 L198,225 Z"
+            fill="rgba(15,35,70,0.8)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+
+          <!-- Cuba -->
+          <path d="M265,215 L290,210 L310,212 L318,218 L310,222 L290,220 L270,222 Z"
+            fill="rgba(15,35,70,0.75)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+
+          <!-- Caribbean islands (simplified) -->
+          <circle cx="335" cy="222" r="4" fill="rgba(15,35,70,0.75)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+          <circle cx="345" cy="228" r="3" fill="rgba(15,35,70,0.75)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+          <circle cx="355" cy="232" r="3" fill="rgba(15,35,70,0.75)" stroke="rgba(0,212,255,0.2)" stroke-width="0.8"/>
+
+          <!-- Canada (simplified) -->
+          <path d="M120,60 L115,50 L125,35 L160,28 L200,22 L250,20 L290,22 L310,30 L330,28 L350,30 L360,40 L355,50 L340,55 L310,58 L280,55 L250,52 L220,50 L200,52 L180,55 L160,56 L140,58 Z"
+            fill="rgba(12,28,58,0.7)" stroke="rgba(0,212,255,0.15)" stroke-width="0.8"/>
+
+          <!-- Atlantic Ocean label -->
+          <text x="420" y="180" fill="rgba(0,212,255,0.12)" font-size="11" font-family="JetBrains Mono" letter-spacing="3" text-anchor="middle">ATLANTIC OCEAN</text>
+          <text x="80" y="300" fill="rgba(0,212,255,0.12)" font-size="10" font-family="JetBrains Mono" letter-spacing="2" text-anchor="middle">PACIFIC</text>
+          <text x="80" y="315" fill="rgba(0,212,255,0.12)" font-size="10" font-family="JetBrains Mono" letter-spacing="2" text-anchor="middle">OCEAN</text>
+          <text x="250" y="290" fill="rgba(0,212,255,0.12)" font-size="10" font-family="JetBrains Mono" letter-spacing="2" text-anchor="middle">GULF OF MEXICO</text>
+          <text x="290" y="250" fill="rgba(0,212,255,0.1)" font-size="9" font-family="JetBrains Mono" letter-spacing="1" text-anchor="middle">CARIBBEAN</text>
+
+          <!-- WEATHER OVERLAY (hidden by default) -->
+          <g id="weather-overlay">
+            <ellipse cx="225" cy="130" rx="45" ry="30" fill="url(#storm-grad)" opacity="0.7">
+              <animate attributeName="rx" values="42;48;42" dur="3s" repeatCount="indefinite"/>
+              <animate attributeName="ry" values="28;34;28" dur="3s" repeatCount="indefinite"/>
+            </ellipse>
+            <ellipse cx="200" cy="145" rx="30" ry="20" fill="url(#storm-grad)" opacity="0.5">
+              <animate attributeName="rx" values="28;34;28" dur="2.5s" repeatCount="indefinite"/>
+            </ellipse>
+            <text x="225" y="128" fill="#FF5252" font-size="8" font-family="JetBrains Mono" text-anchor="middle" opacity="0.9">STORM CELL</text>
+          </g>
+
+          <!-- ROUTE LINES -->
+          <!-- DFW is at ~230,135 -->
+          <!-- MIA is at ~313,190 -->
+          <!-- DEN is at ~178,110 -->
+          <!-- CUN is at ~208,238 -->
+          <!-- LAX is at ~105,135 -->
+          <!-- JFK is at ~360,100 -->
+          <!-- ORD is at ~278,95 -->
+          <!-- BOS is at ~375,90 -->
+          <!-- ATL is at ~295,155 -->
+          <!-- SFO is at ~92,125 -->
+
+          <g filter="url(#glow)" opacity="0.7">
+            <!-- DFW-MIA -->
+            <path d="M230,135 Q280,145 313,190" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-DEN -->
+            <path d="M230,135 Q204,120 178,110" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-CUN -->
+            <path d="M230,135 Q218,185 208,238" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-LAX -->
+            <path d="M230,135 Q168,132 105,135" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-JFK -->
+            <path d="M230,135 Q295,112 360,100" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-ORD -->
+            <path d="M230,135 Q254,110 278,95" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-BOS -->
+            <path d="M230,135 Q302,105 375,90" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-ATL -->
+            <path d="M230,135 Q262,145 295,155" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- DFW-SFO -->
+            <path d="M230,135 Q160,128 92,125" fill="none" stroke="#00D4FF" stroke-width="1.2" class="route-line"/>
+            <!-- MIA-DEN -->
+            <path d="M313,190 Q245,148 178,110" fill="none" stroke="rgba(0,212,255,0.5)" stroke-width="0.8" class="route-line"/>
+            <!-- MIA-CUN -->
+            <path d="M313,190 Q260,215 208,238" fill="none" stroke="rgba(0,212,255,0.5)" stroke-width="0.8" class="route-line"/>
+          </g>
+
+          <!-- AIRPORT HUB DOTS -->
+          <!-- DFW -->
+          <circle cx="230" cy="135" r="14" fill="url(#hub-grad)" opacity="0.4">
+            <animate attributeName="r" values="12;18;12" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.4;0.15;0.4" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="230" cy="135" r="5" fill="#00D4FF" stroke="rgba(0,212,255,0.5)" stroke-width="1.5" filter="url(#glow)"/>
+          <text x="230" y="152" class="airport-label" text-anchor="middle">DFW</text>
+
+          <!-- MIA -->
+          <circle cx="313" cy="190" r="10" fill="url(#hub-grad)" opacity="0.35">
+            <animate attributeName="r" values="8;14;8" dur="2.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="313" cy="190" r="4" fill="#00D4FF" stroke="rgba(0,212,255,0.5)" stroke-width="1.2" filter="url(#glow)"/>
+          <text x="313" y="206" class="airport-label" text-anchor="middle">MIA</text>
+
+          <!-- DEN -->
+          <circle cx="178" cy="110" r="8" fill="url(#hub-grad)" opacity="0.3">
+            <animate attributeName="r" values="6;11;6" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="178" cy="110" r="3.5" fill="#00D4FF" stroke="rgba(0,212,255,0.4)" stroke-width="1" filter="url(#glow)"/>
+          <text x="178" y="126" class="airport-label" text-anchor="middle">DEN</text>
+
+          <!-- CUN -->
+          <circle cx="208" cy="238" r="7" fill="url(#hub-grad)" opacity="0.3">
+            <animate attributeName="r" values="5;10;5" dur="3.5s" repeatCount="indefinite"/>
+          </circle>
+          <circle cx="208" cy="238" r="3" fill="#00D4FF" stroke="rgba(0,212,255,0.4)" stroke-width="1" filter="url(#glow)"/>
+          <text x="208" y="252" class="airport-label" text-anchor="middle">CUN</text>
+
+          <!-- Secondary airports (smaller) -->
+          <circle cx="105" cy="135" r="2.5" fill="rgba(0,212,255,0.6)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <text x="105" y="148" class="airport-label" text-anchor="middle" style="font-size:7px;">LAX</text>
+
+          <circle cx="360" cy="100" r="2.5" fill="rgba(0,212,255,0.6)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <text x="360" y="113" class="airport-label" text-anchor="middle" style="font-size:7px;">JFK</text>
+
+          <circle cx="278" cy="95" r="2.5" fill="rgba(0,212,255,0.6)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <text x="278" y="108" class="airport-label" text-anchor="middle" style="font-size:7px;">ORD</text>
+
+          <circle cx="375" cy="90" r="2.5" fill="rgba(0,212,255,0.6)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <text x="375" y="103" class="airport-label" text-anchor="middle" style="font-size:7px;">BOS</text>
+
+          <circle cx="295" cy="155" r="2.5" fill="rgba(0,212,255,0.6)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <text x="295" y="168" class="airport-label" text-anchor="middle" style="font-size:7px;">ATL</text>
+
+          <circle cx="92" cy="125" r="2.5" fill="rgba(0,212,255,0.6)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <text x="92" y="138" class="airport-label" text-anchor="middle" style="font-size:7px;">SFO</text>
+
+          <!-- AIRCRAFT - animated triangles -->
+          <!-- Each aircraft: group with transform animation -->
+          <!-- AA001 DFW→MIA green 80% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA001','N812AA','DFW→MIA','ON TIME','156','10:15','35,000 ft','485 kts')" transform="translate(290,170)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;3,2;0,0" dur="2s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA002 DFW→DEN green 40% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA002','N805AA','DFW→DEN','ON TIME','148','08:45','36,000 ft','465 kts')" transform="translate(204,122)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-2,-1;0,0" dur="2.3s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA003 DFW→LAX amber 20% DELAYED -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA003','N818AA','DFW→LAX','DELAYED +23','162','09:45','34,000 ft','472 kts')" transform="translate(167,135)">
+            <polygon points="0,-6 4,4 -4,4" fill="#FFAB00" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-1,0;0,0" dur="1.8s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA004 DFW→CUN green 30% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA004','N821AA','DFW→CUN','ON TIME','178','12:00','37,000 ft','460 kts')" transform="translate(221,175)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;0,2;0,0" dur="2.6s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA101 MIA→DFW green 85% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA101','N803AA','MIA→DFW','ON TIME','144','09:30','35,500 ft','478 kts')" transform="translate(242,143)">
+            <polygon points="0,6 4,-4 -4,-4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-2,-1;0,0" dur="2.1s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA201 DEN→DFW green 60% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA201','N810AA','DEN→DFW','ON TIME','138','09:30','36,000 ft','468 kts')" transform="translate(205,122)">
+            <polygon points="0,6 4,-4 -4,-4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;2,1;0,0" dur="2.4s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA301 DFW→JFK amber 55% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA301','N814AA','DFW→JFK','DELAYED +15','172','11:20','35,000 ft','480 kts')" transform="translate(295,117)">
+            <polygon points="0,-6 4,4 -4,4" fill="#FFAB00" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;2,-1;0,0" dur="1.9s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA401 DFW→ORD green 70% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA401','N816AA','DFW→ORD','ON TIME','155','10:05','36,500 ft','475 kts')" transform="translate(261,110)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;1,-1;0,0" dur="2.2s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA501 DFW→BOS green 45% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA501','N820AA','DFW→BOS','ON TIME','168','12:30','37,000 ft','482 kts')" transform="translate(303,112)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;2,-1;0,0" dur="2.7s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA601 DFW→ATL green 35% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA601','N817AA','DFW→ATL','ON TIME','152','10:45','35,000 ft','468 kts')" transform="translate(258,145)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;1,1;0,0" dur="2.1s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA701 DFW→SFO red 15% DIVERTED -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA701','N811AA','DFW→SFO','DIVERTED','164','—','31,000 ft','451 kts')" transform="translate(145,133)">
+            <polygon points="0,-6 4,4 -4,4" fill="#FF5252" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-1,0;0,0" dur="1.6s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA102 DFW→MIA green 50% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA102','N809AA','DFW→MIA','ON TIME','160','13:30','36,000 ft','476 kts')" transform="translate(270,160)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;2,2;0,0" dur="2.5s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA202 MIA→CUN green 65% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA202','N813AA','MIA→CUN','ON TIME','142','11:15','34,000 ft','458 kts')" transform="translate(255,216)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-1,2;0,0" dur="2.3s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA302 CUN→DFW green 25% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA302','N806AA','CUN→DFW','ON TIME','136','14:00','35,500 ft','462 kts')" transform="translate(215,205)">
+            <polygon points="0,6 4,-4 -4,-4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;1,-2;0,0" dur="2.8s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA402 ORD→DFW green 90% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA402','N808AA','ORD→DFW','ON TIME','149','09:50','36,000 ft','470 kts')" transform="translate(236,128)">
+            <polygon points="0,6 4,-4 -4,-4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-1,1;0,0" dur="2.2s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA502 ATL→DFW amber 75% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA502','N819AA','ATL→DFW','DELAYED +8','158','10:22','35,000 ft','472 kts')" transform="translate(263,152)">
+            <polygon points="0,6 4,-4 -4,-4" fill="#FFAB00" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;-1,-1;0,0" dur="2.4s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA602 LAX→DFW green 30% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA602','N815AA','LAX→DFW','ON TIME','153','12:45','36,500 ft','479 kts')" transform="translate(147,135)">
+            <polygon points="0,6 4,-4 -4,-4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;2,0;0,0" dur="2.6s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+          <!-- AA702 DEN→MIA green 40% -->
+          <g class="aircraft-icon" onclick="showTooltip(event,'AA702','N804AA','DEN→MIA','ON TIME','145','13:20','37,000 ft','474 kts')" transform="translate(238,152)">
+            <polygon points="0,-6 4,4 -4,4" fill="#00C853" filter="url(#glow)">
+              <animateTransform attributeName="transform" type="translate" values="0,0;2,2;0,0" dur="3s" repeatCount="indefinite"/>
+            </polygon>
+          </g>
+
+        </svg>
+
+        <!-- Aircraft tooltip -->
+        <div id="ac-tooltip">
+          <div class="tt-header" id="tt-flight">AA001 · N812AA</div>
+          <div class="tt-row"><span class="tt-key">ROUTE</span><span class="tt-val" id="tt-route">DFW → MIA</span></div>
+          <div class="tt-row"><span class="tt-key">STATUS</span><span class="tt-val tt-status on-time" id="tt-status">ON TIME</span></div>
+          <div class="tt-row"><span class="tt-key">PASSENGERS</span><span class="tt-val" id="tt-pax">156</span></div>
+          <div class="tt-row"><span class="tt-key">ETA</span><span class="tt-val" id="tt-eta">10:15 CST</span></div>
+          <div class="tt-row"><span class="tt-key">ALTITUDE</span><span class="tt-val" id="tt-alt">35,000 ft</span></div>
+          <div class="tt-row"><span class="tt-key">SPEED</span><span class="tt-val" id="tt-spd">485 kts</span></div>
+          <div style="font-size:9px;color:var(--text-dim);margin-top:6px;text-align:right;">Click anywhere to close</div>
+        </div>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div id="table-view" style="overflow-y:auto;border-bottom:1px solid var(--border);flex:0 0 52%;display:none;">
+        <table class="flights-table" id="flights-tbl">
+          <thead>
+            <tr>
+              <th onclick="sortTable(0)">FLIGHT ↕</th>
+              <th onclick="sortTable(1)">AIRCRAFT ↕</th>
+              <th onclick="sortTable(2)">ROUTE</th>
+              <th onclick="sortTable(3)">DEP ↕</th>
+              <th onclick="sortTable(4)">ARR ↕</th>
+              <th onclick="sortTable(5)">STATUS ↕</th>
+              <th onclick="sortTable(6)">PAX</th>
+              <th>PROGRESS</th>
+            </tr>
+          </thead>
+          <tbody id="flights-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- FLIGHTS SECTION (bottom half) -->
+      <div id="flights-section">
+        <div class="panel-header">
+          <span class="panel-title">ACTIVE FLIGHTS — FULL LIST</span>
+          <span class="panel-badge">18 AIRBORNE</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="flights-table" id="flights-tbl-bottom">
+            <thead>
+              <tr>
+                <th>FLIGHT</th>
+                <th>AIRCRAFT</th>
+                <th>ROUTE</th>
+                <th>DEP</th>
+                <th>ARR</th>
+                <th>STATUS</th>
+                <th>PAX</th>
+                <th style="min-width:120px;">PROGRESS</th>
+              </tr>
+            </thead>
+            <tbody id="flights-tbody-bottom"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div><!-- end center-panel -->
+
+    <!-- RIGHT: AI COPILOT -->
+    <div id="right-panel">
+      <div id="copilot-header">
+        <div class="copilot-indicator"></div>
+        <span class="copilot-title">AERA AI COPILOT</span>
+        <span class="copilot-sub">GPT-OCC v4 · LIVE</span>
+      </div>
+
+      <div id="chat-messages">
+        <div class="msg-bubble ai">
+          <strong>AERA AI Copilot online.</strong> Monitoring 18 active flights, 2,847 passengers airborne. I've detected <em>3 operational anomalies</em> requiring attention. Today's OTP is tracking at 77.8% — below the 85% target. What would you like to address first?
+        </div>
+      </div>
+
+      <div class="typing-indicator" id="typing-indicator">
+        <div class="typing-dots"><span></span><span></span><span></span></div>
+      </div>
+
+      <div id="chip-row">
+        <span class="chip" onclick="sendChip(this)">Recover Today's Schedule</span>
+        <span class="chip" onclick="sendChip(this)">Predict Tomorrow's Delays</span>
+        <span class="chip" onclick="sendChip(this)">Optimize Aircraft Utilization</span>
+        <span class="chip" onclick="sendChip(this)">Identify Revenue Risks</span>
+        <span class="chip" onclick="sendChip(this)">Generate Recovery Plan</span>
+        <span class="chip" onclick="sendChip(this)">Explain Delay Drivers</span>
+      </div>
+
+      <div id="chat-input-row">
+        <input id="chat-input" type="text" placeholder="Ask AERA AI anything..." onkeydown="if(event.key==='Enter')sendMessage()"/>
+        <button id="send-btn" onclick="sendMessage()">SEND</button>
+      </div>
+    </div>
+
+  </div><!-- end main-cols -->
+
+  <!-- KPI BAR -->
+  <div id="kpi-bar">
+    <div class="kpi-card">
+      <div class="kpi-label">DAILY REVENUE</div>
+      <div class="kpi-value" id="kpi-revenue">$1,247,890</div>
+      <div class="kpi-delta up">▲ +3.2% vs yesterday</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">LOAD FACTOR TODAY</div>
+      <div class="kpi-value">82.4%</div>
+      <div class="kpi-delta warn">Target: 84.0% — 1.6pts below</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">ON-TIME PERFORMANCE</div>
+      <div class="kpi-value amber">77.8%</div>
+      <div class="kpi-delta warn">Target: 85.0% — BELOW ⚠</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">FUEL EFFICIENCY</div>
+      <div class="kpi-value">94.2%</div>
+      <div class="kpi-delta up">▲ vs plan · Excellent</div>
+    </div>
+  </div>
+
+</div><!-- end app -->
+
+<!-- EMERGENCY MODAL -->
+<div id="emergency-modal">
+  <div class="modal-box">
+    <div class="modal-title">⚠ EMERGENCY PROTOCOL ACTIVATION</div>
+    <div class="modal-sub">Select the applicable emergency protocol. All actions are logged and transmitted to relevant stakeholders.</div>
+    <ul class="modal-protocol-list">
+      <li><span class="proto-icon">✈</span> Aircraft Emergency — Declare Mayday / Pan-Pan</li>
+      <li><span class="proto-icon">🌩</span> Severe Weather Diversion Protocol</li>
+      <li><span class="proto-icon">🔥</span> Airport Emergency (Evacuation / Ground Stop)</li>
+      <li><span class="proto-icon">⚕</span> Medical Emergency — Coordinate Medical Response</li>
+      <li><span class="proto-icon">🔒</span> Security Threat — Notify TSA / Law Enforcement</li>
+      <li><span class="proto-icon">📡</span> Communications Failure — Backup Protocol</li>
+    </ul>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeEmergency()">CANCEL</button>
+      <button class="modal-activate" onclick="alert('Emergency protocol activated. Relevant teams notified.');closeEmergency()">ACTIVATE PROTOCOL</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────
+const FLIGHTS = [
+  {num:'AA001',ac:'N812AA',route:'DFW→MIA',dep:'06:30',arr:'10:15',status:'ON TIME',pax:156,pct:80,cls:'on-time'},
+  {num:'AA002',ac:'N805AA',route:'DFW→DEN',dep:'07:15',arr:'08:45',status:'ON TIME',pax:148,pct:40,cls:'on-time'},
+  {num:'AA003',ac:'N818AA',route:'DFW→LAX',dep:'08:00',arr:'09:45',status:'DELAYED +23',pax:162,pct:20,cls:'delayed'},
+  {num:'AA004',ac:'N821AA',route:'DFW→CUN',dep:'08:30',arr:'12:00',status:'ON TIME',pax:178,pct:30,cls:'on-time'},
+  {num:'AA101',ac:'N803AA',route:'MIA→DFW',dep:'06:00',arr:'09:30',status:'ON TIME',pax:144,pct:85,cls:'on-time'},
+  {num:'AA201',ac:'N810AA',route:'DEN→DFW',dep:'07:00',arr:'09:30',status:'ON TIME',pax:138,pct:60,cls:'on-time'},
+  {num:'AA301',ac:'N814AA',route:'DFW→JFK',dep:'08:00',arr:'12:00',status:'DELAYED +15',pax:172,pct:55,cls:'delayed'},
+  {num:'AA401',ac:'N816AA',route:'DFW→ORD',dep:'07:30',arr:'10:05',status:'ON TIME',pax:155,pct:70,cls:'on-time'},
+  {num:'AA501',ac:'N820AA',route:'DFW→BOS',dep:'09:00',arr:'13:30',status:'ON TIME',pax:168,pct:45,cls:'on-time'},
+  {num:'AA601',ac:'N817AA',route:'DFW→ATL',dep:'08:45',arr:'10:45',status:'ON TIME',pax:152,pct:35,cls:'on-time'},
+  {num:'AA701',ac:'N811AA',route:'DFW→SFO',dep:'08:00',arr:'10:00',status:'DIVERTED',pax:164,pct:15,cls:'diverted'},
+  {num:'AA102',ac:'N809AA',route:'DFW→MIA',dep:'10:00',arr:'13:30',status:'ON TIME',pax:160,pct:50,cls:'on-time'},
+  {num:'AA202',ac:'N813AA',route:'MIA→CUN',dep:'08:30',arr:'10:15',status:'ON TIME',pax:142,pct:65,cls:'on-time'},
+  {num:'AA302',ac:'N806AA',route:'CUN→DFW',dep:'11:00',arr:'13:30',status:'ON TIME',pax:136,pct:25,cls:'on-time'},
+  {num:'AA402',ac:'N808AA',route:'ORD→DFW',dep:'07:00',arr:'09:30',status:'ON TIME',pax:149,pct:90,cls:'on-time'},
+  {num:'AA502',ac:'N819AA',route:'ATL→DFW',dep:'08:00',arr:'10:05',status:'DELAYED +8',pax:158,pct:75,cls:'delayed'},
+  {num:'AA602',ac:'N815AA',route:'LAX→DFW',dep:'09:00',arr:'13:00',status:'ON TIME',pax:153,pct:30,cls:'on-time'},
+  {num:'AA702',ac:'N804AA',route:'DEN→MIA',dep:'09:30',arr:'14:00',status:'ON TIME',pax:145,pct:40,cls:'on-time'},
+];
+
+const ALERTS = [
+  {level:'critical',icon:'🔴',msg:'AA003 DFW→LAX weather deviation +23 min',time:'2 min ago'},
+  {level:'warning', icon:'🟡',msg:'N808AA hydraulic pressure monitoring alert',time:'5 min ago'},
+  {level:'warning', icon:'🟡',msg:'DFW Gate B22 jetbridge maintenance required',time:'8 min ago'},
+  {level:'info',    icon:'🟢',msg:'AA101 MIA→DFW landed early −8 min',time:'12 min ago'},
+  {level:'info',    icon:'🟢',msg:'Crew swap completed AA201 Denver hub',time:'15 min ago'},
+  {level:'critical',icon:'🔴',msg:'Severe weather cell tracking toward DFW',time:'20 min ago'},
+  {level:'warning', icon:'🟡',msg:'AA301 holding pattern JFK — ATC restriction',time:'24 min ago'},
+  {level:'info',    icon:'🟢',msg:'N821AA fuel uplift complete DFW Ramp B',time:'28 min ago'},
+  {level:'critical',icon:'🔴',msg:'AA701 DFW→SFO diversion initiated to PHX',time:'31 min ago'},
+  {level:'warning', icon:'🟡',msg:'Crew duty limit alert: Capt. Rodriguez +10hr',time:'35 min ago'},
+  {level:'info',    icon:'🟢',msg:'AA201 pushback complete — on schedule',time:'38 min ago'},
+  {level:'info',    icon:'🟢',msg:'ATIS updated DFW: winds 270@18kts, OVC025',time:'41 min ago'},
+  {level:'warning', icon:'🟡',msg:'Gate conflict B14/B16 DFW — ground ops alerted',time:'45 min ago'},
+  {level:'info',    icon:'🟢',msg:'N804AA cleared maintenance — return to service',time:'48 min ago'},
+  {level:'critical',icon:'🔴',msg:'SIGMET active: convective activity W of DFW',time:'52 min ago'},
+  {level:'info',    icon:'🟢',msg:'Revenue milestone: $1.2M daily target exceeded',time:'55 min ago'},
+  {level:'warning', icon:'🟡',msg:'AA502 ATL→DFW minor delay +8 — baggage conn.',time:'58 min ago'},
+  {level:'info',    icon:'🟢',msg:'Reserve crew activation: DHR1492 standby DFW',time:'62 min ago'},
+  {level:'warning', icon:'🟡',msg:'N816AA tire wear advisory — check at next gate',time:'66 min ago'},
+  {level:'info',    icon:'🟢',msg:'DFW-MIA corridor load factor: 89% — strong',time:'70 min ago'},
+];
+
+// ─── TICKER ─────────────────────────────────────────────
+const tickerItems = [
+  {label:'FLIGHTS ACTIVE',val:'18',cls:'green',dot:'green'},
+  {label:'ON-TIME',val:'14',cls:'green'},
+  {label:'DELAYED',val:'3',cls:'amber'},
+  {label:'DIVERTED',val:'1',cls:'red'},
+  {label:'PAX AIRBORNE',val:'2,847',cls:'green'},
+  {label:'REVENUE TODAY',val:'$1,247,890',cls:'green'},
+  {label:'OTP',val:'77.8%',cls:'amber'},
+  {label:'WEATHER ALERTS',val:'2',cls:'amber'},
+  {label:'MAINT ALERTS',val:'1',cls:'amber'},
+  {label:'CREW ALERTS',val:'0',cls:'green'},
+];
+
+function buildTicker() {
+  const track = document.getElementById('ticker-track');
+  let html = '';
+  // duplicate for seamless loop
+  for (let pass = 0; pass < 2; pass++) {
+    tickerItems.forEach(item => {
+      html += `<div class="ticker-item">`;
+      if (item.dot) html += `<span class="pulse-dot ${item.dot}"></span>`;
+      html += `<span class="label">${item.label}:</span>`;
+      html += `<span class="val ${item.cls}">${item.val}</span>`;
+      html += `<span style="color:rgba(0,212,255,0.2);margin-left:8px;">|</span>`;
+      html += `</div>`;
+    });
+  }
+  track.innerHTML = html;
+}
+buildTicker();
+
+// ─── CLOCK ──────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  const s = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('live-clock').textContent = `LIVE FEED — ${h}:${m}:${s} LOCAL`;
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ─── SIDEBAR ────────────────────────────────────────────
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const app = document.getElementById('app');
+  sb.classList.toggle('collapsed');
+  app.classList.toggle('sidebar-collapsed');
+}
+
+// ─── VIEW TOGGLE ────────────────────────────────────────
+let weatherOn = false;
+function setView(v) {
+  const mapView = document.getElementById('map-view');
+  const tableView = document.getElementById('table-view');
+  const btnMap = document.getElementById('btn-map');
+  const btnTable = document.getElementById('btn-table');
+  if (v === 'map') {
+    mapView.style.display = 'block';
+    tableView.style.display = 'none';
+    btnMap.classList.add('active');
+    btnTable.classList.remove('active');
+  } else {
+    mapView.style.display = 'none';
+    tableView.style.display = 'block';
+    btnMap.classList.remove('active');
+    btnTable.classList.add('active');
+    renderTableView();
+  }
+}
+
+function toggleWeather() {
+  weatherOn = !weatherOn;
+  const overlay = document.getElementById('weather-overlay');
+  const btn = document.getElementById('weather-btn');
+  if (weatherOn) {
+    overlay.style.display = 'block';
+    btn.classList.add('active');
+    btn.textContent = '☁ WEATHER OVERLAY: ON';
+  } else {
+    overlay.style.display = 'none';
+    btn.classList.remove('active');
+    btn.textContent = '☁ WEATHER OVERLAY: OFF';
+  }
+}
+
+// ─── FLIGHTS TABLE ──────────────────────────────────────
+function progressColor(cls) {
+  if (cls === 'delayed') return 'amber';
+  if (cls === 'diverted') return 'red';
+  return 'green';
+}
+
+function renderFlightsBottom() {
+  const tbody = document.getElementById('flights-tbody-bottom');
+  tbody.innerHTML = FLIGHTS.map(f => `
+    <tr class="${f.cls}">
+      <td><span class="flight-num">${f.num}</span></td>
+      <td><span class="aircraft-id">${f.ac}</span></td>
+      <td><span class="route-cell">${f.route}</span></td>
+      <td><span class="time-cell">${f.dep}</span></td>
+      <td><span class="time-cell">${f.arr}</span></td>
+      <td><span class="status-badge ${f.cls}">${f.status}</span></td>
+      <td><span class="pax-cell">${f.pax}</span></td>
+      <td>
+        <div class="progress-wrap">
+          <div class="prog-bar-bg"><div class="prog-bar-fill ${progressColor(f.cls)}" style="width:${f.pct}%"></div></div>
+          <span class="prog-pct">${f.pct}%</span>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function renderTableView() {
+  const tbody = document.getElementById('flights-tbody');
+  tbody.innerHTML = FLIGHTS.map(f => `
+    <tr class="${f.cls}">
+      <td><span class="flight-num">${f.num}</span></td>
+      <td><span class="aircraft-id">${f.ac}</span></td>
+      <td><span class="route-cell">${f.route}</span></td>
+      <td><span class="time-cell">${f.dep}</span></td>
+      <td><span class="time-cell">${f.arr}</span></td>
+      <td><span class="status-badge ${f.cls}">${f.status}</span></td>
+      <td><span class="pax-cell">${f.pax}</span></td>
+      <td>
+        <div class="progress-wrap">
+          <div class="prog-bar-bg"><div class="prog-bar-fill ${progressColor(f.cls)}" style="width:${f.pct}%"></div></div>
+          <span class="prog-pct">${f.pct}%</span>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+}
+
+renderFlightsBottom();
+
+// Sort stub
+function sortTable(col) { /* basic sort on FLIGHTS array — future impl */ }
+
+// ─── ALERTS FEED ────────────────────────────────────────
+let alertOffset = 0;
+function renderAlerts() {
+  const container = document.getElementById('alerts-scroll');
+  const visible = [...ALERTS, ...ALERTS].slice(alertOffset, alertOffset + 10);
+  container.innerHTML = visible.map(a => `
+    <div class="alert-item ${a.level}">
+      <span class="alert-icon">${a.icon}</span>
+      <div class="alert-body">
+        <div class="alert-msg">${a.msg}</div>
+        <div class="alert-time">${a.time}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderAlerts();
+setInterval(() => {
+  alertOffset = (alertOffset + 1) % ALERTS.length;
+  renderAlerts();
+  const badge = document.getElementById('alert-count');
+  const counts = [6,7,5,8,6,7];
+  badge.textContent = counts[alertOffset % counts.length];
+}, 5000);
+
+// ─── TOOLTIP ────────────────────────────────────────────
+function showTooltip(evt, flight, ac, route, status, pax, eta, alt, spd) {
+  const tip = document.getElementById('ac-tooltip');
+  document.getElementById('tt-flight').textContent = `${flight} · ${ac}`;
+  document.getElementById('tt-route').textContent = route;
+  const statEl = document.getElementById('tt-status');
+  statEl.textContent = status;
+  statEl.className = 'tt-val tt-status ' + (status.includes('DELAY') ? 'delayed' : status === 'DIVERTED' ? 'diverted' : 'on-time');
+  document.getElementById('tt-pax').textContent = pax;
+  document.getElementById('tt-eta').textContent = eta;
+  document.getElementById('tt-alt').textContent = alt;
+  document.getElementById('tt-spd').textContent = spd;
+
+  const rect = document.getElementById('map-view').getBoundingClientRect();
+  let x = evt.clientX - rect.left + 10;
+  let y = evt.clientY - rect.top + 10;
+  if (x + 220 > rect.width) x -= 240;
+  if (y + 180 > rect.height) y -= 190;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+  tip.style.display = 'block';
+  evt.stopPropagation();
+}
+
+document.getElementById('map-view').addEventListener('click', () => {
+  document.getElementById('ac-tooltip').style.display = 'none';
+});
+
+// ─── AI COPILOT ─────────────────────────────────────────
+const AI_RESPONSES = {
+  'recover today\'s schedule': `<strong>Schedule Recovery Analysis</strong><br><br>Current disruption: AA003 DFW→LAX delayed 23 minutes due to ATC hold at DFW. Impact cascade:<br><br>• AA003 downstream: N818AA repositioning at LAX delayed — affects AA312 LAX→DFW (19:30 departure)<br>• Crew duty: Capt. Rodriguez approaching 10hr duty limit at 22:15 — within compliance window<br><br><strong>Recommended Actions:</strong><br>1. Request priority taxi clearance for AA003 (potential recovery: 8-12 min)<br>2. Pre-position ground crew at LAX Gate 14 for fast-turn<br>3. Notify 12 connecting passengers on AA312 (rebooking options loaded)<br><br>Estimated recovery: <em>Full schedule normalization by 16:30 CST</em><br>Revenue at risk: $14,200 | Recovery probability: 87%`,
+
+  'predict tomorrow\'s delays': `<strong>Tomorrow's Delay Forecast — May 31, 2026</strong><br><br>High probability delay events:<br><br>🔴 DFW morning bank (06:00-09:00): 65% chance of ground delays due to forecasted thunderstorm complex. Expected impact: 8-14 flights, avg delay 35 minutes.<br><br>🟡 MIA afternoon (14:00-17:00): 40% chance of convective activity. 3-5 flights at risk.<br><br><strong>Proactive Recommendations:</strong><br>1. Pre-position 4 reserve crews at DFW tonight<br>2. Move N815AA fuel load to full for alternate fuel contingency<br>3. Notify corporate travel accounts of morning risk<br><br>Expected total passenger impact: 1,200-1,800<br>Revenue exposure: $89,000-$134,000`,
+
+  'optimize aircraft utilization': `<strong>Fleet Utilization Analysis — Current Day</strong><br><br>Utilization: 18/25 aircraft active (72%) — target 85%<br><br>Underutilized assets:<br>• N807AA: AOG at DEN since 14:00 (tire change complete 16:30) — can reenter service<br>• N815AA: Parked MIA, available 17:00<br>• N819AA: Light maintenance complete, ready 15:45 DFW<br><br><strong>Optimization Opportunity:</strong><br>Add supplemental DFW→MIA 18:00 departure using N819AA<br>• Load factor forecast: 78% (124 pax)<br>• Revenue potential: $23,400<br>• Crew available: Reserve crew DHR1492<br><br>Approve to add flight?<div class="action-btn-row"><button class="action-btn approve">APPROVE</button><button class="action-btn review">REVIEW</button><button class="action-btn dismiss">DISMISS</button></div>`,
+
+  'identify revenue risks': `<strong>Revenue Risk Analysis — Current Snapshot</strong><br><br>🔴 <em>High Risk</em>: AA701 diversion to PHX — 164 passengers require reaccommodation. Estimated revenue exposure: $28,400. Connecting itineraries: 31 passengers affected downstream.<br><br>🟡 <em>Medium Risk</em>: AA003/AA301 delays driving 22 potential missed connections at DFW. Reprotection cost estimate: $8,200.<br><br>🟡 <em>Medium Risk</em>: Tomorrow's DFW weather could trigger up to $134K revenue impact if not mitigated tonight.<br><br>✅ <em>Bright Spot</em>: DFW-MIA corridor running 89% load factor — above plan. Consider inventory reopen on AA102 18:00 departure.<br><br>Net revenue risk today: <em>$36,600–$52,000</em><br>Mitigation potential (AI-assisted): 60-70%`,
+
+  'generate recovery plan': `<strong>Operational Recovery Plan — Active</strong><br><br>Priority 1 — AA701 Diversion (CRITICAL):<br>• PHX ground handling confirmed — ETA +22 min<br>• 31 connecting passengers rebooked on next available service<br>• Hotel block reserved PHX: 18 passengers requiring overnight<br><br>Priority 2 — DFW Weather / Delay Cascade:<br>• Gates B14 & B22 cleared for expedited turns<br>• 2 fuel trucks pre-positioned for rapid departure push<br>• ATC coordination initiated for priority departure sequencing<br><br>Priority 3 — Tomorrow Prep:<br>• Reserve crew activation order: DHR1492, DHR1507<br>• Ops team briefing scheduled: 20:00 CST<br><br>Estimated full recovery: <em>16:30 CST today</em><br>Confidence: 84%`,
+
+  'explain delay drivers': `<strong>Delay Driver Analysis — Today</strong><br><br>Root cause breakdown (3 delayed flights, 1 diversion):<br><br>🌩 <em>Weather (primary)</em>: 67% of delay minutes — Convective activity W of DFW caused ATC ground delay program 07:20-09:45 CST<br><br>🛫 <em>ATC / Airspace</em>: 21% — JFK TRACON restrictions contributing to AA301 hold<br><br>⚙️ <em>Maintenance</em>: 12% — N818AA minor snag at DFW Ramp C added 7 min (absorbed into ATC delay)<br><br>Network propagation: <em>Weather → 1 delay → cascade to 2 more flights</em><br><br>vs. Yesterday: Weather was clear — delays driven by crew positioning (3 flights, avg 12 min). Today's delay minutes: 46 total vs. 36 yesterday (+28%)`,
+};
+
+function getAIResponse(msg) {
+  const key = msg.toLowerCase().trim();
+  for (const [trigger, response] of Object.entries(AI_RESPONSES)) {
+    if (key.includes(trigger) || trigger.includes(key.substring(0,10))) {
+      return response;
+    }
+  }
+  return `<strong>Analyzing operational data...</strong><br><br>I've reviewed current flight operations, crew positioning, weather data, and maintenance status for your query: "<em>${msg}</em>"<br><br>• Current network status: 14 on-time / 3 delayed / 1 diverted of 18 active flights<br>• Primary risk vector: Weather (DFW corridor, HIGH severity)<br>• Crew positioning nominal — one duty-limit advisory active<br>• Revenue tracking $1.2M+ for the day (+3.2% vs plan)<br><br>Recommend prioritizing the DFW weather recovery actions and the AA701 passenger reaccommodation. Shall I draft specific action items?`;
+}
+
+function appendMessage(content, isUser) {
+  const chat = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg-bubble ' + (isUser ? 'user' : 'ai');
+  div.innerHTML = content;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if (!msg) return;
+  input.value = '';
+  appendMessage(msg, true);
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    appendMessage(getAIResponse(msg), false);
+  }, 1500);
+}
+
+function sendChip(el) {
+  const msg = el.textContent;
+  appendMessage(msg, true);
+  showTyping();
+  setTimeout(() => {
+    hideTyping();
+    appendMessage(getAIResponse(msg), false);
+  }, 1500);
+}
+
+function showTyping() {
+  const t = document.getElementById('typing-indicator');
+  const chat = document.getElementById('chat-messages');
+  t.style.display = 'block';
+  chat.appendChild(t);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function hideTyping() {
+  const t = document.getElementById('typing-indicator');
+  t.style.display = 'none';
+  document.getElementById('chip-row').after(t);
+}
+
+// ─── KPI REVENUE TICKER ──────────────────────────────────
+let revenue = 1247890;
+function tickRevenue() {
+  revenue += Math.floor(Math.random() * 201) + 200;
+  document.getElementById('kpi-revenue').textContent = '$' + revenue.toLocaleString();
+}
+setInterval(tickRevenue, 10000);
+
+// ─── EMERGENCY MODAL ─────────────────────────────────────
+function openEmergency() {
+  document.getElementById('emergency-modal').classList.add('open');
+}
+function closeEmergency() {
+  document.getElementById('emergency-modal').classList.remove('open');
+}
+document.getElementById('emergency-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeEmergency();
+});
+
+// ─── INIT ────────────────────────────────────────────────
+// Ensure map view visible by default
+document.getElementById('map-view').style.display = 'block';
+document.getElementById('table-view').style.display = 'none';
+</script>
+</body>
+</html>

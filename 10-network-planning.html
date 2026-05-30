@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Network Planning & Strategy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --error: #FF5252;
+  --bg: #0F172A;
+  --bg2: #1E293B;
+  --bg3: #263548;
+  --card: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.08);
+  --card-hover: rgba(255,255,255,0.07);
+  --text: #F1F5F9;
+  --text-muted: #94A3B8;
+  --text-dim: #64748B;
+  --sidebar-width: 220px;
+  --header-height: 70px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; line-height: 1.5; height: 100%; overflow-x: hidden; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--secondary); }
+
+/* SIDEBAR */
+#sidebar {
+  position: fixed; left: 0; top: 0; bottom: 0;
+  width: var(--sidebar-width);
+  background: #0A1628;
+  border-right: 1px solid var(--card-border);
+  display: flex; flex-direction: column;
+  z-index: 100; overflow-y: auto;
+  transition: transform 0.3s;
+}
+#sidebar.collapsed { transform: translateX(calc(-1 * var(--sidebar-width) + 36px)); }
+.sidebar-logo { padding: 18px 16px 14px; border-bottom: 1px solid var(--card-border); flex-shrink: 0; }
+.sidebar-logo .brand { font-size: 16px; font-weight: 800; letter-spacing: 0.12em; color: var(--accent); line-height: 1.2; }
+.sidebar-logo .brand-sub { font-size: 9px; font-weight: 500; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; margin-top: 2px; }
+.sidebar-toggle { position: absolute; right: -14px; top: 22px; width: 28px; height: 28px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--card-border); display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 101; }
+.sidebar-toggle svg { transition: transform 0.3s; }
+#sidebar.collapsed .sidebar-toggle svg { transform: rotate(180deg); }
+.sidebar-section-label { padding: 14px 16px 6px; font-size: 9px; font-weight: 700; letter-spacing: 0.18em; color: var(--text-dim); text-transform: uppercase; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 7px 16px; text-decoration: none; color: var(--text-muted); font-size: 11.5px; font-weight: 500; transition: all 0.15s; border-left: 2px solid transparent; cursor: pointer; }
+.nav-item:hover { background: var(--card); color: var(--text); border-left-color: var(--secondary); }
+.nav-item.active { background: rgba(0,212,255,0.08); color: var(--accent); border-left-color: var(--accent); font-weight: 600; }
+.nav-item .nav-num { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--text-dim); min-width: 18px; }
+.nav-item.active .nav-num { color: var(--accent); opacity: 0.7; }
+.nav-item .nav-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+.nav-item.active .nav-dot { background: var(--accent); }
+
+/* MAIN */
+#main { margin-left: var(--sidebar-width); min-height: 100vh; display: flex; flex-direction: column; transition: margin-left 0.3s; }
+#main.expanded { margin-left: 36px; }
+
+/* HEADER */
+#header {
+  position: sticky; top: 0; z-index: 90;
+  background: rgba(15,23,42,0.95);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--card-border);
+  height: var(--header-height);
+  display: flex; align-items: center; padding: 0 24px; gap: 16px;
+}
+.header-title { flex: 1; }
+.header-title h1 { font-size: 15px; font-weight: 800; letter-spacing: 0.08em; color: var(--text); }
+.header-title .header-sub { font-size: 10px; color: var(--text-dim); letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; margin-top: 1px; }
+.header-badge { background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.25); border-radius: 6px; padding: 4px 10px; font-size: 10px; color: var(--accent); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+.mode-switcher { display: flex; gap: 4px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; padding: 4px; }
+.mode-btn { padding: 5px 14px; border: none; border-radius: 5px; background: transparent; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; cursor: pointer; transition: all 0.18s; }
+.mode-btn.active { background: var(--secondary); color: white; }
+.mode-btn:hover:not(.active) { background: rgba(255,255,255,0.06); color: var(--text); }
+.header-user { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: var(--card); border: 1px solid var(--card-border); border-radius: 8px; }
+.user-avatar { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, var(--secondary), var(--accent)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 11px; color: white; flex-shrink: 0; }
+.user-info .user-name { font-weight: 600; font-size: 12px; }
+.user-info .user-role { font-size: 10px; color: var(--text-dim); }
+
+/* CONTENT */
+#content { padding: 20px 24px 48px; display: flex; flex-direction: column; gap: 24px; }
+
+/* SECTION */
+.section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; color: var(--text-dim); text-transform: uppercase; white-space: nowrap; }
+.section-line { flex: 1; height: 1px; background: var(--card-border); }
+.section-badge { background: rgba(0,119,182,0.15); border: 1px solid rgba(0,119,182,0.3); border-radius: 4px; padding: 2px 8px; font-size: 9px; font-family: 'JetBrains Mono', monospace; color: var(--secondary); letter-spacing: 0.05em; }
+
+/* CARDS */
+.glass-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; transition: border-color 0.2s; }
+.glass-card:hover { border-color: rgba(255,255,255,0.14); }
+
+/* STAT CARDS */
+.stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.stat-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px 16px; }
+.stat-label { font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px; }
+.stat-value { font-size: 22px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--text); line-height: 1; }
+.stat-value.accent { color: var(--accent); }
+.stat-value.success { color: var(--success); }
+.stat-value.warning { color: var(--warning); }
+.stat-sub { font-size: 10px; color: var(--text-dim); margin-top: 5px; }
+.stat-delta { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 600; padding: 2px 6px; border-radius: 4px; margin-top: 4px; }
+.stat-delta.up { background: rgba(0,200,83,0.15); color: var(--success); }
+.stat-delta.down { background: rgba(255,82,82,0.15); color: var(--error); }
+
+/* MAP SECTION */
+.map-container { position: relative; background: #060F1E; border: 1px solid var(--card-border); border-radius: 12px; overflow: hidden; }
+.map-legend { position: absolute; bottom: 16px; left: 16px; background: rgba(10,22,40,0.92); border: 1px solid var(--card-border); border-radius: 8px; padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; }
+.legend-item { display: flex; align-items: center; gap: 8px; font-size: 10px; color: var(--text-muted); }
+.legend-line { width: 28px; height: 2px; border-radius: 1px; }
+.legend-line.thick { height: 4px; }
+.legend-line.dashed { background: repeating-linear-gradient(to right, var(--warning) 0, var(--warning) 5px, transparent 5px, transparent 9px); height: 2px; }
+.map-controls { position: absolute; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 6px; }
+.map-ctrl-btn { width: 30px; height: 30px; background: rgba(10,22,40,0.9); border: 1px solid var(--card-border); border-radius: 6px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-muted); font-size: 15px; font-weight: 600; transition: all 0.15s; }
+.map-ctrl-btn:hover { background: var(--card-hover); color: var(--text); border-color: rgba(255,255,255,0.2); }
+
+/* ROUTE DETAIL PANEL */
+#route-detail { display: none; background: var(--card); border: 1px solid rgba(0,212,255,0.25); border-radius: 10px; padding: 16px 20px; margin-top: 12px; }
+#route-detail.visible { display: block; }
+.detail-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 12px; }
+.detail-metric { text-align: center; }
+.detail-metric .dm-val { font-size: 16px; font-weight: 700; font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+.detail-metric .dm-label { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+.detail-header { display: flex; align-items: center; justify-content: space-between; }
+.detail-route-name { font-size: 14px; font-weight: 700; color: var(--text); letter-spacing: 0.04em; }
+.close-btn { background: none; border: none; color: var(--text-dim); cursor: pointer; font-size: 16px; line-height: 1; }
+.close-btn:hover { color: var(--text); }
+.detail-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.tag { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.tag.cyan { background: rgba(0,212,255,0.12); color: var(--accent); border: 1px solid rgba(0,212,255,0.2); }
+.tag.green { background: rgba(0,200,83,0.12); color: var(--success); border: 1px solid rgba(0,200,83,0.2); }
+.tag.amber { background: rgba(255,171,0,0.12); color: var(--warning); border: 1px solid rgba(255,171,0,0.2); }
+.tag.red { background: rgba(255,82,82,0.12); color: var(--error); border: 1px solid rgba(255,82,82,0.2); }
+.tag.blue { background: rgba(0,119,182,0.15); color: #5BC0EB; border: 1px solid rgba(0,119,182,0.3); }
+
+/* CHARTS */
+.charts-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.chart-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 16px; }
+.chart-title { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase; margin-bottom: 4px; }
+.chart-sub { font-size: 10px; color: var(--text-dim); margin-bottom: 14px; }
+
+/* SCENARIO BUILDER */
+.scenario-form { background: var(--card); border: 1px solid var(--card-border); border-radius: 12px; padding: 20px; }
+.form-grid { display: grid; grid-template-columns: repeat(5, 1fr) auto; gap: 12px; align-items: end; }
+.form-group label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.08em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 6px; }
+.form-group select, .form-group input { width: 100%; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border); border-radius: 7px; padding: 7px 10px; color: var(--text); font-family: 'Inter', sans-serif; font-size: 12px; outline: none; transition: border-color 0.15s; }
+.form-group select:focus, .form-group input:focus { border-color: rgba(0,212,255,0.4); }
+.form-group select option { background: #1E293B; }
+.btn-analyze { padding: 8px 20px; background: var(--secondary); border: none; border-radius: 7px; color: white; font-size: 12px; font-weight: 700; letter-spacing: 0.05em; cursor: pointer; transition: all 0.18s; white-space: nowrap; }
+.btn-analyze:hover { background: #0091CC; }
+
+/* ANALYSIS RESULT */
+#analysis-result { display: none; margin-top: 16px; background: rgba(0,7,20,0.6); border: 1px solid rgba(0,212,255,0.2); border-radius: 12px; padding: 20px; }
+#analysis-result.visible { display: block; }
+.result-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+.result-route { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono', monospace; color: var(--accent); letter-spacing: 0.06em; }
+.result-recommendation { display: flex; align-items: center; gap: 8px; background: rgba(0,200,83,0.12); border: 1px solid rgba(0,200,83,0.25); border-radius: 8px; padding: 8px 14px; }
+.result-recommendation .rec-text { font-size: 12px; font-weight: 700; color: var(--success); }
+.result-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+.result-block { background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); border-radius: 8px; padding: 14px; }
+.result-block-title { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; color: var(--text-dim); text-transform: uppercase; margin-bottom: 10px; }
+.proj-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 12px; }
+.proj-row:last-child { border-bottom: none; }
+.proj-year { color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+.proj-margin { font-weight: 700; }
+.risk-row { display: flex; justify-content: space-between; align-items: center; padding: 4px 0; font-size: 11px; }
+.risk-label { color: var(--text-dim); }
+.risk-value { color: var(--text); font-weight: 500; }
+.mono { font-family: 'JetBrains Mono', monospace; }
+
+/* FLEET TABLE */
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th { padding: 9px 12px; text-align: left; font-size: 9px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-dim); text-transform: uppercase; border-bottom: 1px solid var(--card-border); white-space: nowrap; }
+.data-table td { padding: 11px 12px; font-size: 12px; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--text-muted); vertical-align: middle; }
+.data-table tr:last-child td { border-bottom: none; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+.data-table td.highlight { color: var(--text); font-weight: 600; }
+.data-table td.mono { font-family: 'JetBrains Mono', monospace; }
+.decision-badge { display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 10px; font-weight: 700; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
+.decision-badge.maintain { background: rgba(0,200,83,0.12); color: var(--success); border: 1px solid rgba(0,200,83,0.25); }
+.decision-badge.order { background: rgba(255,171,0,0.12); color: var(--warning); border: 1px solid rgba(255,171,0,0.25); }
+.decision-badge.plan { background: rgba(0,119,182,0.15); color: #5BC0EB; border: 1px solid rgba(0,119,182,0.3); }
+.gap-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.gap-badge.zero { color: var(--success); }
+.gap-badge.neg { color: var(--error); }
+.gap-badge.tbd { color: var(--text-dim); }
+
+/* FLEET OPTIONS */
+.fleet-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 16px; }
+.fleet-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; }
+.fleet-card.featured { border-color: rgba(0,212,255,0.3); }
+.fleet-type { font-size: 15px; font-weight: 800; color: var(--text); letter-spacing: 0.04em; margin-bottom: 6px; }
+.fleet-badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 700; margin-bottom: 10px; }
+.fleet-badge.neo { background: rgba(0,212,255,0.12); color: var(--accent); }
+.fleet-badge.xlr { background: rgba(255,171,0,0.12); color: var(--warning); }
+.fleet-spec { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 11px; }
+.fleet-spec:last-child { border-bottom: none; }
+.fleet-spec-label { color: var(--text-dim); }
+.fleet-spec-value { color: var(--text); font-weight: 600; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+
+/* AIRPORT TABLE */
+.sortable th { cursor: pointer; user-select: none; }
+.sortable th:hover { color: var(--text-muted); }
+.sort-arrow { font-size: 8px; margin-left: 3px; opacity: 0.5; }
+.fit-badge { font-size: 11px; }
+
+/* PARTNERSHIP */
+.partner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.partner-card { background: var(--card); border: 1px solid var(--card-border); border-radius: 10px; padding: 16px; }
+.partner-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.partner-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 11px; }
+.partner-item:last-child { border-bottom: none; }
+.partner-name { color: var(--text); font-weight: 600; }
+.partner-desc { color: var(--text-dim); font-size: 10px; }
+.partner-status { padding: 2px 8px; border-radius: 4px; font-size: 9px; font-weight: 700; }
+.partner-status.active { background: rgba(0,200,83,0.12); color: var(--success); }
+.partner-status.proposed { background: rgba(255,171,0,0.12); color: var(--warning); }
+.partner-status.planned { background: rgba(0,119,182,0.15); color: #5BC0EB; }
+.alliance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+.alliance-card { background: rgba(255,255,255,0.03); border: 1px solid var(--card-border); border-radius: 8px; padding: 12px; text-align: center; }
+.alliance-name { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+.alliance-score { font-size: 20px; font-weight: 800; font-family: 'JetBrains Mono', monospace; margin-bottom: 4px; }
+.alliance-desc { font-size: 10px; color: var(--text-dim); }
+.alliance-card.recommended { border-color: rgba(0,200,83,0.3); }
+.alliance-card.recommended .alliance-score { color: var(--success); }
+
+/* HEATMAP */
+.heatmap-container { overflow-x: auto; }
+.heatmap-table { border-collapse: collapse; font-size: 10px; min-width: 700px; }
+.heatmap-table th { padding: 5px 8px; color: var(--text-dim); font-weight: 600; font-size: 9px; letter-spacing: 0.05em; text-align: center; }
+.heatmap-table td { padding: 4px 6px; text-align: center; border-radius: 3px; font-size: 10px; font-family: 'JetBrains Mono', monospace; }
+.hm-route { text-align: left !important; padding: 4px 10px 4px 0 !important; color: var(--text-muted); font-size: 10px; white-space: nowrap; }
+
+/* BUTTONS */
+.btn-add { padding: 7px 16px; background: rgba(0,200,83,0.12); border: 1px solid rgba(0,200,83,0.3); border-radius: 7px; color: var(--success); font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.15s; }
+.btn-add:hover { background: rgba(0,200,83,0.2); }
+.btn-propose { padding: 8px 20px; background: rgba(0,212,255,0.12); border: 1px solid rgba(0,212,255,0.3); border-radius: 7px; color: var(--accent); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; letter-spacing: 0.04em; }
+.btn-propose:hover { background: rgba(0,212,255,0.2); }
+
+/* QUADRANT CHART */
+.quadrant-container { position: relative; }
+.quadrant-labels { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; padding: 20px; }
+.q-label { position: absolute; font-size: 9px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.35; }
+
+/* TWO COL */
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+/* PULSE ANIMATION */
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.5;} }
+.pulse { animation: pulse 2s ease-in-out infinite; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">AERA AIR</div>
+    <div class="brand-sub">Operations Platform</div>
+  </div>
+  <div class="sidebar-toggle" onclick="toggleSidebar()" title="Collapse sidebar">
+    <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+      <path d="M8 2L4 6L8 10" stroke="#64748B" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="sidebar-section-label">Customer</div>
+  <a href="01-customer-experience.html" class="nav-item"><span class="nav-num">01</span><span class="nav-dot"></span>Customer Experience</a>
+  <a href="02-customer-portal.html" class="nav-item"><span class="nav-num">02</span><span class="nav-dot"></span>Customer Portal</a>
+  <a href="03-mobile-app.html" class="nav-item"><span class="nav-num">03</span><span class="nav-dot"></span>Mobile App</a>
+  <a href="04-aera-ai.html" class="nav-item"><span class="nav-num">04</span><span class="nav-dot"></span>AERA AI</a>
+  <div class="sidebar-section-label">Airport & Ops</div>
+  <a href="05-digital-airport.html" class="nav-item"><span class="nav-num">05</span><span class="nav-dot"></span>Digital Airport</a>
+  <a href="06-operations-control.html" class="nav-item"><span class="nav-num">06</span><span class="nav-dot"></span>Operations Control</a>
+  <a href="07-crew-management.html" class="nav-item"><span class="nav-num">07</span><span class="nav-dot"></span>Crew Management</a>
+  <a href="08-maintenance.html" class="nav-item"><span class="nav-num">08</span><span class="nav-dot"></span>Maintenance</a>
+  <div class="sidebar-section-label">Strategy</div>
+  <a href="09-revenue-management.html" class="nav-item"><span class="nav-num">09</span><span class="nav-dot"></span>Revenue Management</a>
+  <a href="10-network-planning.html" class="nav-item active"><span class="nav-num">10</span><span class="nav-dot"></span>Network Planning</a>
+  <a href="11-customer-360.html" class="nav-item"><span class="nav-num">11</span><span class="nav-dot"></span>Customer 360</a>
+  <a href="12-executive-command.html" class="nav-item"><span class="nav-num">12</span><span class="nav-dot"></span>Executive Command</a>
+  <a href="13-digital-twin.html" class="nav-item"><span class="nav-num">13</span><span class="nav-dot"></span>Digital Twin</a>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- HEADER -->
+  <header id="header">
+    <div class="header-title">
+      <h1>AERA AIR — NETWORK PLANNING &amp; STRATEGY</h1>
+      <div class="header-sub">Current Network: 14 routes &nbsp;|&nbsp; 25 aircraft &nbsp;|&nbsp; 8M pax/year &nbsp;|&nbsp; 2026-2028 Network Plan v3.1</div>
+    </div>
+    <div class="header-badge">DR. AMANDA TORRES &nbsp;|&nbsp; VP NETWORK STRATEGY</div>
+    <div class="mode-switcher">
+      <button class="mode-btn active" onclick="setMode('current',this)">CURRENT</button>
+      <button class="mode-btn" onclick="setMode('planned',this)">PLANNED</button>
+      <button class="mode-btn" onclick="setMode('scenario',this)">SCENARIO</button>
+    </div>
+  </header>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- KPI STRIP -->
+    <div class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Active Routes</div>
+        <div class="stat-value accent">14</div>
+        <div class="stat-sub">+3 proposed</div>
+        <div class="stat-delta up">▲ 2 YoY</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Annual PAX</div>
+        <div class="stat-value">8.0M</div>
+        <div class="stat-sub">Target: 10.2M by 2028</div>
+        <div class="stat-delta up">▲ 12.4%</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Avg Load Factor</div>
+        <div class="stat-value success">83.2%</div>
+        <div class="stat-sub">Industry avg: 79.1%</div>
+        <div class="stat-delta up">▲ 1.8pp</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Network Revenue</div>
+        <div class="stat-value">$612M</div>
+        <div class="stat-sub">CASM: $0.071</div>
+        <div class="stat-delta up">▲ 8.9%</div>
+      </div>
+    </div>
+
+    <!-- SECTION 1: ROUTE MAP -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">01 — Interactive Route Map</div>
+        <div class="section-line"></div>
+        <div class="section-badge">LIVE NETWORK VIEW</div>
+      </div>
+
+      <div class="map-container">
+        <svg id="routeMap" viewBox="0 0 900 520" width="100%" style="display:block; cursor:crosshair;" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="glow">
+              <feGaussianBlur stdDeviation="3" result="blur"/>
+              <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+            <marker id="arrow" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="rgba(0,212,255,0.5)"/>
+            </marker>
+          </defs>
+
+          <!-- OCEAN BACKGROUND -->
+          <rect width="900" height="520" fill="#060F1E"/>
+
+          <!-- US LANDMASS (simplified outline) -->
+          <!-- Continental US -->
+          <polygon points="
+            85,95 110,85 160,80 220,75 290,72 360,70 430,68 500,65 560,68 610,72 650,78 680,88 710,95 730,105 745,118 750,130 748,145 740,158 725,165 715,170 700,175 685,178 670,180 650,182 635,185 615,188 595,192 575,195 560,198 545,200 530,202 515,205 500,208 485,210 468,212 452,215 438,218 425,220 415,222 408,226 405,232 402,238 400,244 400,252 398,260 395,268 390,278 385,288 380,298 375,308 368,318 358,325 345,330 330,332 315,330 300,325 285,315 270,302 258,290 248,278 240,265 235,253 232,242 230,232 228,222 225,212 220,204 212,196 200,190 188,185 175,182 162,180 148,178 135,175 120,168 108,158 98,145 90,132 85,118 85,105
+          " fill="#0D2140" stroke="#1A3558" stroke-width="1"/>
+
+          <!-- Florida peninsula -->
+          <polygon points="510,208 525,215 535,225 542,238 548,252 552,268 555,282 556,296 554,308 548,318 540,325 528,328 516,325 506,315 498,302 494,288 492,274 493,260 496,246 500,234 504,222 508,214" fill="#0D2140" stroke="#1A3558" stroke-width="1"/>
+
+          <!-- Alaska (simplified) -->
+          <polygon points="60,340 80,330 105,322 130,316 155,314 175,318 192,325 205,335 212,348 215,360 210,372 200,380 185,385 168,386 150,382 132,374 116,363 100,352 82,344 68,342" fill="#0D2140" stroke="#1A3558" stroke-width="0.7" opacity="0.7"/>
+
+          <!-- Mexico (simplified) -->
+          <polygon points="230,332 248,338 270,345 295,350 320,352 345,350 368,345 388,338 405,330 418,322 428,312 432,300 430,288 424,276 415,265 405,256 395,250 385,248 375,252 365,260 355,270 342,280 328,290 312,300 296,308 280,314 264,318 248,318 236,314 227,306 222,295 220,284 221,274 225,266 230,258 234,250 236,242 235,332" fill="#0B1C33" stroke="#162D48" stroke-width="0.8"/>
+
+          <!-- Cuba -->
+          <ellipse cx="575" cy="340" rx="45" ry="14" fill="#0B1C33" stroke="#162D48" stroke-width="0.7"/>
+          <!-- Caribbean islands -->
+          <circle cx="648" cy="330" r="8" fill="#0B1C33" stroke="#162D48" stroke-width="0.7"/>
+          <circle cx="670" cy="345" r="6" fill="#0B1C33" stroke="#162D48" stroke-width="0.7"/>
+          <ellipse cx="710" cy="358" rx="10" ry="7" fill="#0B1C33" stroke="#162D48" stroke-width="0.7"/>
+
+          <!-- GRID LINES (subtle) -->
+          <g stroke="rgba(255,255,255,0.03)" stroke-width="0.5">
+            <line x1="0" y1="130" x2="900" y2="130"/>
+            <line x1="0" y1="200" x2="900" y2="200"/>
+            <line x1="0" y1="270" x2="900" y2="270"/>
+            <line x1="200" y1="0" x2="200" y2="520"/>
+            <line x1="400" y1="0" x2="400" y2="520"/>
+            <line x1="600" y1="0" x2="600" y2="520"/>
+            <line x1="800" y1="0" x2="800" y2="520"/>
+          </g>
+
+          <!-- CURRENT ROUTES (solid cyan) -->
+          <!-- DFW→MIA 28x/week thick -->
+          <line x1="430" y1="195" x2="560" y2="248" stroke="rgba(0,212,255,0.75)" stroke-width="4" stroke-linecap="round" class="route-line current" data-route="DFW-MIA" style="cursor:pointer"/>
+          <!-- DFW→DEN 21x/week thick -->
+          <line x1="430" y1="195" x2="295" y2="155" stroke="rgba(0,212,255,0.7)" stroke-width="3.5" stroke-linecap="round" class="route-line current" data-route="DFW-DEN" style="cursor:pointer"/>
+          <!-- DFW→CUN 14x/week medium -->
+          <line x1="430" y1="195" x2="488" y2="335" stroke="rgba(0,212,255,0.6)" stroke-width="2.5" stroke-linecap="round" class="route-line current" data-route="DFW-CUN" style="cursor:pointer"/>
+          <!-- DFW→LAX 14x/week medium -->
+          <line x1="430" y1="195" x2="155" y2="198" stroke="rgba(0,212,255,0.6)" stroke-width="2.5" stroke-linecap="round" class="route-line current" data-route="DFW-LAX" style="cursor:pointer"/>
+          <!-- DFW→JFK 14x/week medium -->
+          <line x1="430" y1="195" x2="686" y2="135" stroke="rgba(0,212,255,0.6)" stroke-width="2.5" stroke-linecap="round" class="route-line current" data-route="DFW-JFK" style="cursor:pointer"/>
+          <!-- DFW→ORD 14x/week medium -->
+          <line x1="430" y1="195" x2="510" y2="140" stroke="rgba(0,212,255,0.6)" stroke-width="2.5" stroke-linecap="round" class="route-line current" data-route="DFW-ORD" style="cursor:pointer"/>
+          <!-- DFW→BOS 7x/week thin -->
+          <line x1="430" y1="195" x2="718" y2="108" stroke="rgba(0,212,255,0.45)" stroke-width="1.5" stroke-linecap="round" class="route-line current" data-route="DFW-BOS" style="cursor:pointer"/>
+          <!-- DFW→ATL 7x/week thin -->
+          <line x1="430" y1="195" x2="557" y2="218" stroke="rgba(0,212,255,0.45)" stroke-width="1.5" stroke-linecap="round" class="route-line current" data-route="DFW-ATL" style="cursor:pointer"/>
+          <!-- MIA→DEN 7x/week thin -->
+          <line x1="560" y1="248" x2="295" y2="155" stroke="rgba(0,212,255,0.35)" stroke-width="1.5" stroke-linecap="round" class="route-line current" data-route="MIA-DEN" style="cursor:pointer"/>
+          <!-- MIA→CUN 7x/week thin -->
+          <line x1="560" y1="248" x2="488" y2="335" stroke="rgba(0,212,255,0.35)" stroke-width="1.5" stroke-linecap="round" class="route-line current" data-route="MIA-CUN" style="cursor:pointer"/>
+          <!-- DFW→SFO 7x/week thin -->
+          <line x1="430" y1="195" x2="108" y2="162" stroke="rgba(0,212,255,0.4)" stroke-width="1.5" stroke-linecap="round" class="route-line current" data-route="DFW-SFO" style="cursor:pointer"/>
+
+          <!-- PLANNED ROUTES (dashed amber) - hidden by default, shown in PLANNED mode -->
+          <line id="route-DFW-MEX" x1="430" y1="195" x2="340" y2="355" stroke="#FFAB00" stroke-width="2" stroke-dasharray="8,5" stroke-linecap="round" class="route-line planned" data-route="DFW-MEX" style="cursor:pointer; display:none"/>
+          <line id="route-DFW-LHR" x1="430" y1="195" x2="870" y2="80" stroke="#FFAB00" stroke-width="2" stroke-dasharray="10,6" stroke-linecap="round" class="route-line planned" data-route="DFW-LHR" style="cursor:pointer; display:none"/>
+          <line id="route-MIA-MBJ" x1="560" y1="248" x2="660" y2="348" stroke="#FFAB00" stroke-width="2" stroke-dasharray="8,5" stroke-linecap="round" class="route-line planned" data-route="MIA-MBJ" style="cursor:pointer; display:none"/>
+
+          <!-- LHR label -->
+          <text x="878" y="78" fill="#FFAB00" font-size="9" font-family="JetBrains Mono" opacity="0.8" style="display:none" class="planned-label">LHR</text>
+
+          <!-- AIRPORT NODES -->
+          <!-- DFW - Hub Large -->
+          <g class="airport-node" data-airport="DFW" style="cursor:pointer" onclick="showAirport('DFW')">
+            <circle cx="430" cy="195" r="16" fill="rgba(0,119,182,0.15)" stroke="rgba(0,212,255,0.4)" stroke-width="1.5" class="pulse"/>
+            <circle cx="430" cy="195" r="10" fill="#0077B6" stroke="rgba(0,212,255,0.8)" stroke-width="2"/>
+            <text x="430" y="199" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="JetBrains Mono">DFW</text>
+            <text x="430" y="218" text-anchor="middle" fill="rgba(0,212,255,0.8)" font-size="9" font-weight="600" font-family="JetBrains Mono">HUB</text>
+          </g>
+
+          <!-- MIA - Hub Large -->
+          <g class="airport-node" data-airport="MIA" style="cursor:pointer" onclick="showAirport('MIA')">
+            <circle cx="560" cy="248" r="14" fill="rgba(0,119,182,0.12)" stroke="rgba(0,212,255,0.35)" stroke-width="1.5" class="pulse"/>
+            <circle cx="560" cy="248" r="9" fill="#0077B6" stroke="rgba(0,212,255,0.7)" stroke-width="2"/>
+            <text x="560" y="252" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="JetBrains Mono">MIA</text>
+            <text x="560" y="270" text-anchor="middle" fill="rgba(0,212,255,0.8)" font-size="9" font-weight="600" font-family="JetBrains Mono">HUB</text>
+          </g>
+
+          <!-- DEN - Hub Large -->
+          <g class="airport-node" data-airport="DEN" style="cursor:pointer" onclick="showAirport('DEN')">
+            <circle cx="295" cy="155" r="14" fill="rgba(0,119,182,0.12)" stroke="rgba(0,212,255,0.35)" stroke-width="1.5" class="pulse"/>
+            <circle cx="295" cy="155" r="9" fill="#0077B6" stroke="rgba(0,212,255,0.7)" stroke-width="2"/>
+            <text x="295" y="159" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="JetBrains Mono">DEN</text>
+            <text x="295" y="177" text-anchor="middle" fill="rgba(0,212,255,0.8)" font-size="9" font-weight="600" font-family="JetBrains Mono">HUB</text>
+          </g>
+
+          <!-- CUN - Hub -->
+          <g class="airport-node" data-airport="CUN" style="cursor:pointer" onclick="showAirport('CUN')">
+            <circle cx="488" cy="335" r="13" fill="rgba(0,119,182,0.12)" stroke="rgba(0,212,255,0.35)" stroke-width="1.5" class="pulse"/>
+            <circle cx="488" cy="335" r="8" fill="#0077B6" stroke="rgba(0,212,255,0.7)" stroke-width="2"/>
+            <text x="488" y="339" text-anchor="middle" fill="white" font-size="8" font-weight="700" font-family="JetBrains Mono">CUN</text>
+            <text x="488" y="357" text-anchor="middle" fill="rgba(0,212,255,0.7)" font-size="9" font-weight="600" font-family="JetBrains Mono">HUB</text>
+          </g>
+
+          <!-- LAX - Medium -->
+          <g class="airport-node" data-airport="LAX" style="cursor:pointer" onclick="showAirport('LAX')">
+            <circle cx="155" cy="198" r="8" fill="#1A3558" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+            <text x="155" y="202" text-anchor="middle" fill="rgba(0,212,255,0.9)" font-size="7.5" font-weight="700" font-family="JetBrains Mono">LAX</text>
+          </g>
+
+          <!-- SFO - Medium -->
+          <g class="airport-node" data-airport="SFO" style="cursor:pointer" onclick="showAirport('SFO')">
+            <circle cx="108" cy="162" r="7" fill="#1A3558" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+            <text x="108" y="152" text-anchor="middle" fill="rgba(0,212,255,0.9)" font-size="7.5" font-weight="700" font-family="JetBrains Mono">SFO</text>
+          </g>
+
+          <!-- JFK - Medium -->
+          <g class="airport-node" data-airport="JFK" style="cursor:pointer" onclick="showAirport('JFK')">
+            <circle cx="686" cy="135" r="8" fill="#1A3558" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+            <text x="686" y="129" text-anchor="middle" fill="rgba(0,212,255,0.9)" font-size="7.5" font-weight="700" font-family="JetBrains Mono">JFK</text>
+          </g>
+
+          <!-- ORD - Medium -->
+          <g class="airport-node" data-airport="ORD" style="cursor:pointer" onclick="showAirport('ORD')">
+            <circle cx="510" cy="140" r="8" fill="#1A3558" stroke="rgba(0,212,255,0.5)" stroke-width="1.5"/>
+            <text x="510" y="133" text-anchor="middle" fill="rgba(0,212,255,0.9)" font-size="7.5" font-weight="700" font-family="JetBrains Mono">ORD</text>
+          </g>
+
+          <!-- BOS - Medium -->
+          <g class="airport-node" data-airport="BOS" style="cursor:pointer" onclick="showAirport('BOS')">
+            <circle cx="718" cy="108" r="7" fill="#1A3558" stroke="rgba(0,212,255,0.45)" stroke-width="1.5"/>
+            <text x="718" y="101" text-anchor="middle" fill="rgba(0,212,255,0.8)" font-size="7.5" font-weight="700" font-family="JetBrains Mono">BOS</text>
+          </g>
+
+          <!-- ATL - Medium -->
+          <g class="airport-node" data-airport="ATL" style="cursor:pointer" onclick="showAirport('ATL')">
+            <circle cx="557" cy="218" r="7" fill="#1A3558" stroke="rgba(0,212,255,0.45)" stroke-width="1.5"/>
+            <text x="557" y="211" text-anchor="middle" fill="rgba(0,212,255,0.8)" font-size="7.5" font-weight="700" font-family="JetBrains Mono">ATL</text>
+          </g>
+
+          <!-- MBJ - Small (planned) -->
+          <g class="airport-node planned-node" data-airport="MBJ" style="cursor:pointer; display:none" onclick="showAirport('MBJ')">
+            <circle cx="660" cy="348" r="6" fill="#1A2535" stroke="#FFAB00" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="660" y="341" text-anchor="middle" fill="#FFAB00" font-size="7.5" font-weight="700" font-family="JetBrains Mono">MBJ</text>
+          </g>
+
+          <!-- MEX - Small (planned) -->
+          <g class="airport-node planned-node" data-airport="MEX" style="cursor:pointer; display:none" onclick="showAirport('MEX')">
+            <circle cx="340" cy="355" r="6" fill="#1A2535" stroke="#FFAB00" stroke-width="1.5" stroke-dasharray="3,2"/>
+            <text x="340" y="375" text-anchor="middle" fill="#FFAB00" font-size="7.5" font-weight="700" font-family="JetBrains Mono">MEX</text>
+          </g>
+
+          <!-- ROUTE LABELS (frequency) -->
+          <text x="498" y="214" fill="rgba(0,212,255,0.6)" font-size="8" font-family="JetBrains Mono" text-anchor="middle">28x</text>
+          <text x="358" y="168" fill="rgba(0,212,255,0.6)" font-size="8" font-family="JetBrains Mono" text-anchor="middle">21x</text>
+          <text x="460" y="268" fill="rgba(0,212,255,0.5)" font-size="8" font-family="JetBrains Mono">14x</text>
+          <text x="292" y="202" fill="rgba(0,212,255,0.5)" font-size="8" font-family="JetBrains Mono">14x</text>
+          <text x="558" y="158" fill="rgba(0,212,255,0.5)" font-size="8" font-family="JetBrains Mono">14x</text>
+          <text x="468" y="162" fill="rgba(0,212,255,0.5)" font-size="8" font-family="JetBrains Mono">14x</text>
+
+          <!-- COMPASS -->
+          <g transform="translate(858,462)">
+            <circle cx="0" cy="0" r="16" fill="rgba(10,22,40,0.8)" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+            <text x="0" y="-6" text-anchor="middle" fill="rgba(0,212,255,0.7)" font-size="7" font-weight="700" font-family="JetBrains Mono">N</text>
+            <line x1="0" y1="-14" x2="0" y2="-4" stroke="rgba(0,212,255,0.6)" stroke-width="1.5"/>
+            <line x1="0" y1="6" x2="0" y2="14" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+          </g>
+        </svg>
+
+        <!-- MAP LEGEND -->
+        <div class="map-legend">
+          <div style="font-size:9px; font-weight:700; letter-spacing:0.12em; color:var(--text-dim); text-transform:uppercase; margin-bottom:4px;">Legend</div>
+          <div class="legend-item"><div class="legend-line thick" style="background:rgba(0,212,255,0.8);"></div>Current route (high freq)</div>
+          <div class="legend-item"><div class="legend-line" style="background:rgba(0,212,255,0.5);"></div>Current route (low freq)</div>
+          <div class="legend-item"><div class="legend-line dashed"></div>Proposed route</div>
+          <div class="legend-item"><div style="width:12px;height:12px;border-radius:50%;background:#0077B6;border:2px solid rgba(0,212,255,0.8);flex-shrink:0;"></div>Hub airport</div>
+          <div class="legend-item"><div style="width:8px;height:8px;border-radius:50%;background:#1A3558;border:1.5px solid rgba(0,212,255,0.5);flex-shrink:0;"></div>Spoke airport</div>
+        </div>
+
+        <!-- MAP CONTROLS -->
+        <div class="map-controls">
+          <div class="map-ctrl-btn" title="Zoom in">+</div>
+          <div class="map-ctrl-btn" title="Zoom out">−</div>
+          <div class="map-ctrl-btn" title="Reset view" onclick="resetMapView()">⌂</div>
+        </div>
+      </div>
+
+      <!-- ROUTE DETAIL PANEL -->
+      <div id="route-detail">
+        <div class="detail-header">
+          <div>
+            <div class="detail-route-name" id="detail-route-name">DFW — MIA</div>
+            <div class="detail-tags" id="detail-tags"></div>
+          </div>
+          <button class="close-btn" onclick="closeDetail()">✕</button>
+        </div>
+        <div class="detail-grid" id="detail-grid"></div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: ROUTE OPPORTUNITY MATRIX -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">02 — Route Opportunity Matrix</div>
+        <div class="section-line"></div>
+        <div class="section-badge">BUBBLE CHART</div>
+      </div>
+      <div class="glass-card" style="padding:20px;">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px;">
+          <div>
+            <div class="chart-title">Market Position Analysis</div>
+            <div class="chart-sub">Bubble size = profit potential &nbsp;|&nbsp; X = market size (pax/yr M) &nbsp;|&nbsp; Y = AERA market share %</div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <div class="legend-item" style="gap:6px;"><div style="width:10px;height:10px;border-radius:50%;background:#00D4FF;flex-shrink:0;"></div><span style="font-size:10px;color:var(--text-muted);">Core Markets</span></div>
+            <div class="legend-item" style="gap:6px;"><div style="width:10px;height:10px;border-radius:50%;background:#00C853;flex-shrink:0;"></div><span style="font-size:10px;color:var(--text-muted);">Growth</span></div>
+            <div class="legend-item" style="gap:6px;"><div style="width:10px;height:10px;border-radius:50%;background:#FFAB00;flex-shrink:0;"></div><span style="font-size:10px;color:var(--text-muted);">Defend</span></div>
+            <div class="legend-item" style="gap:6px;"><div style="width:10px;height:10px;border-radius:50%;background:#9B59B6;flex-shrink:0;"></div><span style="font-size:10px;color:var(--text-muted);">Entry</span></div>
+          </div>
+        </div>
+        <div style="position:relative; height:380px;">
+          <!-- Quadrant labels -->
+          <div style="position:absolute;top:10px;left:50%;right:0;bottom:50%;display:flex;align-items:flex-start;justify-content:flex-end;padding:10px;pointer-events:none;">
+            <span style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:rgba(0,212,255,0.2);text-transform:uppercase;">CORE MARKETS</span>
+          </div>
+          <div style="position:absolute;top:10px;left:0;right:50%;bottom:50%;display:flex;align-items:flex-start;justify-content:flex-start;padding:10px;pointer-events:none;">
+            <span style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:rgba(255,171,0,0.25);text-transform:uppercase;">DEFEND</span>
+          </div>
+          <div style="position:absolute;top:50%;left:50%;right:0;bottom:10px;display:flex;align-items:flex-end;justify-content:flex-end;padding:10px;pointer-events:none;">
+            <span style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:rgba(0,200,83,0.25);text-transform:uppercase;">GROWTH OPPORTUNITIES</span>
+          </div>
+          <div style="position:absolute;top:50%;left:0;right:50%;bottom:10px;display:flex;align-items:flex-end;justify-content:flex-start;padding:10px;pointer-events:none;">
+            <span style="font-size:9px;font-weight:700;letter-spacing:0.12em;color:rgba(155,89,182,0.3);text-transform:uppercase;">ENTRY MARKETS</span>
+          </div>
+          <canvas id="bubbleChart" role="img" aria-label="Route opportunity bubble chart showing market size vs AERA share for 15 routes">Route opportunity matrix with 15 routes plotted by market size and market share.</canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: SCENARIO BUILDER -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">03 — Expansion Scenario Builder</div>
+        <div class="section-line"></div>
+        <div class="section-badge">INTERACTIVE TOOL</div>
+      </div>
+      <div class="scenario-form">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+          <div style="font-size:12px; font-weight:700; color:var(--text);">PROPOSE NEW ROUTE</div>
+          <button class="btn-propose" onclick="resetScenario()">↺ Reset</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>From</label>
+            <select id="fromAirport">
+              <option value="DFW">DFW — Dallas/Fort Worth</option>
+              <option value="MIA">MIA — Miami</option>
+              <option value="DEN">DEN — Denver</option>
+              <option value="CUN">CUN — Cancun</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>To</label>
+            <select id="toAirport">
+              <option value="MEX">MEX — Mexico City</option>
+              <option value="LHR">LHR — London Heathrow</option>
+              <option value="MBJ">MBJ — Montego Bay</option>
+              <option value="NAS">NAS — Nassau</option>
+              <option value="GDL">GDL — Guadalajara</option>
+              <option value="PTY">PTY — Panama City</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Start Date</label>
+            <input type="date" id="startDate" value="2026-10-01"/>
+          </div>
+          <div class="form-group">
+            <label>Frequency</label>
+            <select id="frequency">
+              <option value="1x">1x weekly</option>
+              <option value="2x">2x weekly</option>
+              <option value="3x">3x weekly</option>
+              <option value="daily" selected>Daily</option>
+              <option value="2xdaily">2x daily</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Aircraft</label>
+            <select id="aircraftType">
+              <option value="A320neo">A320neo (189 seats)</option>
+              <option value="A321neo" selected>A321neo (232 seats)</option>
+              <option value="A321XLR">A321XLR (244 seats)</option>
+            </select>
+          </div>
+          <div>
+            <button class="btn-analyze" onclick="analyzeRoute()">ANALYZE ROUTE ▶</button>
+          </div>
+        </div>
+
+        <div id="analysis-result">
+          <div class="result-header">
+            <div>
+              <div class="result-route" id="result-route-name">ROUTE ANALYSIS: DFW — MEX</div>
+              <div style="font-size:10px; color:var(--text-dim); margin-top:4px; font-family:'JetBrains Mono',monospace;" id="result-meta">Daily · A321neo · Launch Q4 2026</div>
+            </div>
+            <div class="result-recommendation">
+              <span style="font-size:16px;">✅</span>
+              <div class="rec-text">APPROVE FOR LAUNCH</div>
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="result-block">
+              <div class="result-block-title">Market Intelligence</div>
+              <div class="proj-row"><span class="proj-year">Total market</span><span style="color:var(--text);font-weight:600;">847,000 pax/yr</span></div>
+              <div class="proj-row"><span class="proj-year">AERA target share</span><span style="color:var(--accent);font-weight:600;">35% → 296K pax</span></div>
+              <div class="proj-row"><span class="proj-year">Aeromexico</span><span style="color:var(--text-muted);">40%</span></div>
+              <div class="proj-row"><span class="proj-year">United</span><span style="color:var(--text-muted);">28%</span></div>
+              <div class="proj-row"><span class="proj-year">American</span><span style="color:var(--text-muted);">22%</span></div>
+              <div class="proj-row"><span class="proj-year">Underserved</span><span style="color:var(--success);font-weight:600;">10%</span></div>
+            </div>
+            <div class="result-block">
+              <div class="result-block-title">Financial Projections</div>
+              <div class="proj-row">
+                <span class="proj-year">2026</span>
+                <span>Rev $41.2M / Cost $38.4M</span>
+                <span class="proj-margin" style="color:var(--warning);">6.8%</span>
+              </div>
+              <div class="proj-row">
+                <span class="proj-year">2027</span>
+                <span>Rev $52.8M / Cost $40.1M</span>
+                <span class="proj-margin" style="color:var(--accent);">24.1%</span>
+              </div>
+              <div class="proj-row">
+                <span class="proj-year">2028</span>
+                <span>Rev $61.4M / Cost $41.2M</span>
+                <span class="proj-margin" style="color:var(--success);">32.9%</span>
+              </div>
+              <div style="margin-top:10px; padding:8px; background:rgba(0,200,83,0.08); border-radius:6px;">
+                <div style="font-size:10px; color:var(--text-dim);">3-Year Cumulative Profit</div>
+                <div style="font-size:16px; font-weight:800; color:var(--success); font-family:'JetBrains Mono',monospace; margin-top:2px;">$35.7M</div>
+              </div>
+            </div>
+            <div class="result-block">
+              <div class="result-block-title">Operational Requirements</div>
+              <div class="risk-row"><span class="risk-label">Aircraft needed</span><span class="risk-value">2× A321neo</span></div>
+              <div class="risk-row"><span class="risk-label">MEX slots</span><span style="color:var(--warning);font-weight:600;">Via IATA</span></div>
+              <div class="risk-row"><span class="risk-label">DFW terminal</span><span class="risk-value">Terminal E</span></div>
+              <div class="risk-row"><span class="risk-label">Crew required</span><span class="risk-value">+8 members</span></div>
+              <div class="risk-row"><span class="risk-label">DOT filing</span><span style="color:var(--warning);font-weight:600;">90 days prior</span></div>
+              <div class="risk-row"><span class="risk-label">Risk rating</span><span style="color:var(--warning);font-weight:700; background:rgba(255,171,0,0.12); padding:2px 8px; border-radius:4px;">MEDIUM</span></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; justify-content:flex-end;">
+            <button class="btn-propose">SAVE TO SCENARIO</button>
+            <button class="btn-add" onclick="addToPlan()">+ ADD TO 2026 PLAN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: DEMAND FORECASTING -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">04 — Demand Forecasting</div>
+        <div class="section-line"></div>
+        <div class="section-badge">2024–2028 OUTLOOK</div>
+      </div>
+      <div class="charts-grid">
+        <!-- TRAFFIC FORECAST -->
+        <div class="chart-card">
+          <div class="chart-title">Traffic Forecast by Route Category</div>
+          <div class="chart-sub">Stacked passengers (M) · 2024–2028</div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px;">
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);"><span style="width:10px;height:10px;border-radius:2px;background:#0077B6;display:inline-block;"></span>Domestic Hub</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);"><span style="width:10px;height:10px;border-radius:2px;background:#00D4FF;display:inline-block;"></span>Caribbean</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);"><span style="width:10px;height:10px;border-radius:2px;background:#FFAB00;display:inline-block;"></span>International</span>
+          </div>
+          <div style="position:relative; height:220px;">
+            <canvas id="trafficChart" role="img" aria-label="Stacked bar chart of passenger forecast 2024-2028 by route category">Traffic growing from 6.8M in 2024 to 14.2M in 2028.</canvas>
+          </div>
+        </div>
+
+        <!-- SEASONALITY HEATMAP -->
+        <div class="chart-card">
+          <div class="chart-title">Seasonality Heatmap</div>
+          <div class="chart-sub">Demand intensity by route × month</div>
+          <div class="heatmap-container" style="margin-top:8px;">
+            <table class="heatmap-table" id="heatmapTable"></table>
+          </div>
+        </div>
+
+        <!-- MARKET SHARE TRENDS -->
+        <div class="chart-card">
+          <div class="chart-title">Market Share Trends</div>
+          <div class="chart-sub">AERA vs competitors · 24 months</div>
+          <div style="display:flex; gap:14px; flex-wrap:wrap; margin-bottom:10px;">
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);"><span style="width:18px;height:2px;background:#00D4FF;display:inline-block;"></span>AERA Air</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);"><span style="width:18px;height:2px;background:#FF5252;display:inline-block;border-top:2px dashed #FF5252;"></span>Delta</span>
+            <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text-muted);"><span style="width:18px;height:2px;background:#FFAB00;display:inline-block;border-top:2px dotted #FFAB00;"></span>United</span>
+          </div>
+          <div style="position:relative; height:220px;">
+            <canvas id="shareChart" role="img" aria-label="Line chart of market share trends for AERA, Delta, and United over 24 months">AERA share growing from 18% to 26%, Delta declining slightly, United flat.</canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 5: FLEET PLANNING -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">05 — Fleet Requirements vs Network Plan</div>
+        <div class="section-line"></div>
+        <div class="section-badge">FLEET PLANNING</div>
+      </div>
+      <div class="glass-card" style="padding:0; overflow:hidden;">
+        <div style="padding:16px 20px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:700; color:var(--text);">Fleet Requirements Planning Table</div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn-propose" onclick="exportFleetPlan()">↓ Export</button>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table sortable" id="fleetTable">
+            <thead>
+              <tr>
+                <th>Period</th>
+                <th>Routes</th>
+                <th>Daily Dep.</th>
+                <th>Req. Aircraft</th>
+                <th>Owned</th>
+                <th>Gap</th>
+                <th>RASK</th>
+                <th>Decision</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="highlight mono">2026 Q1–Q3</td>
+                <td>14</td>
+                <td class="mono">58</td>
+                <td class="mono">25</td>
+                <td class="mono">25</td>
+                <td><span class="gap-badge zero">±0</span></td>
+                <td class="mono">$0.094</td>
+                <td><span class="decision-badge maintain">MAINTAIN</span></td>
+              </tr>
+              <tr>
+                <td class="highlight mono">2026 Q4</td>
+                <td>+2 routes</td>
+                <td class="mono">+8 dep</td>
+                <td class="mono">28</td>
+                <td class="mono">25</td>
+                <td><span class="gap-badge neg">−3</span></td>
+                <td class="mono">$0.097</td>
+                <td><span class="decision-badge order">ORDER NOW</span></td>
+              </tr>
+              <tr>
+                <td class="highlight mono">2027</td>
+                <td>18 routes</td>
+                <td class="mono">74</td>
+                <td class="mono">32</td>
+                <td class="mono">25</td>
+                <td><span class="gap-badge neg">−7</span></td>
+                <td class="mono">$0.101</td>
+                <td><span class="decision-badge order">ORDER 7×</span></td>
+              </tr>
+              <tr>
+                <td class="highlight mono">2028</td>
+                <td>24 routes</td>
+                <td class="mono">98</td>
+                <td class="mono">42</td>
+                <td class="mono">25+ord</td>
+                <td><span class="gap-badge tbd">TBD</span></td>
+                <td class="mono">$0.108</td>
+                <td><span class="decision-badge plan">PLAN 2H27</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="fleet-options">
+        <div class="fleet-card">
+          <div class="fleet-type">A320neo</div>
+          <div class="fleet-badge neo">NEO FAMILY</div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Seats</span><span class="fleet-spec-value">189</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Range</span><span class="fleet-spec-value">6,300 km</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">List Price</span><span class="fleet-spec-value">$111M</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Net (est.)</span><span class="fleet-spec-value">~$65M</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Delivery</span><span class="fleet-spec-value">2027 Q2</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">CASM</span><span class="fleet-spec-value">$0.068</span></div>
+          <div style="margin-top:10px;"><button class="btn-add" style="width:100%;">+ Add to Order</button></div>
+        </div>
+        <div class="fleet-card featured">
+          <div style="font-size:9px;font-weight:700;color:var(--accent);letter-spacing:0.12em;margin-bottom:4px;">★ RECOMMENDED</div>
+          <div class="fleet-type">A321neo</div>
+          <div class="fleet-badge neo">NEO FAMILY</div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Seats</span><span class="fleet-spec-value">232</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Range</span><span class="fleet-spec-value">7,400 km</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">List Price</span><span class="fleet-spec-value">$136M</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Net (est.)</span><span class="fleet-spec-value">~$80M</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Delivery</span><span class="fleet-spec-value">2027 Q1</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">CASM</span><span class="fleet-spec-value">$0.062</span></div>
+          <div style="margin-top:10px;"><button class="btn-add" style="width:100%;">+ Add to Order</button></div>
+        </div>
+        <div class="fleet-card">
+          <div class="fleet-type">A321XLR</div>
+          <div class="fleet-badge xlr">LONG RANGE</div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Seats</span><span class="fleet-spec-value">244</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Range</span><span class="fleet-spec-value">8,700 km</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">List Price</span><span class="fleet-spec-value">$138M</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Net (est.)</span><span class="fleet-spec-value">~$82M</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Delivery</span><span class="fleet-spec-value">2027–2028</span></div>
+          <div class="fleet-spec"><span class="fleet-spec-label">Enables</span><span class="fleet-spec-value" style="color:var(--warning);">LHR Route</span></div>
+          <div style="margin-top:10px;"><button class="btn-add" style="width:100%;">+ Add to Order</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 6: AIRPORT ANALYSIS -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">06 — Airport Analysis</div>
+        <div class="section-line"></div>
+        <div class="section-badge">KEY MARKETS</div>
+      </div>
+      <div class="glass-card" style="padding:0; overflow:hidden;">
+        <div style="padding:14px 20px; border-bottom:1px solid var(--card-border); display:flex; align-items:center; justify-content:space-between;">
+          <div style="font-size:12px; font-weight:700; color:var(--text);">Airport Detail — Key Markets</div>
+          <div style="font-size:10px; color:var(--text-dim);">Click column headers to sort</div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="data-table sortable" id="airportTable">
+            <thead>
+              <tr>
+                <th onclick="sortTable('airportTable',0)" style="cursor:pointer;">Airport <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('airportTable',1)" style="cursor:pointer;">Gates Available <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('airportTable',2)" style="cursor:pointer;">Slot Status <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('airportTable',3)" style="cursor:pointer;">Landing Fee <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('airportTable',4)" style="cursor:pointer;">Handling/Turn <span class="sort-arrow">↕</span></th>
+                <th onclick="sortTable('airportTable',5)" style="cursor:pointer;">Competition <span class="sort-arrow">↕</span></th>
+                <th>AERA Fit</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="highlight mono">DFW</td>
+                <td>12 gates (T-E)</td>
+                <td><span class="tag green">Uncongested</span></td>
+                <td class="mono">$1,847/ldg</td>
+                <td class="mono">$224/turn</td>
+                <td><span class="tag amber">High</span></td>
+                <td class="fit-badge">✅ Primary Hub</td>
+              </tr>
+              <tr>
+                <td class="highlight mono">MIA</td>
+                <td>8 gates</td>
+                <td><span class="tag amber">Semi-congested</span></td>
+                <td class="mono">$2,124/ldg</td>
+                <td class="mono">$287/turn</td>
+                <td><span class="tag red">Very High</span></td>
+                <td class="fit-badge">✅ Hub</td>
+              </tr>
+              <tr>
+                <td class="highlight mono">DEN</td>
+                <td>6 gates</td>
+                <td><span class="tag green">Uncongested</span></td>
+                <td class="mono">$1,623/ldg</td>
+                <td class="mono">$198/turn</td>
+                <td><span class="tag cyan">Medium</span></td>
+                <td class="fit-badge">✅ Hub</td>
+              </tr>
+              <tr>
+                <td class="highlight mono">CUN</td>
+                <td>4 gates</td>
+                <td><span class="tag green">Uncongested</span></td>
+                <td class="mono">$847/ldg</td>
+                <td class="mono">$312/turn</td>
+                <td><span class="tag green">Low</span></td>
+                <td class="fit-badge">✅ Hub</td>
+              </tr>
+              <tr>
+                <td class="highlight mono">MEX</td>
+                <td>2 available</td>
+                <td><span class="tag red">Congested</span></td>
+                <td class="mono">$3,241/ldg</td>
+                <td class="mono">$421/turn</td>
+                <td><span class="tag amber">High</span></td>
+                <td class="fit-badge">⚠️ Monitor</td>
+              </tr>
+              <tr>
+                <td class="highlight mono">LHR</td>
+                <td>0 (must acquire)</td>
+                <td><span class="tag red">Extremely tight</span></td>
+                <td class="mono">$8,847/ldg</td>
+                <td class="mono">$891/turn</td>
+                <td><span class="tag red">Extreme</span></td>
+                <td class="fit-badge">🔴 LT Plan</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 7: PARTNERSHIP & ALLIANCE -->
+    <div>
+      <div class="section-header">
+        <div class="section-label">07 — Partnership &amp; Alliance Analysis</div>
+        <div class="section-line"></div>
+        <div class="section-badge">STRATEGIC</div>
+      </div>
+      <div class="partner-grid">
+        <div class="partner-card">
+          <div class="partner-title">
+            <span style="color:var(--accent);">✈</span> Codeshare Opportunities
+          </div>
+          <div class="partner-item">
+            <div>
+              <div class="partner-name">American Airlines</div>
+              <div class="partner-desc">Codeshare DFW-DEN → AA international network access</div>
+            </div>
+            <span class="partner-status active">ACTIVE</span>
+          </div>
+          <div class="partner-item">
+            <div>
+              <div class="partner-name">Aeromexico</div>
+              <div class="partner-desc">Partner DFW-MEX, feed for LATAM connections</div>
+            </div>
+            <span class="partner-status proposed">PROPOSED</span>
+          </div>
+          <div class="partner-item">
+            <div>
+              <div class="partner-name">British Airways</div>
+              <div class="partner-desc">Interline agreement for LHR route preparation</div>
+            </div>
+            <span class="partner-status planned">PLANNED 2027</span>
+          </div>
+          <div class="partner-item">
+            <div>
+              <div class="partner-name">Air Canada</div>
+              <div class="partner-desc">DFW-YYZ feed via DEN connectivity</div>
+            </div>
+            <span class="partner-status proposed">PROPOSED</span>
+          </div>
+        </div>
+
+        <div class="partner-card">
+          <div class="partner-title">
+            <span style="color:var(--warning);">◈</span> Alliance Strategy
+          </div>
+          <div style="font-size:10px; color:var(--text-dim); margin-bottom:12px;">Strategic fit scoring based on network overlap, international feed, and long-term trajectory</div>
+          <div class="alliance-grid">
+            <div class="alliance-card recommended">
+              <div class="alliance-name">oneworld</div>
+              <div class="alliance-score">92</div>
+              <div class="alliance-desc">Best for LHR / int'l strategy. AA alignment.</div>
+            </div>
+            <div class="alliance-card">
+              <div class="alliance-name">SkyTeam</div>
+              <div class="alliance-score" style="color:var(--accent);">71</div>
+              <div class="alliance-desc">Delta connectivity at DFW-ATL.</div>
+            </div>
+            <div class="alliance-card">
+              <div class="alliance-name">Star Alliance</div>
+              <div class="alliance-score" style="color:var(--text-muted);">58</div>
+              <div class="alliance-desc">United at DFW, overlapping network.</div>
+            </div>
+          </div>
+          <div style="margin-top:10px; padding:8px 12px; background:rgba(0,200,83,0.08); border:1px solid rgba(0,200,83,0.2); border-radius:6px; font-size:10px; color:var(--success);">
+            ✅ Recommendation: Pursue <strong>oneworld</strong> membership — aligns with LHR route, LATAM strategy, and AA codeshare.
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+
+/* ─── SIDEBAR TOGGLE ─── */
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.getElementById('main').classList.toggle('expanded');
+}
+
+/* ─── VIEW MODE ─── */
+let currentMode = 'current';
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const plannedRoutes = document.querySelectorAll('.route-line.planned');
+  const plannedNodes = document.querySelectorAll('.planned-node');
+  const plannedLabels = document.querySelectorAll('.planned-label');
+  const currentRoutes = document.querySelectorAll('.route-line.current');
+
+  if (mode === 'current') {
+    plannedRoutes.forEach(el => el.style.display = 'none');
+    plannedNodes.forEach(el => el.style.display = 'none');
+    plannedLabels.forEach(el => el.style.display = 'none');
+    currentRoutes.forEach(el => el.style.opacity = '1');
+  } else if (mode === 'planned') {
+    plannedRoutes.forEach(el => el.style.display = 'block');
+    plannedNodes.forEach(el => el.style.display = 'block');
+    plannedLabels.forEach(el => el.style.display = 'block');
+    currentRoutes.forEach(el => el.style.opacity = '1');
+  } else if (mode === 'scenario') {
+    plannedRoutes.forEach(el => el.style.display = 'block');
+    plannedNodes.forEach(el => el.style.display = 'block');
+    plannedLabels.forEach(el => el.style.display = 'block');
+    currentRoutes.forEach(el => el.style.opacity = '0.5');
+  }
+}
+
+/* ─── ROUTE DATA ─── */
+const routeData = {
+  'DFW-MIA': { name: 'DFW — MIA', freq: '28x/week', lf: '87.2%', rev: '$148.4M', margin: '18.4%', aircraft: 'A321neo', type: 'Core Hub', status: 'active' },
+  'DFW-DEN': { name: 'DFW — DEN', freq: '21x/week', lf: '84.1%', rev: '$112.8M', margin: '16.2%', aircraft: 'A320neo', type: 'Core Hub', status: 'active' },
+  'DFW-CUN': { name: 'DFW — CUN', freq: '14x/week', lf: '91.4%', rev: '$89.6M', margin: '22.1%', aircraft: 'A321neo', type: 'Leisure', status: 'active' },
+  'DFW-LAX': { name: 'DFW — LAX', freq: '14x/week', lf: '81.3%', rev: '$78.2M', margin: '11.8%', aircraft: 'A321neo', type: 'Competitive', status: 'active' },
+  'DFW-JFK': { name: 'DFW — JFK', freq: '14x/week', lf: '79.8%', rev: '$71.4M', margin: '9.6%', aircraft: 'A320neo', type: 'Business', status: 'active' },
+  'DFW-ORD': { name: 'DFW — ORD', freq: '14x/week', lf: '80.2%', rev: '$64.8M', margin: '10.2%', aircraft: 'A320neo', type: 'Business', status: 'active' },
+  'DFW-BOS': { name: 'DFW — BOS', freq: '7x/week', lf: '76.4%', rev: '$32.1M', margin: '7.4%', aircraft: 'A320neo', type: 'Growth', status: 'active' },
+  'DFW-ATL': { name: 'DFW — ATL', freq: '7x/week', lf: '74.9%', rev: '$28.7M', margin: '6.1%', aircraft: 'A320neo', type: 'Growth', status: 'active' },
+  'MIA-DEN': { name: 'MIA — DEN', freq: '7x/week', lf: '77.2%', rev: '$31.4M', margin: '8.2%', aircraft: 'A320neo', type: 'Hub-Hub', status: 'active' },
+  'MIA-CUN': { name: 'MIA — CUN', freq: '7x/week', lf: '88.6%', rev: '$29.8M', margin: '19.4%', aircraft: 'A320neo', type: 'Leisure', status: 'active' },
+  'DFW-SFO': { name: 'DFW — SFO', freq: '7x/week', lf: '78.1%', rev: '$34.2M', margin: '8.8%', aircraft: 'A321neo', type: 'Competitive', status: 'active' },
+  'DFW-MEX': { name: 'DFW — MEX', freq: 'Daily (prop.)', lf: 'Projected 72%', rev: '$41.2M Y1', margin: '6.8% Y1', aircraft: 'A321neo×2', type: 'International', status: 'proposed' },
+  'DFW-LHR': { name: 'DFW — LHR', freq: 'Daily (prop.)', lf: 'Projected 78%', rev: '$94M Y1', margin: '4.2% Y1', aircraft: 'A321XLR', type: 'Transatlantic', status: 'proposed' },
+  'MIA-MBJ': { name: 'MIA — MBJ', freq: '3x/week (prop.)', lf: 'Projected 83%', rev: '$18.4M Y1', margin: '12.6% Y1', aircraft: 'A320neo', type: 'Caribbean', status: 'proposed' },
+};
+
+const airportData = {
+  'DFW': { name: 'Dallas/Fort Worth', gates: 12, slots: 'Uncongested', fee: '$1,847', handling: '$224', competition: 'High', role: 'Primary Hub' },
+  'MIA': { name: 'Miami Intl', gates: 8, slots: 'Semi-congested', fee: '$2,124', handling: '$287', competition: 'Very High', role: 'Hub' },
+  'DEN': { name: 'Denver Intl', gates: 6, slots: 'Uncongested', fee: '$1,623', handling: '$198', competition: 'Medium', role: 'Hub' },
+  'CUN': { name: 'Cancun Intl', gates: 4, slots: 'Uncongested', fee: '$847', handling: '$312', competition: 'Low', role: 'Hub' },
+  'LAX': { name: 'Los Angeles Intl', gates: 3, slots: 'Moderate', fee: '$3,412', handling: '$298', competition: 'Very High', role: 'Spoke' },
+  'JFK': { name: 'JFK Intl', gates: 2, slots: 'Congested', fee: '$4,218', handling: '$341', competition: 'Extreme', role: 'Spoke' },
+  'ORD': { name: "Chicago O'Hare", gates: 3, slots: 'Semi-congested', fee: '$2,847', handling: '$261', competition: 'High', role: 'Spoke' },
+  'BOS': { name: 'Boston Logan', gates: 2, slots: 'Moderate', fee: '$2,614', handling: '$248', competition: 'High', role: 'Spoke' },
+  'ATL': { name: 'Atlanta Hartsfield', gates: 2, slots: 'Moderate', fee: '$2,108', handling: '$231', competition: 'High', role: 'Spoke' },
+  'SFO': { name: 'San Francisco Intl', gates: 2, slots: 'Semi-congested', fee: '$3,814', handling: '$314', competition: 'High', role: 'Spoke' },
+  'MEX': { name: 'Mexico City Intl', gates: 2, slots: 'Congested', fee: '$3,241', handling: '$421', competition: 'High', role: 'Proposed' },
+  'MBJ': { name: 'Montego Bay Sangster', gates: 1, slots: 'Available', fee: '$612', handling: '$184', competition: 'Low', role: 'Proposed' },
+};
+
+/* ─── ROUTE CLICK ─── */
+document.querySelectorAll('.route-line').forEach(line => {
+  line.addEventListener('click', function() {
+    const routeKey = this.dataset.route;
+    showRouteDetail(routeKey);
+  });
+});
+
+function showRouteDetail(routeKey) {
+  const d = routeData[routeKey];
+  if (!d) return;
+  const panel = document.getElementById('route-detail');
+  document.getElementById('detail-route-name').textContent = d.name;
+  const tagsEl = document.getElementById('detail-tags');
+  const statusColor = d.status === 'proposed' ? 'amber' : 'cyan';
+  tagsEl.innerHTML = `
+    <span class="tag ${statusColor}">${d.status.toUpperCase()}</span>
+    <span class="tag blue">${d.type}</span>
+    <span class="tag cyan">${d.aircraft}</span>
+  `;
+  document.getElementById('detail-grid').innerHTML = `
+    <div class="detail-metric"><div class="dm-val">${d.freq}</div><div class="dm-label">Frequency</div></div>
+    <div class="detail-metric"><div class="dm-val">${d.lf}</div><div class="dm-label">Load Factor</div></div>
+    <div class="detail-metric"><div class="dm-val">${d.rev}</div><div class="dm-label">Annual Revenue</div></div>
+    <div class="detail-metric"><div class="dm-val" style="color:${parseFloat(d.margin) > 15 ? 'var(--success)' : parseFloat(d.margin) > 10 ? 'var(--warning)' : 'var(--error)'}">${d.margin}</div><div class="dm-label">Profit Margin</div></div>
+    <div class="detail-metric"><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;"><button class="btn-add" style="font-size:10px;padding:4px 10px;">+ Add to Plan</button></div><div class="dm-label">Actions</div></div>
+  `;
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function showAirport(code) {
+  const d = airportData[code];
+  if (!d) return;
+  const panel = document.getElementById('route-detail');
+  document.getElementById('detail-route-name').textContent = `${code} — ${d.name}`;
+  document.getElementById('detail-tags').innerHTML = `
+    <span class="tag blue">${d.role}</span>
+    <span class="tag ${d.slots.includes('Uncongested') || d.slots.includes('Available') ? 'green' : d.slots.includes('Congested') ? 'red' : 'amber'}">${d.slots}</span>
+  `;
+  document.getElementById('detail-grid').innerHTML = `
+    <div class="detail-metric"><div class="dm-val">${d.gates}</div><div class="dm-label">Gates Available</div></div>
+    <div class="detail-metric"><div class="dm-val">${d.fee}</div><div class="dm-label">Landing Fee</div></div>
+    <div class="detail-metric"><div class="dm-val">${d.handling}</div><div class="dm-label">Handling/Turn</div></div>
+    <div class="detail-metric"><div class="dm-val">${d.competition}</div><div class="dm-label">Competition</div></div>
+    <div class="detail-metric"><div class="dm-val" style="font-size:11px;">${d.role}</div><div class="dm-label">AERA Role</div></div>
+  `;
+  panel.classList.add('visible');
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function closeDetail() {
+  document.getElementById('route-detail').classList.remove('visible');
+}
+
+function resetMapView() {
+  closeDetail();
+}
+
+/* ─── SCENARIO BUILDER ─── */
+function analyzeRoute() {
+  document.getElementById('analysis-result').classList.add('visible');
+  const from = document.getElementById('fromAirport').value;
+  const to = document.getElementById('toAirport').value;
+  const freq = document.getElementById('frequency').value;
+  const aircraft = document.getElementById('aircraftType').value;
+  const date = document.getElementById('startDate').value;
+  const quarter = date ? 'Q' + (Math.ceil((new Date(date).getMonth()+1)/3)) + ' ' + new Date(date).getFullYear() : 'Q4 2026';
+  document.getElementById('result-route-name').textContent = `ROUTE ANALYSIS: ${from} — ${to}`;
+  document.getElementById('result-meta').textContent = `${freq.charAt(0).toUpperCase()+freq.slice(1)} · ${aircraft} · Launch ${quarter}`;
+  document.getElementById('analysis-result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function resetScenario() {
+  document.getElementById('analysis-result').classList.remove('visible');
+}
+
+function addToPlan() {
+  const btn = event.target;
+  btn.textContent = '✅ Added to 2026 Plan';
+  btn.style.background = 'rgba(0,200,83,0.2)';
+  btn.style.borderColor = 'rgba(0,200,83,0.5)';
+  setTimeout(() => {
+    btn.textContent = '+ ADD TO 2026 PLAN';
+    btn.style.background = '';
+    btn.style.borderColor = '';
+  }, 2500);
+}
+
+/* ─── TABLE SORT ─── */
+function sortTable(tableId, colIdx) {
+  const table = document.getElementById(tableId);
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const asc = table.dataset.sortCol == colIdx && table.dataset.sortDir === 'asc' ? false : true;
+  table.dataset.sortCol = colIdx;
+  table.dataset.sortDir = asc ? 'asc' : 'desc';
+  rows.sort((a, b) => {
+    const av = a.cells[colIdx].textContent.trim();
+    const bv = b.cells[colIdx].textContent.trim();
+    const an = parseFloat(av.replace(/[^0-9.-]/g,''));
+    const bn = parseFloat(bv.replace(/[^0-9.-]/g,''));
+    if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+    return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+function exportFleetPlan() {
+  alert('Fleet Plan exported to PDF: AERA_Fleet_Plan_2026-2028.pdf');
+}
+
+/* ─── HEATMAP ─── */
+const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const routes = ['DFW-MIA','DFW-DEN','DFW-CUN','DFW-LAX','DFW-JFK','DFW-ORD','MIA-CUN','DFW-SFO'];
+const heatData = {
+  'DFW-MIA': [72,68,78,82,80,85,88,91,84,79,74,70],
+  'DFW-DEN': [65,68,75,80,85,88,92,94,82,78,70,68],
+  'DFW-CUN': [88,90,95,85,78,72,85,88,75,78,82,92],
+  'DFW-LAX': [70,72,78,82,80,82,85,87,82,79,74,72],
+  'DFW-JFK': [75,72,80,85,84,82,78,80,86,88,82,76],
+  'DFW-ORD': [72,70,78,82,84,80,78,80,84,86,78,72],
+  'MIA-CUN': [92,94,88,82,78,84,88,92,82,80,85,94],
+  'DFW-SFO': [68,70,76,80,82,85,88,90,82,78,72,68],
+};
+
+function heatColor(v) {
+  if (v >= 90) return '#003D6B';
+  if (v >= 85) return '#00548F';
+  if (v >= 80) return '#006BAF';
+  if (v >= 75) return '#2080C0';
+  if (v >= 70) return '#4095CC';
+  return '#5FAAD4';
+}
+
+(function buildHeatmap() {
+  const tbl = document.getElementById('heatmapTable');
+  let html = '<tr><th style="text-align:left;">Route</th>';
+  months.forEach(m => html += `<th>${m}</th>`);
+  html += '</tr>';
+  routes.forEach(route => {
+    html += `<tr><td class="hm-route">${route}</td>`;
+    (heatData[route] || []).forEach(v => {
+      html += `<td style="background:${heatColor(v)};color:rgba(255,255,255,0.7);">${v}</td>`;
+    });
+    html += '</tr>';
+  });
+  tbl.innerHTML = html;
+})();
+
+/* ─── CHARTS ─── */
+window.addEventListener('load', function() {
+
+  /* BUBBLE CHART */
+  const bubbleCtx = document.getElementById('bubbleChart');
+  if (bubbleCtx) {
+    new Chart(bubbleCtx, {
+      type: 'bubble',
+      data: {
+        datasets: [
+          {
+            label: 'Core Markets',
+            data: [
+              { x: 2.8, y: 42, r: 22, label: 'DFW-MIA' },
+              { x: 2.2, y: 38, r: 18, label: 'DFW-DEN' },
+            ],
+            backgroundColor: 'rgba(0,212,255,0.35)',
+            borderColor: '#00D4FF',
+            borderWidth: 1.5,
+          },
+          {
+            label: 'Defend',
+            data: [
+              { x: 1.2, y: 44, r: 14, label: 'DFW-CUN' },
+              { x: 0.8, y: 41, r: 10, label: 'MIA-CUN' },
+            ],
+            backgroundColor: 'rgba(255,171,0,0.3)',
+            borderColor: '#FFAB00',
+            borderWidth: 1.5,
+          },
+          {
+            label: 'Growth Opportunities',
+            data: [
+              { x: 3.4, y: 22, r: 16, label: 'DFW-JFK' },
+              { x: 2.9, y: 24, r: 15, label: 'DFW-LAX' },
+              { x: 1.8, y: 28, r: 12, label: 'DFW-ORD' },
+              { x: 1.4, y: 26, r: 10, label: 'DFW-SFO' },
+              { x: 1.1, y: 20, r: 9, label: 'DFW-BOS' },
+              { x: 0.9, y: 18, r: 8, label: 'DFW-ATL' },
+              { x: 1.2, y: 22, r: 9, label: 'MIA-DEN' },
+            ],
+            backgroundColor: 'rgba(0,200,83,0.28)',
+            borderColor: '#00C853',
+            borderWidth: 1.5,
+          },
+          {
+            label: 'Entry Markets',
+            data: [
+              { x: 0.85, y: 8, r: 12, label: 'DFW-MEX' },
+              { x: 2.1, y: 5, r: 18, label: 'DFW-LHR' },
+              { x: 0.4, y: 12, r: 8, label: 'MIA-MBJ' },
+              { x: 0.6, y: 9, r: 7, label: 'DFW-NAS' },
+              { x: 0.3, y: 6, r: 6, label: 'DFW-GDL' },
+            ],
+            backgroundColor: 'rgba(155,89,182,0.3)',
+            borderColor: '#9B59B6',
+            borderWidth: 1.5,
+          },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: ctx => {
+                const d = ctx.raw;
+                return ` ${d.label}  |  Market: ${d.x}M pax  |  Share: ${d.y}%`;
+              }
+            },
+            backgroundColor: '#1E293B',
+            borderColor: 'rgba(255,255,255,0.12)',
+            borderWidth: 1,
+            titleColor: '#00D4FF',
+            bodyColor: '#94A3B8',
+            padding: 10,
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: 'Market Size (M passengers/year)', color: '#64748B', font: { size: 10 } },
+            min: 0, max: 4.5,
+            ticks: { color: '#64748B', font: { size: 10 } },
+            grid: { color: 'rgba(255,255,255,0.04)' },
+          },
+          y: {
+            title: { display: true, text: 'AERA Market Share %', color: '#64748B', font: { size: 10 } },
+            min: 0, max: 55,
+            ticks: { color: '#64748B', font: { size: 10 }, callback: v => v + '%' },
+            grid: { color: 'rgba(255,255,255,0.04)' },
+          }
+        },
+        layout: { padding: 20 }
+      }
+    });
+  }
+
+  /* TRAFFIC FORECAST - STACKED BAR */
+  const trafficCtx = document.getElementById('trafficChart');
+  if (trafficCtx) {
+    new Chart(trafficCtx, {
+      type: 'bar',
+      data: {
+        labels: ['2024','2025','2026','2027','2028'],
+        datasets: [
+          { label: 'Domestic Hub', data: [4.2, 4.8, 5.4, 6.2, 7.1], backgroundColor: '#0077B6' },
+          { label: 'Caribbean', data: [1.4, 1.6, 1.9, 2.3, 2.8], backgroundColor: '#00D4FF' },
+          { label: 'International', data: [1.2, 1.4, 1.8, 2.8, 4.3], backgroundColor: '#FFAB00' },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { stacked: true, ticks: { color: '#64748B', font: { size: 10 } }, grid: { display: false } },
+          y: { stacked: true, ticks: { color: '#64748B', font: { size: 10 }, callback: v => v + 'M' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+        }
+      }
+    });
+  }
+
+  /* MARKET SHARE LINE CHART */
+  const shareCtx = document.getElementById('shareChart');
+  if (shareCtx) {
+    const mLabels = [];
+    for (let i = 0; i < 24; i++) {
+      const d = new Date(2024, i % 12, 1);
+      mLabels.push(i % 3 === 0 ? d.toLocaleDateString('en-US',{month:'short',year:'2-digit'}) : '');
+    }
+    const aeraData = [18,18.4,18.9,19.2,19.8,20.1,20.6,21.0,21.4,21.9,22.3,22.8,23.1,23.5,23.9,24.3,24.7,25.0,25.3,25.6,25.9,26.1,26.3,26.5];
+    const deltaData = [28,27.8,27.5,27.2,27.0,26.8,26.5,26.2,26.0,25.8,25.6,25.4,25.2,25.0,24.8,24.7,24.5,24.4,24.2,24.1,24.0,23.9,23.8,23.7];
+    const unitedData = [22,22.1,22.0,21.9,22.1,22.2,22.0,21.8,21.9,22.0,21.9,21.8,22.0,21.9,22.1,22.0,21.9,22.0,21.8,21.9,22.0,21.8,21.9,22.0];
+    new Chart(shareCtx, {
+      type: 'line',
+      data: {
+        labels: mLabels,
+        datasets: [
+          { label: 'AERA Air', data: aeraData, borderColor: '#00D4FF', backgroundColor: 'transparent', borderWidth: 2, pointRadius: 0, tension: 0.4 },
+          { label: 'Delta', data: deltaData, borderColor: '#FF5252', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [6,4], pointRadius: 0, tension: 0.4 },
+          { label: 'United', data: unitedData, borderColor: '#FFAB00', backgroundColor: 'transparent', borderWidth: 1.5, borderDash: [3,3], pointRadius: 0, tension: 0.4 },
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { ticks: { color: '#64748B', font: { size: 9 }, autoSkip: false, maxRotation: 0 }, grid: { display: false } },
+          y: { min: 15, max: 32, ticks: { color: '#64748B', font: { size: 10 }, callback: v => v + '%' }, grid: { color: 'rgba(255,255,255,0.04)' } }
+        }
+      }
+    });
+  }
+
+});
+</script>
+</body>
+</html>

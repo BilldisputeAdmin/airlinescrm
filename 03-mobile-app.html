@@ -1,0 +1,2782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Mobile App | Platform 03</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #002B5B;
+    --secondary: #0077B6;
+    --accent: #00D4FF;
+    --success: #00C853;
+    --warning: #FFAB00;
+    --error: #FF5252;
+    --bg: #F8FAFC;
+    --dark: #0F172A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: linear-gradient(135deg, #0F172A 0%, #002B5B 50%, #001a38 100%);
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR NAV ── */
+  .sidebar {
+    width: 220px;
+    min-width: 220px;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(20px);
+    border-right: 1px solid rgba(255,255,255,0.08);
+    padding: 24px 0;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    overflow-y: auto;
+  }
+
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    margin-bottom: 16px;
+  }
+
+  .sidebar-logo .brand {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 2px;
+  }
+
+  .sidebar-logo .sub {
+    font-size: 10px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .sidebar-section {
+    padding: 0 12px;
+    margin-bottom: 8px;
+  }
+
+  .sidebar-section-title {
+    font-size: 9px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: rgba(255,255,255,0.55);
+    text-decoration: none;
+    font-size: 11.5px;
+    font-weight: 500;
+    transition: all 0.2s;
+    margin-bottom: 2px;
+    white-space: nowrap;
+  }
+
+  .nav-link:hover {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.9);
+  }
+
+  .nav-link.active {
+    background: rgba(0, 212, 255, 0.15);
+    color: #00D4FF;
+    border: 1px solid rgba(0, 212, 255, 0.3);
+  }
+
+  .nav-link .num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: rgba(255,255,255,0.25);
+    min-width: 20px;
+  }
+
+  .nav-link.active .num { color: rgba(0,212,255,0.6); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 40px;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .page-header .badge {
+    display: inline-block;
+    background: rgba(0,212,255,0.15);
+    border: 1px solid rgba(0,212,255,0.35);
+    color: #00D4FF;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+  }
+
+  .page-header h1 {
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+  }
+
+  .page-header p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.5);
+  }
+
+  /* ── PHONE FRAME ── */
+  .phone-scene {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .phone-glow {
+    position: absolute;
+    width: 430px;
+    height: 880px;
+    border-radius: 60px;
+    background: radial-gradient(ellipse at center, rgba(0, 119, 182, 0.35) 0%, transparent 70%);
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  .phone-frame {
+    position: relative;
+    width: 393px;
+    height: 852px;
+    background: linear-gradient(145deg, #2a2a2e 0%, #1c1c1e 30%, #111113 60%, #0d0d0f 100%);
+    border-radius: 54px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.18),
+      0 0 0 2px rgba(0,0,0,0.8),
+      inset 0 1px 0 rgba(255,255,255,0.12),
+      inset 0 -1px 0 rgba(0,0,0,0.5),
+      0 30px 80px rgba(0,0,0,0.7),
+      0 60px 160px rgba(0,0,0,0.5),
+      20px 20px 60px rgba(0,0,0,0.4),
+      -20px -20px 60px rgba(0,0,0,0.2);
+    overflow: hidden;
+  }
+
+  /* Metal rim highlight */
+  .phone-frame::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 54px;
+    background: linear-gradient(135deg,
+      rgba(255,255,255,0.12) 0%,
+      transparent 30%,
+      transparent 70%,
+      rgba(255,255,255,0.06) 100%);
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  /* Side buttons - volume */
+  .btn-volume-up, .btn-volume-down, .btn-mute, .btn-power {
+    position: absolute;
+    background: linear-gradient(90deg, #2a2a2e, #1c1c1e);
+    border-radius: 3px;
+    z-index: 1001;
+  }
+
+  .btn-mute {
+    left: -3px;
+    top: 160px;
+    width: 4px;
+    height: 32px;
+    box-shadow: -1px 0 0 rgba(255,255,255,0.1), inset 1px 0 0 rgba(0,0,0,0.5);
+  }
+
+  .btn-volume-up {
+    left: -3px;
+    top: 210px;
+    width: 4px;
+    height: 60px;
+    box-shadow: -1px 0 0 rgba(255,255,255,0.1), inset 1px 0 0 rgba(0,0,0,0.5);
+  }
+
+  .btn-volume-down {
+    left: -3px;
+    top: 282px;
+    width: 4px;
+    height: 60px;
+    box-shadow: -1px 0 0 rgba(255,255,255,0.1), inset 1px 0 0 rgba(0,0,0,0.5);
+  }
+
+  .btn-power {
+    right: -3px;
+    top: 210px;
+    width: 4px;
+    height: 80px;
+    box-shadow: 1px 0 0 rgba(255,255,255,0.1), inset -1px 0 0 rgba(0,0,0,0.5);
+  }
+
+  /* Screen */
+  .phone-screen {
+    position: absolute;
+    top: 6px; left: 6px; right: 6px; bottom: 6px;
+    background: #F8FAFC;
+    border-radius: 50px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Dynamic Island */
+  .dynamic-island {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 126px;
+    height: 36px;
+    background: #000;
+    border-radius: 20px;
+    z-index: 500;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .di-camera {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #1a3a5c, #050d18);
+    border: 1px solid rgba(255,255,255,0.08);
+    position: relative;
+  }
+
+  .di-camera::after {
+    content: '';
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #0a1628;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    box-shadow: 0 0 3px rgba(0,100,200,0.5);
+  }
+
+  .di-pill {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0a1628;
+    box-shadow: 0 0 6px rgba(0,150,255,0.4);
+  }
+
+  /* App Container */
+  .app-container {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    border-radius: 50px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status Bar */
+  .status-bar {
+    height: 54px;
+    padding: 14px 28px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: #F8FAFC;
+    z-index: 50;
+  }
+
+  .status-time {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.3px;
+  }
+
+  .status-icons {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .signal-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+  }
+
+  .signal-bars span {
+    width: 3px;
+    background: #0F172A;
+    border-radius: 1px;
+    opacity: 0.85;
+  }
+
+  .battery-icon {
+    width: 24px;
+    height: 12px;
+    border: 1.5px solid #0F172A;
+    border-radius: 3px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 2px;
+  }
+
+  .battery-icon::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 6px;
+    background: #0F172A;
+    border-radius: 0 1px 1px 0;
+    opacity: 0.5;
+  }
+
+  .battery-fill {
+    height: 100%;
+    width: 80%;
+    background: #0F172A;
+    border-radius: 1px;
+  }
+
+  /* Scrollable Content Area */
+  .app-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .app-content::-webkit-scrollbar { display: none; }
+
+  /* Tab Panels */
+  .tab-panel {
+    display: none;
+    padding: 0 0 90px;
+    min-height: 100%;
+  }
+
+  .tab-panel.active { display: block; }
+
+  /* ── BOTTOM TAB BAR ── */
+  .tab-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 88px;
+    background: rgba(248, 250, 252, 0.95);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(0,0,0,0.08);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 12px;
+    border-radius: 0 0 50px 50px;
+    z-index: 100;
+  }
+
+  .tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 12px;
+    transition: all 0.2s;
+    position: relative;
+    min-width: 56px;
+  }
+
+  .tab-item:hover { background: rgba(0,43,91,0.06); }
+
+  .tab-icon {
+    font-size: 22px;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+
+  .tab-item.active .tab-icon { transform: scale(1.1); }
+
+  .tab-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: #94a3b8;
+    letter-spacing: 0.2px;
+  }
+
+  .tab-item.active .tab-label { color: #002B5B; font-weight: 600; }
+
+  .tab-dot {
+    position: absolute;
+    top: 2px;
+    right: 6px;
+    width: 8px;
+    height: 8px;
+    background: #FF5252;
+    border-radius: 50%;
+    border: 1.5px solid #F8FAFC;
+    font-size: 7px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+  }
+
+  /* ── HOME TAB ── */
+  .home-header {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    padding: 60px 20px 24px;
+    color: #fff;
+  }
+
+  .greeting {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 2px;
+  }
+
+  .greeting-name {
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 20px;
+  }
+
+  /* Upcoming trip card */
+  .trip-card {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 18px;
+    backdrop-filter: blur(10px);
+  }
+
+  .trip-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .trip-badge {
+    font-size: 10px;
+    font-weight: 600;
+    background: rgba(0,212,255,0.25);
+    color: #00D4FF;
+    padding: 3px 10px;
+    border-radius: 10px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .trip-flight-num {
+    font-size: 12px;
+    color: rgba(255,255,255,0.6);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .route-display {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+
+  .route-airport {
+    text-align: center;
+  }
+
+  .route-code {
+    font-size: 30px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .route-city {
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    margin-top: 2px;
+  }
+
+  .route-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    padding: 0 10px;
+  }
+
+  .route-line {
+    width: 100%;
+    height: 1px;
+    background: rgba(255,255,255,0.3);
+    position: relative;
+  }
+
+  .route-plane {
+    font-size: 16px;
+    transform: rotate(90deg);
+  }
+
+  .trip-details {
+    display: flex;
+    gap: 16px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 14px;
+  }
+
+  .trip-detail span { color: #fff; font-weight: 600; }
+
+  .countdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .countdown {
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .countdown strong {
+    color: #00D4FF;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+  }
+
+  .checkin-btn {
+    background: #fff;
+    color: #002B5B;
+    border: none;
+    padding: 9px 20px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .checkin-btn:hover {
+    background: #00D4FF;
+    transform: scale(1.02);
+  }
+
+  /* Home content sections */
+  .home-content { padding: 20px; }
+
+  .section-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* Live status */
+  .flight-status-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .status-badge-on-time {
+    background: rgba(0,200,83,0.12);
+    color: #00C853;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .status-badge-on-time::before {
+    content: '✓';
+    font-size: 10px;
+  }
+
+  .status-detail {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+  }
+
+  .status-detail strong { color: #0F172A; }
+
+  /* Quick Actions */
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .quick-action {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 6px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+
+  .quick-action:hover {
+    border-color: #0077B6;
+    background: rgba(0,119,182,0.04);
+    transform: translateY(-1px);
+  }
+
+  .qa-icon { font-size: 20px; margin-bottom: 4px; }
+
+  .qa-label {
+    font-size: 10px;
+    color: #475569;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  /* AI Chat Prompt */
+  .ai-prompt {
+    background: linear-gradient(135deg, #f0f7ff, #e8f4fd);
+    border: 1px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .ai-prompt:hover { border-color: #0077B6; }
+
+  .ai-prompt-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .ai-dot {
+    width: 8px; height: 8px;
+    background: #00D4FF;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.6; transform: scale(0.8); }
+  }
+
+  .ai-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: #0077B6;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .ai-text {
+    font-size: 13px;
+    color: #475569;
+  }
+
+  /* Offers */
+  .offers-section { margin-bottom: 20px; }
+
+  .offer-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .offer-card:hover {
+    border-color: #0077B6;
+    transform: translateX(2px);
+  }
+
+  .offer-info h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0F172A;
+    margin-bottom: 2px;
+  }
+
+  .offer-info p {
+    font-size: 11px;
+    color: #64748b;
+  }
+
+  .offer-price {
+    font-size: 16px;
+    font-weight: 800;
+    color: #002B5B;
+  }
+
+  /* Rewards Card */
+  .rewards-mini {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+  }
+
+  .rewards-pts {
+    color: #fff;
+  }
+
+  .rewards-pts h3 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #00D4FF;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .rewards-pts p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .rewards-badge {
+    background: rgba(255,171,0,0.2);
+    border: 1px solid rgba(255,171,0,0.4);
+    color: #FFAB00;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 10px;
+  }
+
+  /* ── BOOK TAB ── */
+  .book-header {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    padding: 60px 20px 30px;
+    color: #fff;
+  }
+
+  .book-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .book-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .search-card {
+    background: #fff;
+    border-radius: 20px;
+    margin: -10px 16px 0;
+    padding: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    position: relative;
+    z-index: 10;
+  }
+
+  .route-input-group {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .route-input-row {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .route-field {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    margin-bottom: 6px;
+  }
+
+  .route-field:hover { border-color: #0077B6; }
+
+  .field-icon {
+    font-size: 14px;
+    width: 20px;
+    text-align: center;
+    color: #64748b;
+  }
+
+  .field-label {
+    font-size: 10px;
+    color: #94a3b8;
+    font-weight: 500;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .field-value {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0F172A;
+  }
+
+  .swap-btn {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    background: #fff;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    transition: all 0.2s;
+    z-index: 5;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  }
+
+  .swap-btn:hover {
+    background: #f0f7ff;
+    border-color: #0077B6;
+    transform: translateY(-50%) rotate(180deg);
+  }
+
+  .date-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .date-field {
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .date-field:hover { border-color: #0077B6; }
+
+  .pax-class-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .pax-counter {
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .pax-label {
+    font-size: 10px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  .pax-num {
+    font-size: 15px;
+    font-weight: 600;
+    color: #0F172A;
+  }
+
+  .pax-btn {
+    width: 26px;
+    height: 26px;
+    background: #002B5B;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 300;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    line-height: 1;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .pax-btn:hover { background: #0077B6; transform: scale(1.1); }
+
+  .class-selector {
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .class-tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+  }
+
+  .class-tab {
+    flex: 1;
+    padding: 5px 4px;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: #64748b;
+    border: 1px solid transparent;
+  }
+
+  .class-tab.active {
+    background: #002B5B;
+    color: #fff;
+  }
+
+  .search-btn {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+    letter-spacing: 0.3px;
+  }
+
+  .search-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(0,119,182,0.4);
+  }
+
+  /* Calendar */
+  .calendar-widget {
+    padding: 20px;
+  }
+
+  .cal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .cal-month {
+    font-size: 15px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .cal-nav {
+    background: none;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #475569;
+    transition: all 0.2s;
+  }
+
+  .cal-nav:hover { background: #f0f7ff; border-color: #0077B6; }
+
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+
+  .cal-day-header {
+    font-size: 10px;
+    font-weight: 600;
+    color: #94a3b8;
+    padding: 4px 0;
+    text-transform: uppercase;
+  }
+
+  .cal-day {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: #475569;
+    cursor: pointer;
+    margin: 0 auto;
+    transition: all 0.15s;
+  }
+
+  .cal-day:hover { background: #f0f7ff; color: #0077B6; }
+  .cal-day.selected { background: #002B5B; color: #fff; }
+  .cal-day.today { border: 1.5px solid #0077B6; color: #0077B6; font-weight: 600; }
+  .cal-day.past { color: #cbd5e1; cursor: default; }
+  .cal-day.past:hover { background: none; }
+
+  /* Flight Results */
+  .results-section { padding: 16px; }
+
+  .filter-chips {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    border: 1.5px solid #e2e8f0;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .chip.active {
+    background: #002B5B;
+    color: #fff;
+    border-color: #002B5B;
+  }
+
+  .chip:hover:not(.active) { border-color: #0077B6; color: #0077B6; }
+
+  .flight-result-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .flight-result-card:hover {
+    border-color: #0077B6;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+  }
+
+  .flight-result-card.featured {
+    border-color: #0077B6;
+    background: linear-gradient(135deg, #f0f7ff, #fff);
+  }
+
+  .fr-times {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .fr-time {
+    font-size: 17px;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .fr-arrow { font-size: 12px; color: #94a3b8; }
+
+  .fr-duration {
+    font-size: 10px;
+    color: #94a3b8;
+    text-align: center;
+  }
+
+  .fr-nonstop {
+    font-size: 10px;
+    color: #00C853;
+    font-weight: 600;
+    margin-top: 1px;
+  }
+
+  .fr-right { text-align: right; }
+
+  .fr-price {
+    font-size: 20px;
+    font-weight: 800;
+    color: #002B5B;
+    line-height: 1;
+  }
+
+  .fr-price-label {
+    font-size: 10px;
+    color: #94a3b8;
+    margin-bottom: 6px;
+  }
+
+  .select-btn {
+    background: #002B5B;
+    color: #fff;
+    border: none;
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Inter', sans-serif;
+  }
+
+  .select-btn:hover { background: #0077B6; transform: scale(1.02); }
+
+  /* ── MY TRIPS TAB ── */
+  .trips-header {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    padding: 60px 20px 24px;
+    color: #fff;
+  }
+
+  .trips-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .trips-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .trips-content { padding: 20px; }
+
+  .trip-item-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .trip-item-card:hover {
+    border-color: #0077B6;
+    transform: translateY(-1px);
+  }
+
+  .trip-item-card.upcoming {
+    background: linear-gradient(135deg, #f0f7ff, #fff);
+    border-color: #0077B6;
+  }
+
+  .ti-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+  }
+
+  .ti-date {
+    font-size: 11px;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .ti-status {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .ti-status.upcoming { background: rgba(0,119,182,0.12); color: #0077B6; }
+  .ti-status.completed { background: rgba(0,200,83,0.12); color: #00C853; }
+
+  .ti-route {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .ti-code {
+    font-size: 22px;
+    font-weight: 800;
+    color: #0F172A;
+    letter-spacing: -0.5px;
+  }
+
+  .ti-arrow { font-size: 14px; color: #94a3b8; }
+
+  .ti-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ti-flight-num {
+    font-size: 11px;
+    color: #64748b;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .ti-chevron {
+    font-size: 14px;
+    color: #94a3b8;
+  }
+
+  /* ── REWARDS TAB ── */
+  .rewards-header {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    padding: 60px 20px 30px;
+    color: #fff;
+    text-align: center;
+  }
+
+  .rewards-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .rewards-header p {
+    font-size: 13px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .rewards-ring-container {
+    display: flex;
+    justify-content: center;
+    padding: 30px 20px 10px;
+  }
+
+  .progress-ring-wrapper {
+    position: relative;
+    width: 180px;
+    height: 180px;
+  }
+
+  .progress-ring-wrapper .ring-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+  }
+
+  .ring-pts {
+    font-size: 22px;
+    font-weight: 800;
+    color: #002B5B;
+    font-family: 'JetBrains Mono', monospace;
+    display: block;
+    line-height: 1;
+  }
+
+  .ring-label {
+    font-size: 10px;
+    color: #64748b;
+    font-weight: 500;
+  }
+
+  .tier-badge {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+  }
+
+  .gold-badge {
+    background: linear-gradient(135deg, #FFAB00, #ff8c00);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 6px 20px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .to-next {
+    text-align: center;
+    font-size: 12px;
+    color: #64748b;
+    margin-bottom: 24px;
+  }
+
+  .to-next strong { color: #002B5B; }
+
+  .rewards-content { padding: 0 20px 20px; }
+
+  .chart-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .chart-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 12px;
+  }
+
+  .redeem-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+
+  .redeem-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.04);
+  }
+
+  .redeem-card:hover {
+    border-color: #0077B6;
+    background: #f0f7ff;
+    transform: translateY(-1px);
+  }
+
+  .redeem-icon { font-size: 22px; margin-bottom: 6px; }
+
+  .redeem-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0F172A;
+    margin-bottom: 2px;
+  }
+
+  .redeem-pts {
+    font-size: 11px;
+    color: #0077B6;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .benefits-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .benefit-item:last-child { border-bottom: none; }
+
+  .benefit-icon { font-size: 16px; }
+
+  .benefit-text {
+    font-size: 13px;
+    color: #0F172A;
+    font-weight: 500;
+  }
+
+  .benefit-check {
+    margin-left: auto;
+    color: #00C853;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  /* ── MORE TAB ── */
+  .more-header {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    padding: 60px 20px 30px;
+  }
+
+  .profile-section {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .profile-avatar {
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    border: 2px solid rgba(255,255,255,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .profile-info h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 2px;
+  }
+
+  .profile-info p {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+    margin-bottom: 4px;
+  }
+
+  .profile-tier {
+    background: rgba(255,171,0,0.25);
+    border: 1px solid rgba(255,171,0,0.4);
+    color: #FFAB00;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 8px;
+    display: inline-block;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .more-content { padding: 16px; }
+
+  .menu-section {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+
+  .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+
+  .menu-item:last-child { border-bottom: none; }
+  .menu-item:hover { background: #f8fafc; }
+
+  .menu-icon { font-size: 18px; width: 24px; text-align: center; }
+
+  .menu-label {
+    font-size: 14px;
+    color: #0F172A;
+    font-weight: 500;
+    flex: 1;
+  }
+
+  .menu-value {
+    font-size: 13px;
+    color: #64748b;
+    margin-right: 8px;
+  }
+
+  .menu-chevron { color: #cbd5e1; font-size: 14px; }
+
+  .dark-toggle {
+    width: 42px;
+    height: 24px;
+    background: #002B5B;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .dark-toggle::after {
+    content: '';
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: #fff;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: transform 0.2s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  }
+
+  .dark-toggle.on::after { transform: translateX(18px); }
+
+  .version-label {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    padding: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── BOARDING PASS MODAL ── */
+  .modal-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: none;
+    flex-direction: column;
+    justify-content: flex-end;
+    border-radius: 50px;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .boarding-pass {
+    background: #fff;
+    border-radius: 30px 30px 50px 50px;
+    overflow: hidden;
+    animation: slideUp 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .bp-header {
+    background: linear-gradient(135deg, #002B5B, #0077B6);
+    padding: 24px 24px 20px;
+    color: #fff;
+  }
+
+  .bp-close {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .bp-logo {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #fff;
+  }
+
+  .bp-close-btn {
+    width: 28px;
+    height: 28px;
+    background: rgba(255,255,255,0.15);
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: #fff;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+
+  .bp-close-btn:hover { background: rgba(255,255,255,0.25); }
+
+  .bp-passenger {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+
+  .bp-date-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.65);
+  }
+
+  .bp-route-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+  }
+
+  .bp-airport {
+    text-align: center;
+  }
+
+  .bp-code {
+    font-size: 36px;
+    font-weight: 800;
+    color: #002B5B;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+
+  .bp-city {
+    font-size: 11px;
+    color: #64748b;
+    margin-top: 2px;
+  }
+
+  .bp-plane-icon {
+    font-size: 24px;
+    transform: rotate(90deg);
+  }
+
+  .bp-divider {
+    border: none;
+    border-top: 2px dashed #e2e8f0;
+    margin: 0 24px;
+    position: relative;
+  }
+
+  .bp-divider::before,
+  .bp-divider::after {
+    content: '';
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: rgba(248,250,252,0.95);
+    border-radius: 50%;
+    top: -10px;
+  }
+
+  .bp-divider::before { left: -30px; }
+  .bp-divider::after { right: -30px; }
+
+  .bp-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    padding: 20px 24px;
+  }
+
+  .bp-detail {
+    text-align: center;
+  }
+
+  .bp-detail-label {
+    font-size: 10px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .bp-detail-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: #002B5B;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .bp-barcode {
+    margin: 0 24px 20px;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .barcode-stripes {
+    width: 100%;
+    height: 64px;
+    display: flex;
+    gap: 1px;
+    justify-content: center;
+    align-items: stretch;
+  }
+
+  .barcode-stripes div {
+    background: #0F172A;
+    flex-shrink: 0;
+  }
+
+  .barcode-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #64748b;
+    letter-spacing: 2px;
+  }
+
+  .wallet-btn {
+    margin: 0 24px 24px;
+    width: calc(100% - 48px);
+    padding: 14px;
+    background: #000;
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-family: 'Inter', sans-serif;
+    transition: opacity 0.2s;
+  }
+
+  .wallet-btn:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">AERA AIR</div>
+    <div class="sub">Platform Suite</div>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Customer</div>
+    <a href="01-customer-experience.html" class="nav-link"><span class="num">01</span>Customer Experience</a>
+    <a href="02-customer-portal.html" class="nav-link"><span class="num">02</span>Customer Portal</a>
+    <a href="03-mobile-app.html" class="nav-link active"><span class="num">03</span>Mobile App</a>
+    <a href="04-aera-ai.html" class="nav-link"><span class="num">04</span>AERA AI</a>
+    <a href="05-digital-airport.html" class="nav-link"><span class="num">05</span>Digital Airport</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Operations</div>
+    <a href="06-operations-control.html" class="nav-link"><span class="num">06</span>Operations Control</a>
+    <a href="07-crew-management.html" class="nav-link"><span class="num">07</span>Crew Management</a>
+    <a href="08-maintenance.html" class="nav-link"><span class="num">08</span>Maintenance</a>
+    <a href="09-revenue-management.html" class="nav-link"><span class="num">09</span>Revenue Management</a>
+    <a href="10-network-planning.html" class="nav-link"><span class="num">10</span>Network Planning</a>
+  </div>
+
+  <div class="sidebar-section">
+    <div class="sidebar-section-title">Intelligence</div>
+    <a href="11-customer-360.html" class="nav-link"><span class="num">11</span>Customer 360</a>
+    <a href="12-executive-command.html" class="nav-link"><span class="num">12</span>Executive Command</a>
+    <a href="13-digital-twin.html" class="nav-link"><span class="num">13</span>Digital Twin</a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="page-header">
+    <div class="badge">Platform 03</div>
+    <h1>Mobile Application</h1>
+    <p>iOS passenger app simulation — tap to explore all five screens</p>
+  </div>
+
+  <div class="phone-scene">
+    <div class="phone-glow"></div>
+
+    <!-- Side buttons -->
+    <div class="btn-mute"></div>
+    <div class="btn-volume-up"></div>
+    <div class="btn-volume-down"></div>
+    <div class="btn-power"></div>
+
+    <div class="phone-frame">
+      <div class="phone-screen">
+
+        <!-- Dynamic Island -->
+        <div class="dynamic-island">
+          <div class="di-camera"></div>
+          <div class="di-pill"></div>
+        </div>
+
+        <!-- App -->
+        <div class="app-container">
+
+          <!-- Status Bar -->
+          <div class="status-bar">
+            <div class="status-time">9:41</div>
+            <div class="status-icons">
+              <div class="signal-bars">
+                <span style="height:4px"></span>
+                <span style="height:7px"></span>
+                <span style="height:10px"></span>
+                <span style="height:13px"></span>
+              </div>
+              <svg width="16" height="12" viewBox="0 0 16 12" style="margin-top:1px">
+                <rect x="0" y="4" width="12" height="7" rx="1.5" fill="none" stroke="#0F172A" stroke-width="1.2" opacity="0.85"/>
+                <rect x="1.5" y="5.5" width="6" height="4" rx="0.8" fill="#0F172A" opacity="0.85"/>
+                <rect x="12.5" y="6" width="2" height="3" rx="1" fill="#0F172A" opacity="0.4"/>
+              </svg>
+              <div class="battery-icon">
+                <div class="battery-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrollable Content -->
+          <div class="app-content" id="appContent">
+
+            <!-- TAB 1: HOME -->
+            <div class="tab-panel active" id="tab-home">
+              <div class="home-header">
+                <div class="greeting">Good morning</div>
+                <div class="greeting-name">Alex 👋</div>
+
+                <div class="trip-card">
+                  <div class="trip-card-header">
+                    <div class="trip-badge">Upcoming</div>
+                    <div class="trip-flight-num">AA001</div>
+                  </div>
+                  <div class="route-display">
+                    <div class="route-airport">
+                      <div class="route-code">DFW</div>
+                      <div class="route-city">Dallas</div>
+                    </div>
+                    <div class="route-arrow">
+                      <div class="route-plane">✈</div>
+                      <div class="route-line"></div>
+                    </div>
+                    <div class="route-airport">
+                      <div class="route-code">MIA</div>
+                      <div class="route-city">Miami</div>
+                    </div>
+                  </div>
+                  <div class="trip-details">
+                    <div>Tomorrow · <span>06:30 AM</span></div>
+                    <div>Gate <span>B14</span></div>
+                    <div>Seat <span>12A</span></div>
+                  </div>
+                  <div class="countdown-row">
+                    <div class="countdown">Check-in in <strong id="countdown">4:23:17</strong></div>
+                    <button class="checkin-btn" onclick="openBoardingPass()">Check In</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="home-content">
+                <!-- Live Status -->
+                <div class="section-title">Live Flight Status</div>
+                <div class="flight-status-card">
+                  <div class="status-header">
+                    <div>
+                      <div style="font-size:14px;font-weight:700;color:#0F172A">AA001 · DFW → MIA</div>
+                      <div style="font-size:11px;color:#64748b;margin-top:2px">Aircraft: N812AA (A320neo)</div>
+                    </div>
+                    <div class="status-badge-on-time">ON TIME</div>
+                  </div>
+                  <div class="status-detail">
+                    <span>Departs: <strong>06:30 AM</strong></span>
+                    <span>Arrives: <strong>10:15 AM</strong></span>
+                    <span>3h 45m</span>
+                  </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="section-title">Quick Actions</div>
+                <div class="quick-actions">
+                  <div class="quick-action" onclick="openBoardingPass()">
+                    <div class="qa-icon">🎫</div>
+                    <div class="qa-label">Boarding Pass</div>
+                  </div>
+                  <div class="quick-action">
+                    <div class="qa-icon">🧳</div>
+                    <div class="qa-label">Baggage</div>
+                  </div>
+                  <div class="quick-action">
+                    <div class="qa-icon">🔄</div>
+                    <div class="qa-label">Change</div>
+                  </div>
+                  <div class="quick-action">
+                    <div class="qa-icon">💬</div>
+                    <div class="qa-label">Help</div>
+                  </div>
+                </div>
+
+                <!-- AI Prompt -->
+                <div class="ai-prompt">
+                  <div class="ai-prompt-header">
+                    <div class="ai-dot"></div>
+                    <div class="ai-label">AERA AI</div>
+                  </div>
+                  <div class="ai-text">Ask me anything about your trip...</div>
+                </div>
+
+                <!-- Offers -->
+                <div class="section-title">Special Offers</div>
+                <div class="offers-section">
+                  <div class="offer-card">
+                    <div class="offer-info">
+                      <h4>Upgrade to Business</h4>
+                      <p>AA001 · Tomorrow · DFW → MIA</p>
+                    </div>
+                    <div class="offer-price">$89</div>
+                  </div>
+                  <div class="offer-card">
+                    <div class="offer-info">
+                      <h4>Add Checked Bag</h4>
+                      <p>First bag · 50 lbs max weight</p>
+                    </div>
+                    <div class="offer-price">$35</div>
+                  </div>
+                </div>
+
+                <!-- Rewards Mini -->
+                <div class="section-title">Rewards</div>
+                <div class="rewards-mini">
+                  <div class="rewards-pts">
+                    <h3>42,500</h3>
+                    <p>AAdvantage Miles</p>
+                  </div>
+                  <div class="rewards-badge">✦ GOLD</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: BOOK -->
+            <div class="tab-panel" id="tab-book">
+              <div class="book-header">
+                <h2>Book a Flight</h2>
+                <p>Find the best fares to your destination</p>
+              </div>
+
+              <div style="padding:0 16px;">
+                <div class="search-card">
+                  <div style="position:relative">
+                    <div class="route-field">
+                      <div class="field-icon">🛫</div>
+                      <div>
+                        <span class="field-label">From</span>
+                        <div class="field-value">Dallas / Fort Worth</div>
+                      </div>
+                      <div style="margin-left:auto;font-size:12px;color:#64748b;font-family:'JetBrains Mono',monospace">DFW</div>
+                    </div>
+                    <button class="swap-btn" onclick="swapCities()">⇅</button>
+                    <div class="route-field">
+                      <div class="field-icon">🛬</div>
+                      <div>
+                        <span class="field-label">To</span>
+                        <div class="field-value" id="toCity">Miami Intl</div>
+                      </div>
+                      <div style="margin-left:auto;font-size:12px;color:#64748b;font-family:'JetBrains Mono',monospace" id="toCode">MIA</div>
+                    </div>
+                  </div>
+
+                  <!-- Calendar -->
+                  <div class="calendar-widget" style="padding:16px 0;">
+                    <div class="cal-header">
+                      <button class="cal-nav" onclick="prevMonth()">‹</button>
+                      <div class="cal-month" id="calMonth">June 2026</div>
+                      <button class="cal-nav" onclick="nextMonth()">›</button>
+                    </div>
+                    <div class="cal-grid">
+                      <div class="cal-day-header">Su</div>
+                      <div class="cal-day-header">Mo</div>
+                      <div class="cal-day-header">Tu</div>
+                      <div class="cal-day-header">We</div>
+                      <div class="cal-day-header">Th</div>
+                      <div class="cal-day-header">Fr</div>
+                      <div class="cal-day-header">Sa</div>
+                    </div>
+                    <div id="calDays" class="cal-grid" style="margin-top:4px"></div>
+                  </div>
+
+                  <div class="pax-class-row">
+                    <div class="pax-counter">
+                      <div>
+                        <span class="pax-label">Passengers</span>
+                        <div class="pax-num" id="paxCount">1</div>
+                      </div>
+                      <div style="display:flex;flex-direction:column;gap:4px">
+                        <button class="pax-btn" onclick="changePax(1)" style="font-size:18px;line-height:1">+</button>
+                        <button class="pax-btn" onclick="changePax(-1)" style="font-size:18px;line-height:1">-</button>
+                      </div>
+                    </div>
+                    <div class="class-selector">
+                      <span class="pax-label">Cabin Class</span>
+                      <div class="class-tabs">
+                        <div class="class-tab active" onclick="selectClass(this,'Economy')">Economy</div>
+                        <div class="class-tab" onclick="selectClass(this,'Business')">Business</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button class="search-btn" onclick="showResults()">Search Flights ✈</button>
+                </div>
+              </div>
+
+              <!-- Results -->
+              <div class="results-section" id="flightResults" style="display:none">
+                <div style="font-size:14px;font-weight:700;color:#0F172A;margin-bottom:12px">
+                  DFW → MIA · <span style="color:#64748b;font-weight:400">4 flights found</span>
+                </div>
+                <div class="filter-chips">
+                  <div class="chip active" onclick="toggleChip(this)">Nonstop</div>
+                  <div class="chip" onclick="toggleChip(this)">Under $200</div>
+                  <div class="chip" onclick="toggleChip(this)">Morning</div>
+                </div>
+
+                <div class="flight-result-card featured">
+                  <div>
+                    <div class="fr-times">
+                      <div class="fr-time">06:30</div>
+                      <div class="fr-arrow">→</div>
+                      <div class="fr-time">10:15</div>
+                    </div>
+                    <div class="fr-duration">3h 45m</div>
+                    <div class="fr-nonstop">Nonstop · AA001</div>
+                  </div>
+                  <div class="fr-right">
+                    <div class="fr-price-label">from</div>
+                    <div class="fr-price">$149</div>
+                    <button class="select-btn" style="margin-top:6px">Select</button>
+                  </div>
+                </div>
+
+                <div class="flight-result-card">
+                  <div>
+                    <div class="fr-times">
+                      <div class="fr-time">09:15</div>
+                      <div class="fr-arrow">→</div>
+                      <div class="fr-time">13:05</div>
+                    </div>
+                    <div class="fr-duration">3h 50m</div>
+                    <div class="fr-nonstop">Nonstop · AA045</div>
+                  </div>
+                  <div class="fr-right">
+                    <div class="fr-price-label">from</div>
+                    <div class="fr-price">$179</div>
+                    <button class="select-btn" style="margin-top:6px">Select</button>
+                  </div>
+                </div>
+
+                <div class="flight-result-card">
+                  <div>
+                    <div class="fr-times">
+                      <div class="fr-time">12:30</div>
+                      <div class="fr-arrow">→</div>
+                      <div class="fr-time">16:20</div>
+                    </div>
+                    <div class="fr-duration">3h 50m</div>
+                    <div class="fr-nonstop">Nonstop · AA103</div>
+                  </div>
+                  <div class="fr-right">
+                    <div class="fr-price-label">from</div>
+                    <div class="fr-price">$159</div>
+                    <button class="select-btn" style="margin-top:6px">Select</button>
+                  </div>
+                </div>
+
+                <div class="flight-result-card">
+                  <div>
+                    <div class="fr-times">
+                      <div class="fr-time">16:45</div>
+                      <div class="fr-arrow">→</div>
+                      <div class="fr-time">20:30</div>
+                    </div>
+                    <div class="fr-duration">3h 45m</div>
+                    <div class="fr-nonstop">Nonstop · AA211</div>
+                  </div>
+                  <div class="fr-right">
+                    <div class="fr-price-label">from</div>
+                    <div class="fr-price">$134</div>
+                    <button class="select-btn" style="margin-top:6px">Select</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 3: MY TRIPS -->
+            <div class="tab-panel" id="tab-trips">
+              <div class="trips-header">
+                <h2>My Trips</h2>
+                <p>Your upcoming and past journeys</p>
+              </div>
+              <div class="trips-content">
+                <div class="section-title">Upcoming</div>
+
+                <div class="trip-item-card upcoming">
+                  <div class="ti-header">
+                    <div class="ti-date">Tomorrow · May 31, 2026</div>
+                    <div class="ti-status upcoming">Upcoming</div>
+                  </div>
+                  <div class="ti-route">
+                    <div class="ti-code">DFW</div>
+                    <div class="ti-arrow">✈ ──────</div>
+                    <div class="ti-code">MIA</div>
+                  </div>
+                  <div class="ti-footer">
+                    <div class="ti-flight-num">AA001 · 06:30 AM · Gate B14</div>
+                    <div class="ti-chevron">›</div>
+                  </div>
+                </div>
+
+                <div class="trip-item-card">
+                  <div class="ti-header">
+                    <div class="ti-date">Jun 15, 2026</div>
+                    <div class="ti-status upcoming">Upcoming</div>
+                  </div>
+                  <div class="ti-route">
+                    <div class="ti-code">DFW</div>
+                    <div class="ti-arrow">✈ ──────</div>
+                    <div class="ti-code">CUN</div>
+                  </div>
+                  <div class="ti-footer">
+                    <div class="ti-flight-num">AA201 · 08:15 AM</div>
+                    <div class="ti-chevron">›</div>
+                  </div>
+                </div>
+
+                <div class="section-title" style="margin-top:20px">Past Trips</div>
+
+                <div class="trip-item-card">
+                  <div class="ti-header">
+                    <div class="ti-date">May 20, 2026</div>
+                    <div class="ti-status completed">Completed</div>
+                  </div>
+                  <div class="ti-route">
+                    <div class="ti-code">MIA</div>
+                    <div class="ti-arrow">✈ ──────</div>
+                    <div class="ti-code">DFW</div>
+                  </div>
+                  <div class="ti-footer">
+                    <div class="ti-flight-num">AA101 · +1,250 pts</div>
+                    <div class="ti-chevron">›</div>
+                  </div>
+                </div>
+
+                <div class="trip-item-card">
+                  <div class="ti-header">
+                    <div class="ti-date">May 5, 2026</div>
+                    <div class="ti-status completed">Completed</div>
+                  </div>
+                  <div class="ti-route">
+                    <div class="ti-code">DFW</div>
+                    <div class="ti-arrow">✈ ──────</div>
+                    <div class="ti-code">DEN</div>
+                  </div>
+                  <div class="ti-footer">
+                    <div class="ti-flight-num">AA301 · +980 pts</div>
+                    <div class="ti-chevron">›</div>
+                  </div>
+                </div>
+
+                <div class="trip-item-card">
+                  <div class="ti-header">
+                    <div class="ti-date">Apr 28, 2026</div>
+                    <div class="ti-status completed">Completed</div>
+                  </div>
+                  <div class="ti-route">
+                    <div class="ti-code">DEN</div>
+                    <div class="ti-arrow">✈ ──────</div>
+                    <div class="ti-code">DFW</div>
+                  </div>
+                  <div class="ti-footer">
+                    <div class="ti-flight-num">AA202 · +980 pts</div>
+                    <div class="ti-chevron">›</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: REWARDS -->
+            <div class="tab-panel" id="tab-rewards">
+              <div class="rewards-header">
+                <h2>AAdvantage Rewards</h2>
+                <p>Gold Status Member</p>
+              </div>
+
+              <div class="rewards-ring-container">
+                <div class="progress-ring-wrapper">
+                  <svg width="180" height="180" viewBox="0 0 180 180">
+                    <circle cx="90" cy="90" r="75" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+                    <circle cx="90" cy="90" r="75" fill="none"
+                      stroke="url(#ringGrad)" stroke-width="12"
+                      stroke-dasharray="471.24"
+                      stroke-dashoffset="471.24"
+                      stroke-linecap="round"
+                      transform="rotate(-90 90 90)"
+                      id="rewardsRing"/>
+                    <defs>
+                      <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#0077B6"/>
+                        <stop offset="100%" stop-color="#00D4FF"/>
+                      </linearGradient>
+                    </defs>
+                  </svg>
+                  <div class="ring-text">
+                    <span class="ring-pts">42,500</span>
+                    <span class="ring-label">miles</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tier-badge">
+                <div class="gold-badge">✦ Gold Status</div>
+              </div>
+
+              <div class="to-next">
+                <strong>32,500 miles</strong> to Platinum Status
+              </div>
+
+              <div class="rewards-content">
+                <div class="chart-card">
+                  <div class="chart-title">Points Earned — Last 6 Months</div>
+                  <canvas id="rewardsChart" height="100"></canvas>
+                </div>
+
+                <div class="section-title">Redeem Miles</div>
+                <div class="redeem-grid">
+                  <div class="redeem-card">
+                    <div class="redeem-icon">⬆️</div>
+                    <div class="redeem-title">Upgrade</div>
+                    <div class="redeem-pts">15,000 pts</div>
+                  </div>
+                  <div class="redeem-card">
+                    <div class="redeem-icon">✈️</div>
+                    <div class="redeem-title">Free Flight</div>
+                    <div class="redeem-pts">25,000 pts</div>
+                  </div>
+                  <div class="redeem-card">
+                    <div class="redeem-icon">🏨</div>
+                    <div class="redeem-title">Hotels</div>
+                    <div class="redeem-pts">10,000 pts</div>
+                  </div>
+                  <div class="redeem-card">
+                    <div class="redeem-icon">🎁</div>
+                    <div class="redeem-title">Gift Cards</div>
+                    <div class="redeem-pts">5,000 pts</div>
+                  </div>
+                </div>
+
+                <div class="section-title">Gold Benefits</div>
+                <div class="benefits-section">
+                  <div class="benefit-item">
+                    <div class="benefit-icon">🎫</div>
+                    <div class="benefit-text">Priority Boarding</div>
+                    <div class="benefit-check">✓</div>
+                  </div>
+                  <div class="benefit-item">
+                    <div class="benefit-icon">🧳</div>
+                    <div class="benefit-text">2 Free Checked Bags</div>
+                    <div class="benefit-check">✓</div>
+                  </div>
+                  <div class="benefit-item">
+                    <div class="benefit-icon">🛋️</div>
+                    <div class="benefit-text">Lounge Access</div>
+                    <div class="benefit-check">✓</div>
+                  </div>
+                  <div class="benefit-item">
+                    <div class="benefit-icon">📞</div>
+                    <div class="benefit-text">Priority Phone Support</div>
+                    <div class="benefit-check">✓</div>
+                  </div>
+                  <div class="benefit-item">
+                    <div class="benefit-icon">🎯</div>
+                    <div class="benefit-text">Bonus Miles (50%)</div>
+                    <div class="benefit-check">✓</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 5: MORE -->
+            <div class="tab-panel" id="tab-more">
+              <div class="more-header">
+                <div class="profile-section">
+                  <div class="profile-avatar">AJ</div>
+                  <div class="profile-info">
+                    <h3>Alex Johnson</h3>
+                    <p>admin@billdispute.ai</p>
+                    <div class="profile-tier">Gold Member</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="more-content">
+                <div class="menu-section">
+                  <div class="menu-item">
+                    <div class="menu-icon">💳</div>
+                    <div class="menu-label">Travel Wallet</div>
+                    <div class="menu-value">$125.00</div>
+                    <div class="menu-chevron">›</div>
+                  </div>
+                  <div class="menu-item">
+                    <div class="menu-icon">🔔</div>
+                    <div class="menu-label">Notifications</div>
+                    <div style="width:18px;height:18px;background:#FF5252;border-radius:50%;color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-right:8px">3</div>
+                    <div class="menu-chevron">›</div>
+                  </div>
+                  <div class="menu-item">
+                    <div class="menu-icon">👥</div>
+                    <div class="menu-label">Saved Travelers</div>
+                    <div class="menu-value">2</div>
+                    <div class="menu-chevron">›</div>
+                  </div>
+                </div>
+
+                <div class="menu-section">
+                  <div class="menu-item">
+                    <div class="menu-icon">💰</div>
+                    <div class="menu-label">Payment Methods</div>
+                    <div class="menu-chevron">›</div>
+                  </div>
+                  <div class="menu-item">
+                    <div class="menu-icon">❓</div>
+                    <div class="menu-label">Help & Support</div>
+                    <div class="menu-chevron">›</div>
+                  </div>
+                  <div class="menu-item">
+                    <div class="menu-icon">⚙️</div>
+                    <div class="menu-label">Settings</div>
+                    <div class="menu-chevron">›</div>
+                  </div>
+                </div>
+
+                <div class="menu-section">
+                  <div class="menu-item">
+                    <div class="menu-icon">🌙</div>
+                    <div class="menu-label">Dark Mode</div>
+                    <div class="dark-toggle" id="darkToggle" onclick="toggleDark()"></div>
+                  </div>
+                </div>
+
+                <div class="version-label">AERA v4.2.1 · Build 2026.05.30</div>
+              </div>
+            </div>
+
+          </div><!-- /app-content -->
+
+          <!-- BOTTOM TAB BAR -->
+          <div class="tab-bar">
+            <div class="tab-item active" id="tabBtn-home" onclick="switchTab('home')">
+              <div class="tab-icon">🏠</div>
+              <div class="tab-label">Home</div>
+            </div>
+            <div class="tab-item" id="tabBtn-book" onclick="switchTab('book')">
+              <div class="tab-icon">✈️</div>
+              <div class="tab-label">Book</div>
+            </div>
+            <div class="tab-item" id="tabBtn-trips" onclick="switchTab('trips')">
+              <div class="tab-icon">🎫</div>
+              <div class="tab-label">My Trips</div>
+              <div class="tab-dot">2</div>
+            </div>
+            <div class="tab-item" id="tabBtn-rewards" onclick="switchTab('rewards')">
+              <div class="tab-icon">💳</div>
+              <div class="tab-label">Rewards</div>
+            </div>
+            <div class="tab-item" id="tabBtn-more" onclick="switchTab('more')">
+              <div class="tab-icon">☰</div>
+              <div class="tab-label">More</div>
+              <div class="tab-dot">3</div>
+            </div>
+          </div>
+
+          <!-- BOARDING PASS MODAL -->
+          <div class="modal-overlay" id="boardingPassModal">
+            <div class="boarding-pass">
+              <div class="bp-header">
+                <div class="bp-close">
+                  <div class="bp-logo">AERA AIR</div>
+                  <button class="bp-close-btn" onclick="closeBoardingPass()">✕</button>
+                </div>
+                <div class="bp-passenger">Alex Johnson</div>
+                <div class="bp-date-label">May 31, 2026 · Boarding Pass</div>
+              </div>
+
+              <div class="bp-route-row">
+                <div class="bp-airport">
+                  <div class="bp-code">DFW</div>
+                  <div class="bp-city">Dallas</div>
+                </div>
+                <div class="bp-plane-icon">✈</div>
+                <div class="bp-airport">
+                  <div class="bp-code">MIA</div>
+                  <div class="bp-city">Miami</div>
+                </div>
+              </div>
+
+              <hr class="bp-divider">
+
+              <div class="bp-details">
+                <div class="bp-detail">
+                  <div class="bp-detail-label">Flight</div>
+                  <div class="bp-detail-value">AA001</div>
+                </div>
+                <div class="bp-detail">
+                  <div class="bp-detail-label">Seat</div>
+                  <div class="bp-detail-value">12A</div>
+                </div>
+                <div class="bp-detail">
+                  <div class="bp-detail-label">Group</div>
+                  <div class="bp-detail-value">2</div>
+                </div>
+                <div class="bp-detail">
+                  <div class="bp-detail-label">Gate</div>
+                  <div class="bp-detail-value">B14</div>
+                </div>
+                <div class="bp-detail">
+                  <div class="bp-detail-label">Boards</div>
+                  <div class="bp-detail-value">06:00</div>
+                </div>
+                <div class="bp-detail">
+                  <div class="bp-detail-label">Class</div>
+                  <div class="bp-detail-value">ECO</div>
+                </div>
+              </div>
+
+              <div class="bp-barcode">
+                <div class="barcode-stripes" id="barcodeEl"></div>
+                <div class="barcode-num">2926 5031 0601 2A14</div>
+              </div>
+
+              <button class="wallet-btn">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                  <rect x="1" y="4" width="18" height="13" rx="2" fill="white" opacity="0.2" stroke="white" stroke-width="1.2"/>
+                  <path d="M1 8h18" stroke="white" stroke-width="1.2"/>
+                  <circle cx="14" cy="12" r="2" fill="white"/>
+                </svg>
+                Add to Apple Wallet
+              </button>
+            </div>
+          </div>
+
+        </div><!-- /app-container -->
+      </div><!-- /phone-screen -->
+    </div><!-- /phone-frame -->
+  </div><!-- /phone-scene -->
+</main>
+
+<script>
+  // ── TAB SWITCHING ──
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('tabBtn-' + tab).classList.add('active');
+    document.getElementById('appContent').scrollTop = 0;
+
+    if (tab === 'rewards') {
+      setTimeout(animateRing, 150);
+      setTimeout(renderRewardsChart, 200);
+    }
+  }
+
+  // ── COUNTDOWN TIMER ──
+  var countdownSecs = 4 * 3600 + 23 * 60 + 17;
+  function updateCountdown() {
+    if (countdownSecs <= 0) return;
+    countdownSecs--;
+    var h = Math.floor(countdownSecs / 3600);
+    var m = Math.floor((countdownSecs % 3600) / 60);
+    var s = countdownSecs % 60;
+    var el = document.getElementById('countdown');
+    if (el) el.textContent = h + ':' + pad(m) + ':' + pad(s);
+  }
+  function pad(n) { return n < 10 ? '0' + n : n; }
+  setInterval(updateCountdown, 1000);
+
+  // ── BOARDING PASS ──
+  function openBoardingPass() {
+    document.getElementById('boardingPassModal').classList.add('open');
+    generateBarcode();
+  }
+
+  function closeBoardingPass() {
+    document.getElementById('boardingPassModal').classList.remove('open');
+  }
+
+  function generateBarcode() {
+    var el = document.getElementById('barcodeEl');
+    if (!el || el.children.length > 0) return;
+    var widths = [1,2,1,3,1,1,2,1,2,3,1,1,2,1,1,2,3,1,2,1,1,3,2,1,1,2,1,3,1,2,2,1,1,3,1,2,1,1,2,3,1,2,1,3,1,1,2,1,2,1,3,2,1,1,2,3,1,1,2,1];
+    widths.forEach(function(w) {
+      var d = document.createElement('div');
+      d.style.width = (w * 2.2) + 'px';
+      el.appendChild(d);
+    });
+  }
+
+  // ── CALENDAR ──
+  var calYear = 2026, calMonth = 5, selectedDay = 15;
+
+  function renderCalendar() {
+    var monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    document.getElementById('calMonth').textContent = monthNames[calMonth] + ' ' + calYear;
+
+    var firstDay = new Date(calYear, calMonth, 1).getDay();
+    var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+    var grid = document.getElementById('calDays');
+    grid.innerHTML = '';
+
+    for (var i = 0; i < firstDay; i++) {
+      var empty = document.createElement('div');
+      grid.appendChild(empty);
+    }
+
+    var today = new Date();
+    var isCurrentMonth = today.getFullYear() === calYear && today.getMonth() === calMonth;
+
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dayEl = document.createElement('div');
+      dayEl.className = 'cal-day';
+      dayEl.textContent = d;
+
+      var isPast = (calYear < today.getFullYear()) ||
+                   (calYear === today.getFullYear() && calMonth < today.getMonth()) ||
+                   (isCurrentMonth && d < today.getDate());
+
+      if (isPast) {
+        dayEl.classList.add('past');
+      } else {
+        if (isCurrentMonth && d === today.getDate()) dayEl.classList.add('today');
+        if (d === selectedDay && calMonth === 5) dayEl.classList.add('selected');
+
+        (function(day) {
+          dayEl.addEventListener('click', function() {
+            document.querySelectorAll('.cal-day').forEach(function(el) { el.classList.remove('selected'); });
+            this.classList.add('selected');
+            selectedDay = day;
+          });
+        })(d);
+      }
+
+      grid.appendChild(dayEl);
+    }
+  }
+
+  function prevMonth() {
+    calMonth--;
+    if (calMonth < 0) { calMonth = 11; calYear--; }
+    renderCalendar();
+  }
+
+  function nextMonth() {
+    calMonth++;
+    if (calMonth > 11) { calMonth = 0; calYear++; }
+    renderCalendar();
+  }
+
+  renderCalendar();
+
+  // ── PASSENGERS ──
+  var paxCount = 1;
+  function changePax(delta) {
+    paxCount = Math.max(1, Math.min(9, paxCount + delta));
+    document.getElementById('paxCount').textContent = paxCount;
+  }
+
+  // ── CLASS SELECTOR ──
+  function selectClass(el, cls) {
+    document.querySelectorAll('.class-tab').forEach(function(t) { t.classList.remove('active'); });
+    el.classList.add('active');
+  }
+
+  // ── SWAP CITIES ──
+  var swapped = false;
+  function swapCities() {
+    var city = document.getElementById('toCity');
+    var code = document.getElementById('toCode');
+    if (!swapped) {
+      city.textContent = 'Dallas / Fort Worth';
+      code.textContent = 'DFW';
+    } else {
+      city.textContent = 'Miami Intl';
+      code.textContent = 'MIA';
+    }
+    swapped = !swapped;
+  }
+
+  // ── SEARCH RESULTS ──
+  function showResults() {
+    var results = document.getElementById('flightResults');
+    results.style.display = 'block';
+    results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // ── FILTER CHIPS ──
+  function toggleChip(el) {
+    el.classList.toggle('active');
+  }
+
+  // ── REWARDS RING ANIMATION ──
+  var ringAnimated = false;
+  function animateRing() {
+    var ring = document.getElementById('rewardsRing');
+    if (!ring) return;
+    var circumference = 471.24;
+    var progress = 42500 / 75000;
+    var target = circumference * (1 - progress);
+
+    ring.style.transition = 'none';
+    ring.style.strokeDashoffset = circumference;
+
+    setTimeout(function() {
+      ring.style.transition = 'stroke-dashoffset 1.4s cubic-bezier(0.4, 0, 0.2, 1)';
+      ring.style.strokeDashoffset = target;
+    }, 50);
+  }
+
+  // ── REWARDS CHART ──
+  var rewardsChartInst = null;
+  function renderRewardsChart() {
+    var canvas = document.getElementById('rewardsChart');
+    if (!canvas) return;
+    if (rewardsChartInst) return;
+
+    rewardsChartInst = new Chart(canvas, {
+      type: 'bar',
+      data: {
+        labels: ['Dec','Jan','Feb','Mar','Apr','May'],
+        datasets: [{
+          data: [5200, 7800, 4300, 6900, 8100, 10200],
+          backgroundColor: 'rgba(0, 119, 182, 0.75)',
+          borderRadius: 5,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: {
+            grid: { display: false },
+            ticks: { font: { size: 10, family: 'Inter' }, color: '#94a3b8' }
+          },
+          y: {
+            grid: { color: 'rgba(0,0,0,0.04)' },
+            ticks: {
+              font: { size: 10, family: 'Inter' },
+              color: '#94a3b8',
+              callback: function(v) { return (v/1000).toFixed(0) + 'k'; }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // ── DARK MODE TOGGLE ──
+  function toggleDark() {
+    var t = document.getElementById('darkToggle');
+    t.classList.toggle('on');
+  }
+
+  // Pregenerate barcode on load so it's ready
+  generateBarcode();
+</script>
+</body>
+</html>

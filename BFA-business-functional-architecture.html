@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Business Functional Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --error: #FF5252;
+  --bg: #F8FAFC;
+  --dark: #0F172A;
+  --gray-50: #F8FAFC;
+  --gray-100: #F1F5F9;
+  --gray-200: #E2E8F0;
+  --gray-300: #CBD5E1;
+  --gray-400: #94A3B8;
+  --gray-500: #64748B;
+  --gray-600: #475569;
+  --gray-700: #334155;
+  --gray-800: #1E293B;
+  --gray-900: #0F172A;
+  --domain-customer: #0077B6;
+  --domain-revenue: #00875A;
+  --domain-operations: #E65100;
+  --domain-engineering: #6B21A8;
+  --domain-people: #0F766E;
+  --domain-finance: #B91C1C;
+  --domain-digital: #1E3A8A;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.10), 0 2px 4px rgba(0,0,0,0.06);
+  --shadow-lg: 0 10px 30px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+  --shadow-xl: 0 20px 50px rgba(0,0,0,0.15);
+  --radius: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--gray-800);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── TOP NAV ── */
+.sibling-nav {
+  background: var(--primary);
+  padding: 0.5rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+.sibling-nav .nav-label {
+  color: rgba(255,255,255,0.5);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-right: 0.5rem;
+}
+.sibling-nav a {
+  color: rgba(255,255,255,0.65);
+  text-decoration: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 0.35rem 0.85rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+  border: 1px solid transparent;
+}
+.sibling-nav a:hover { color: #fff; background: rgba(255,255,255,0.1); }
+.sibling-nav a.active {
+  color: #fff;
+  background: rgba(0,212,255,0.2);
+  border-color: rgba(0,212,255,0.4);
+}
+.nav-sep { color: rgba(255,255,255,0.2); font-size: 0.75rem; }
+
+/* ── DOCUMENT HEADER ── */
+.doc-header {
+  background: linear-gradient(135deg, var(--primary) 0%, #003d7a 50%, #004d96 100%);
+  color: #fff;
+  padding: 3.5rem 4rem 3rem;
+  position: relative;
+  overflow: hidden;
+}
+.doc-header::before {
+  content: '';
+  position: absolute;
+  top: -60px; right: -60px;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(0,212,255,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.doc-header::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--accent) 0%, var(--secondary) 50%, transparent 100%);
+}
+.header-inner { max-width: 1300px; margin: 0 auto; position: relative; }
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.logo-mark {
+  width: 52px; height: 52px;
+  background: linear-gradient(135deg, var(--accent) 0%, var(--secondary) 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 900;
+  color: var(--primary);
+  letter-spacing: -0.05em;
+  box-shadow: 0 4px 16px rgba(0,212,255,0.35);
+}
+.logo-text-group { display: flex; flex-direction: column; gap: 1px; }
+.logo-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: #fff;
+}
+.logo-tagline {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.doc-title {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.5rem;
+}
+.doc-subtitle {
+  font-size: 1.05rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.65);
+  margin-bottom: 2rem;
+  letter-spacing: 0.02em;
+}
+.doc-meta {
+  display: flex;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.meta-item { display: flex; flex-direction: column; gap: 2px; }
+.meta-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.45);
+}
+.meta-value {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+}
+.confidential-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(255,82,82,0.2);
+  border: 1px solid rgba(255,82,82,0.4);
+  color: #ff8a80;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.25rem 0.75rem;
+  border-radius: 4px;
+}
+.confidential-badge::before { content: '🔒'; font-size: 0.65rem; }
+
+/* ── TOC ── */
+.toc-bar {
+  background: var(--primary);
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  padding: 0 4rem;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.toc-bar::-webkit-scrollbar { display: none; }
+.toc-item {
+  color: rgba(255,255,255,0.55);
+  text-decoration: none;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  padding: 0.85rem 1rem;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.toc-item:hover { color: #fff; border-bottom-color: rgba(0,212,255,0.5); }
+.toc-item.toc-active { color: var(--accent); border-bottom-color: var(--accent); }
+
+/* ── LAYOUT ── */
+.page-body { max-width: 1300px; margin: 0 auto; padding: 3rem 2rem 6rem; }
+
+/* ── SECTIONS ── */
+.section {
+  margin-bottom: 4rem;
+  scroll-margin-top: 100px;
+}
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--gray-200);
+}
+.section-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  color: var(--accent);
+  background: var(--primary);
+  padding: 0.2rem 0.6rem;
+  border-radius: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  white-space: nowrap;
+  align-self: flex-start;
+  margin-top: 0.35rem;
+}
+.section-title {
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.section-desc {
+  font-size: 0.85rem;
+  color: var(--gray-500);
+  margin-top: 0.25rem;
+  font-weight: 400;
+}
+
+/* ── EXEC SUMMARY ── */
+.exec-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: 2.5rem;
+  box-shadow: var(--shadow-md);
+}
+.exec-card p {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--gray-700);
+  margin-bottom: 1.5rem;
+}
+.principles-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+.principle-card {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  padding: 1rem;
+  text-align: center;
+}
+.principle-icon {
+  font-size: 1.5rem;
+  margin-bottom: 0.5rem;
+  display: block;
+}
+.principle-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--primary);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.principle-desc {
+  font-size: 0.7rem;
+  color: var(--gray-500);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
+/* ── CAPABILITY MAP ── */
+.cap-map-wrapper {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  box-shadow: var(--shadow-lg);
+  overflow-x: auto;
+}
+.cap-map-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+/* ── VALUE STREAM ── */
+.vs-wrapper {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem 2rem;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1.5rem;
+  overflow-x: auto;
+}
+.vs-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+  margin-bottom: 1rem;
+}
+.vs-label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 0.5rem;
+}
+
+/* ── DOMAIN CARDS ── */
+.domain-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+}
+.domain-card {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow 0.2s;
+}
+.domain-card:hover { box-shadow: var(--shadow-md); }
+.domain-card-header {
+  padding: 1.25rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.domain-badge {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+}
+.domain-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: -0.01em;
+}
+.domain-card-num {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+}
+.domain-card-body { padding: 1.5rem; }
+.domain-desc {
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--gray-600);
+  margin-bottom: 1.25rem;
+}
+.domain-sections { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.domain-section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-400);
+  margin-bottom: 0.4rem;
+}
+.domain-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.domain-list li {
+  font-size: 0.75rem;
+  color: var(--gray-600);
+  padding-left: 0.75rem;
+  position: relative;
+}
+.domain-list li::before {
+  content: '›';
+  position: absolute;
+  left: 0;
+  color: var(--gray-400);
+  font-weight: 600;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-100);
+}
+.kpi-item { text-align: center; }
+.kpi-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--primary);
+  font-family: 'JetBrains Mono', monospace;
+  display: block;
+}
+.kpi-label {
+  font-size: 0.62rem;
+  color: var(--gray-400);
+  font-weight: 500;
+}
+.maturity-row {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.maturity-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--gray-400);
+}
+.maturity-dots { display: flex; gap: 4px; }
+.dot {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--gray-300);
+  background: transparent;
+  transition: all 0.2s;
+}
+.dot.filled { border-color: var(--success); background: var(--success); }
+.dot.half { border-color: var(--warning); background: var(--warning); }
+.systems-tag {
+  font-size: 0.65rem;
+  color: var(--gray-500);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* ── INFO FLOW ── */
+.flow-wrapper {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  box-shadow: var(--shadow-md);
+  overflow-x: auto;
+}
+
+/* ── TABLES ── */
+.table-wrapper {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+thead { background: var(--primary); }
+thead th {
+  color: rgba(255,255,255,0.85);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.85rem 1rem;
+  text-align: left;
+}
+tbody tr { border-bottom: 1px solid var(--gray-100); transition: background 0.15s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: var(--gray-50); }
+tbody td { padding: 0.75rem 1rem; color: var(--gray-700); vertical-align: middle; }
+.rule-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--secondary);
+}
+.domain-tag {
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.tag-customer { background: rgba(0,119,182,0.1); color: var(--domain-customer); }
+.tag-revenue { background: rgba(0,135,90,0.1); color: var(--domain-revenue); }
+.tag-operations { background: rgba(230,81,0,0.1); color: var(--domain-operations); }
+.tag-engineering { background: rgba(107,33,168,0.1); color: var(--domain-engineering); }
+.tag-people { background: rgba(15,118,110,0.1); color: var(--domain-people); }
+.tag-finance { background: rgba(185,28,28,0.1); color: var(--domain-finance); }
+.tag-digital { background: rgba(30,58,138,0.1); color: var(--domain-digital); }
+.tag-safety { background: rgba(185,28,28,0.1); color: var(--domain-finance); }
+.tag-data { background: rgba(30,58,138,0.1); color: var(--domain-digital); }
+.consequence-high {
+  color: var(--error);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.consequence-med {
+  color: var(--warning);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* ── MATURITY TABLE ── */
+.maturity-table-wrap {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.mat-bar-bg {
+  background: var(--gray-100);
+  border-radius: 4px;
+  height: 8px;
+  width: 100%;
+  margin-top: 4px;
+}
+.mat-bar-fill {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--secondary), var(--accent));
+}
+.mat-bar-target {
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(0,200,83,0.3);
+  border: 1px dashed var(--success);
+}
+.priority-high { color: var(--error); font-weight: 700; font-size: 0.72rem; }
+.priority-med { color: var(--warning); font-weight: 700; font-size: 0.72rem; }
+.priority-low { color: var(--success); font-weight: 700; font-size: 0.72rem; }
+.mat-score {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ── ROADMAP ── */
+.roadmap-wrapper {
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  box-shadow: var(--shadow-sm);
+}
+.roadmap-timeline {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+.timeline-phase { }
+.phase-header {
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #fff;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+.phase-h1 { background: var(--secondary); }
+.phase-h2 { background: var(--domain-operations); }
+.phase-27 { background: var(--domain-engineering); }
+.phase-28 { background: var(--primary); }
+.initiative {
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-left: 3px solid;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+.initiative-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: 0.2rem;
+}
+.initiative-domain {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ── FOOTER ── */
+.doc-footer {
+  background: var(--primary);
+  color: rgba(255,255,255,0.5);
+  text-align: center;
+  padding: 1.5rem 2rem;
+  font-size: 0.72rem;
+  margin-top: 4rem;
+  letter-spacing: 0.04em;
+}
+.doc-footer strong { color: rgba(255,255,255,0.8); }
+
+/* ── PRINT ── */
+@media print {
+  .sibling-nav, .toc-bar { display: none; }
+  .doc-header { background: var(--primary) !important; -webkit-print-color-adjust: exact; }
+  .section { page-break-inside: avoid; }
+  body { font-size: 11px; }
+}
+
+@media (max-width: 1000px) {
+  .principles-grid { grid-template-columns: repeat(3, 1fr); }
+  .domain-grid { grid-template-columns: 1fr; }
+  .roadmap-timeline { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 700px) {
+  .doc-header { padding: 2rem 1.5rem; }
+  .doc-title { font-size: 1.8rem; }
+  .page-body { padding: 2rem 1rem 4rem; }
+  .principles-grid { grid-template-columns: 1fr 1fr; }
+  .roadmap-timeline { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIBLING NAV -->
+<nav class="sibling-nav">
+  <span class="nav-label">AERA AIR Docs</span>
+  <a href="BFA-business-functional-architecture.html" class="active">BFA — Business Architecture</a>
+  <span class="nav-sep">|</span>
+  <a href="TA-technical-architecture.html">TA — Technical Architecture</a>
+  <span class="nav-sep">|</span>
+  <a href="TS-technology-stack.html">TS — Technology Stack</a>
+</nav>
+
+<!-- DOCUMENT HEADER -->
+<header class="doc-header">
+  <div class="header-inner">
+    <div class="logo-area">
+      <div class="logo-mark">AE</div>
+      <div class="logo-text-group">
+        <span class="logo-name">AERA AIR</span>
+        <span class="logo-tagline">The Future of Flying Is Already Here</span>
+      </div>
+    </div>
+    <div class="doc-title">Business Functional Architecture</div>
+    <div class="doc-subtitle">Enterprise Capability Model &amp; Value Stream Design</div>
+    <div class="doc-meta">
+      <div class="meta-item">
+        <span class="meta-label">Version</span>
+        <span class="meta-value">1.0</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Date</span>
+        <span class="meta-value">May 2026</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Document ID</span>
+        <span class="meta-value">BFA-2026-001</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Owner</span>
+        <span class="meta-value">Enterprise Architecture Office</span>
+      </div>
+      <div class="meta-item">
+        <span class="meta-label">Status</span>
+        <span class="meta-value">Approved</span>
+      </div>
+      <div class="meta-item" style="margin-top:0.25rem;">
+        <span class="confidential-badge">Confidential</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- TOC BAR -->
+<nav class="toc-bar">
+  <a href="#exec-summary" class="toc-item toc-active">§1 Executive Summary</a>
+  <a href="#capability-map" class="toc-item">§2 Capability Map</a>
+  <a href="#value-streams" class="toc-item">§3 Value Streams</a>
+  <a href="#domain-deep-dives" class="toc-item">§4 Domain Deep Dives</a>
+  <a href="#info-flows" class="toc-item">§5 Information Flows</a>
+  <a href="#business-rules" class="toc-item">§6 Business Rules</a>
+  <a href="#maturity" class="toc-item">§7 Maturity Assessment</a>
+  <a href="#roadmap" class="toc-item">§8 Strategic Roadmap</a>
+</nav>
+
+<main class="page-body">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION 1: EXECUTIVE SUMMARY          -->
+<!-- ═══════════════════════════════════════ -->
+<section class="section" id="exec-summary">
+  <div class="section-header">
+    <span class="section-num">§ 01</span>
+    <div>
+      <div class="section-title">Executive Summary</div>
+      <div class="section-desc">Strategic overview of AERA AIR's enterprise capability architecture</div>
+    </div>
+  </div>
+  <div class="exec-card">
+    <p>AERA AIR's Business Functional Architecture organizes the airline's capabilities into <strong>7 primary business domains</strong>, each containing distinct business capabilities, processes, information flows, and organizational units. The architecture has been designed with a customer-centric philosophy at its core — every domain, process, and technology investment ultimately serves the dual mandate of delivering a superior passenger experience while achieving maximum operational efficiency and sustainable profitability at scale.</p>
+    <p>The 7 domains — Customer &amp; Market, Revenue &amp; Pricing, Flight Operations, Aircraft &amp; Engineering, Crew &amp; People, Finance &amp; Risk, and Digital &amp; Technology — function as an integrated system rather than isolated silos. Information flows bi-directionally across domain boundaries: demand signals from customer bookings shape revenue decisions; revenue plans drive operational scheduling; operational schedules determine crew requirements; aircraft health data closes the loop back to flight operations. At the center of this ecosystem sits the Digital &amp; Technology domain, which provides the API fabric, data infrastructure, and AI capabilities that enable real-time intelligence and automation across all six operational domains.</p>
+    <p>This document serves as the authoritative reference for AERA AIR's capability model. It defines what the organization does (capabilities), how work flows across the enterprise (value streams), where critical information is created and consumed (information flows), and how mature current capabilities are relative to target state. The architecture will guide investment prioritization, organizational design decisions, systems of record selection, and digital transformation roadmap sequencing through 2028.</p>
+    <div class="principles-grid">
+      <div class="principle-card">
+        <span class="principle-icon">🎯</span>
+        <div class="principle-title">Customer-Obsessed Design</div>
+        <div class="principle-desc">Every capability maps back to passenger value and experience quality</div>
+      </div>
+      <div class="principle-card">
+        <span class="principle-icon">📱</span>
+        <div class="principle-title">Digital-First Operations</div>
+        <div class="principle-desc">Mobile and web channels are primary; digital processes over manual by default</div>
+      </div>
+      <div class="principle-card">
+        <span class="principle-icon">🤖</span>
+        <div class="principle-title">AI-Augmented Decisions</div>
+        <div class="principle-desc">Machine learning augments every high-frequency operational decision</div>
+      </div>
+      <div class="principle-card">
+        <span class="principle-icon">🔌</span>
+        <div class="principle-title">API-Driven Integration</div>
+        <div class="principle-desc">All capabilities expose and consume standardized APIs; no point-to-point</div>
+      </div>
+      <div class="principle-card">
+        <span class="principle-icon">📊</span>
+        <div class="principle-title">Data as Strategic Asset</div>
+        <div class="principle-desc">Governed, real-time data is treated as a tier-1 organizational asset</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION 2: CAPABILITY MAP             -->
+<!-- ═══════════════════════════════════════ -->
+<section class="section" id="capability-map">
+  <div class="section-header">
+    <span class="section-num">§ 02</span>
+    <div>
+      <div class="section-title">Business Capability Map</div>
+      <div class="section-desc">Enterprise-wide capability model organized by 7 business domains — 26 capability clusters, 100+ sub-capabilities</div>
+    </div>
+  </div>
+  <div class="cap-map-wrapper">
+    <div class="cap-map-title">AERA AIR — Enterprise Business Capability Model v1.0</div>
+    <svg viewBox="0 0 1200 1060" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:900px;display:block;">
+      <defs>
+        <style>
+          .cap-domain-label { font-family: Inter, sans-serif; font-size: 11px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; }
+          .cap-box-title { font-family: Inter, sans-serif; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
+          .cap-sub { font-family: Inter, sans-serif; font-size: 8px; font-weight: 400; }
+        </style>
+        <!-- Customer gradient -->
+        <linearGradient id="gCust" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0077B6" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#0077B6" stop-opacity="0.07"/>
+        </linearGradient>
+        <linearGradient id="gRev" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#00875A" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#00875A" stop-opacity="0.07"/>
+        </linearGradient>
+        <linearGradient id="gOps" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#E65100" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#E65100" stop-opacity="0.07"/>
+        </linearGradient>
+        <linearGradient id="gEng" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6B21A8" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#6B21A8" stop-opacity="0.07"/>
+        </linearGradient>
+        <linearGradient id="gPeo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0F766E" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#0F766E" stop-opacity="0.07"/>
+        </linearGradient>
+        <linearGradient id="gFin" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#B91C1C" stop-opacity="0.18"/>
+          <stop offset="100%" stop-color="#B91C1C" stop-opacity="0.07"/>
+        </linearGradient>
+        <linearGradient id="gDig" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1E3A8A" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.09"/>
+        </linearGradient>
+      </defs>
+
+      <!-- === ROW 1: CUSTOMER DOMAIN === -->
+      <rect x="8" y="8" width="1184" height="138" rx="10" fill="#E0F2FE" stroke="#0077B6" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="20" y="25" class="cap-domain-label" fill="#0077B6">Customer Domain</text>
+
+      <!-- Box 1: Customer Acquisition -->
+      <rect x="16" y="30" width="283" height="108" rx="8" fill="url(#gCust)" stroke="#0077B6" stroke-width="1.2"/>
+      <rect x="16" y="30" width="283" height="22" rx="8" fill="#0077B6"/>
+      <rect x="16" y="44" width="283" height="8" rx="0" fill="#0077B6"/>
+      <text x="157" y="45" class="cap-box-title" fill="#fff" text-anchor="middle">Customer Acquisition</text>
+      <text x="26" y="64" class="cap-sub" fill="#1E3A5F">› Digital Marketing &amp; SEO</text>
+      <text x="26" y="77" class="cap-sub" fill="#1E3A5F">› Partnership &amp; Codeshare Marketing</text>
+      <text x="26" y="90" class="cap-sub" fill="#1E3A5F">› Corporate Sales</text>
+      <text x="26" y="103" class="cap-sub" fill="#1E3A5F">› Group &amp; Charter Sales</text>
+      <text x="26" y="116" class="cap-sub" fill="#1E3A5F">› Brand &amp; Communications</text>
+      <text x="26" y="129" class="cap-sub" fill="#1E3A5F">› GDS &amp; OTA Distribution</text>
+
+      <!-- Box 2: Customer Experience -->
+      <rect x="307" y="30" width="283" height="108" rx="8" fill="url(#gCust)" stroke="#0077B6" stroke-width="1.2"/>
+      <rect x="307" y="30" width="283" height="22" rx="8" fill="#0077B6"/>
+      <rect x="307" y="44" width="283" height="8" rx="0" fill="#0077B6"/>
+      <text x="448" y="45" class="cap-box-title" fill="#fff" text-anchor="middle">Customer Experience</text>
+      <text x="317" y="64" class="cap-sub" fill="#1E3A5F">› Booking &amp; Reservation</text>
+      <text x="317" y="77" class="cap-sub" fill="#1E3A5F">› Check-in &amp; Boarding</text>
+      <text x="317" y="90" class="cap-sub" fill="#1E3A5F">› In-Flight Service</text>
+      <text x="317" y="103" class="cap-sub" fill="#1E3A5F">› Post-Flight Follow-up</text>
+      <text x="317" y="116" class="cap-sub" fill="#1E3A5F">› Disruption Recovery</text>
+      <text x="317" y="129" class="cap-sub" fill="#1E3A5F">› Special Services (WCHR, UMNR)</text>
+
+      <!-- Box 3: Loyalty & Retention -->
+      <rect x="598" y="30" width="283" height="108" rx="8" fill="url(#gCust)" stroke="#0077B6" stroke-width="1.2"/>
+      <rect x="598" y="30" width="283" height="22" rx="8" fill="#0077B6"/>
+      <rect x="598" y="44" width="283" height="8" rx="0" fill="#0077B6"/>
+      <text x="739" y="45" class="cap-box-title" fill="#fff" text-anchor="middle">Loyalty &amp; Retention</text>
+      <text x="608" y="64" class="cap-sub" fill="#1E3A5F">› AERA Rewards Program</text>
+      <text x="608" y="77" class="cap-sub" fill="#1E3A5F">› Tier Management (Silver/Gold/Platinum)</text>
+      <text x="608" y="90" class="cap-sub" fill="#1E3A5F">› Points Earn &amp; Burn</text>
+      <text x="608" y="103" class="cap-sub" fill="#1E3A5F">› Customer Lifetime Value</text>
+      <text x="608" y="116" class="cap-sub" fill="#1E3A5F">› Win-Back Programs</text>
+      <text x="608" y="129" class="cap-sub" fill="#1E3A5F">› Partner Redemption Network</text>
+
+      <!-- Box 4: Customer Intelligence -->
+      <rect x="889" y="30" width="295" height="108" rx="8" fill="url(#gCust)" stroke="#0077B6" stroke-width="1.2"/>
+      <rect x="889" y="30" width="295" height="22" rx="8" fill="#0077B6"/>
+      <rect x="889" y="44" width="295" height="8" rx="0" fill="#0077B6"/>
+      <text x="1036" y="45" class="cap-box-title" fill="#fff" text-anchor="middle">Customer Intelligence</text>
+      <text x="899" y="64" class="cap-sub" fill="#1E3A5F">› 360° Passenger Profiles</text>
+      <text x="899" y="77" class="cap-sub" fill="#1E3A5F">› Segmentation &amp; Analytics</text>
+      <text x="899" y="90" class="cap-sub" fill="#1E3A5F">› Personalization Engine</text>
+      <text x="899" y="103" class="cap-sub" fill="#1E3A5F">› NPS &amp; Satisfaction Tracking</text>
+      <text x="899" y="116" class="cap-sub" fill="#1E3A5F">› Churn Prediction</text>
+      <text x="899" y="129" class="cap-sub" fill="#1E3A5F">› Propensity Modeling</text>
+
+      <!-- === ROW 2: REVENUE DOMAIN === -->
+      <rect x="8" y="158" width="1184" height="138" rx="10" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="20" y="175" class="cap-domain-label" fill="#00875A">Revenue Domain</text>
+
+      <!-- Box 5: Revenue Management -->
+      <rect x="16" y="180" width="283" height="108" rx="8" fill="url(#gRev)" stroke="#00875A" stroke-width="1.2"/>
+      <rect x="16" y="180" width="283" height="22" rx="8" fill="#00875A"/>
+      <rect x="16" y="194" width="283" height="8" fill="#00875A"/>
+      <text x="157" y="195" class="cap-box-title" fill="#fff" text-anchor="middle">Revenue Management</text>
+      <text x="26" y="214" class="cap-sub" fill="#14532D">› Dynamic Fare Pricing</text>
+      <text x="26" y="227" class="cap-sub" fill="#14532D">› Demand Forecasting</text>
+      <text x="26" y="240" class="cap-sub" fill="#14532D">› Yield Optimization</text>
+      <text x="26" y="253" class="cap-sub" fill="#14532D">› Inventory Management</text>
+      <text x="26" y="266" class="cap-sub" fill="#14532D">› Competitor Monitoring</text>
+      <text x="26" y="279" class="cap-sub" fill="#14532D">› Overbooking Strategy</text>
+
+      <!-- Box 6: Ancillary Revenue -->
+      <rect x="307" y="180" width="283" height="108" rx="8" fill="url(#gRev)" stroke="#00875A" stroke-width="1.2"/>
+      <rect x="307" y="180" width="283" height="22" rx="8" fill="#00875A"/>
+      <rect x="307" y="194" width="283" height="8" fill="#00875A"/>
+      <text x="448" y="195" class="cap-box-title" fill="#fff" text-anchor="middle">Ancillary Revenue</text>
+      <text x="317" y="214" class="cap-sub" fill="#14532D">› Baggage Fees &amp; Policies</text>
+      <text x="317" y="227" class="cap-sub" fill="#14532D">› Seat Selection &amp; Upgrades</text>
+      <text x="317" y="240" class="cap-sub" fill="#14532D">› Travel Insurance</text>
+      <text x="317" y="253" class="cap-sub" fill="#14532D">› Lounge Access</text>
+      <text x="317" y="266" class="cap-sub" fill="#14532D">› Partner Services</text>
+      <text x="317" y="279" class="cap-sub" fill="#14532D">› Ancillary Bundling Engine</text>
+
+      <!-- Box 7: Network & Schedule -->
+      <rect x="598" y="180" width="283" height="108" rx="8" fill="url(#gRev)" stroke="#00875A" stroke-width="1.2"/>
+      <rect x="598" y="180" width="283" height="22" rx="8" fill="#00875A"/>
+      <rect x="598" y="194" width="283" height="8" fill="#00875A"/>
+      <text x="739" y="195" class="cap-box-title" fill="#fff" text-anchor="middle">Network &amp; Schedule</text>
+      <text x="608" y="214" class="cap-sub" fill="#14532D">› Route Strategy</text>
+      <text x="608" y="227" class="cap-sub" fill="#14532D">› Schedule Planning</text>
+      <text x="608" y="240" class="cap-sub" fill="#14532D">› Airport Slot Management</text>
+      <text x="608" y="253" class="cap-sub" fill="#14532D">› Alliance &amp; Codeshare</text>
+      <text x="608" y="266" class="cap-sub" fill="#14532D">› Fleet Assignment</text>
+      <text x="608" y="279" class="cap-sub" fill="#14532D">› Seasonal Capacity Planning</text>
+
+      <!-- Box 8: Cargo & Charter -->
+      <rect x="889" y="180" width="295" height="108" rx="8" fill="url(#gRev)" stroke="#00875A" stroke-width="1.2"/>
+      <rect x="889" y="180" width="295" height="22" rx="8" fill="#00875A"/>
+      <rect x="889" y="194" width="295" height="8" fill="#00875A"/>
+      <text x="1036" y="195" class="cap-box-title" fill="#fff" text-anchor="middle">Cargo &amp; Charter</text>
+      <text x="899" y="214" class="cap-sub" fill="#14532D">› Cargo Reservations</text>
+      <text x="899" y="227" class="cap-sub" fill="#14532D">› Cargo Operations &amp; Tracking</text>
+      <text x="899" y="240" class="cap-sub" fill="#14532D">› Charter Sales</text>
+      <text x="899" y="253" class="cap-sub" fill="#14532D">› Charter Operations</text>
+      <text x="899" y="266" class="cap-sub" fill="#14532D">› Dangerous Goods Compliance</text>
+      <text x="899" y="279" class="cap-sub" fill="#14532D">› Weight &amp; Balance</text>
+
+      <!-- === ROW 3: OPERATIONS DOMAIN === -->
+      <rect x="8" y="308" width="1184" height="138" rx="10" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="20" y="325" class="cap-domain-label" fill="#E65100">Operations Domain</text>
+
+      <!-- Box 9: Flight Operations -->
+      <rect x="16" y="330" width="283" height="108" rx="8" fill="url(#gOps)" stroke="#E65100" stroke-width="1.2"/>
+      <rect x="16" y="330" width="283" height="22" rx="8" fill="#E65100"/>
+      <rect x="16" y="344" width="283" height="8" fill="#E65100"/>
+      <text x="157" y="345" class="cap-box-title" fill="#fff" text-anchor="middle">Flight Operations</text>
+      <text x="26" y="364" class="cap-sub" fill="#431407">› Operations Control Center (OCC)</text>
+      <text x="26" y="377" class="cap-sub" fill="#431407">› Flight Dispatch</text>
+      <text x="26" y="390" class="cap-sub" fill="#431407">› Weather Intelligence</text>
+      <text x="26" y="403" class="cap-sub" fill="#431407">› NOTAM Management</text>
+      <text x="26" y="416" class="cap-sub" fill="#431407">› Irregular Operations Recovery</text>
+      <text x="26" y="429" class="cap-sub" fill="#431407">› Fuel Planning &amp; Optimization</text>
+
+      <!-- Box 10: Airport Operations -->
+      <rect x="307" y="330" width="283" height="108" rx="8" fill="url(#gOps)" stroke="#E65100" stroke-width="1.2"/>
+      <rect x="307" y="330" width="283" height="22" rx="8" fill="#E65100"/>
+      <rect x="307" y="344" width="283" height="8" fill="#E65100"/>
+      <text x="448" y="345" class="cap-box-title" fill="#fff" text-anchor="middle">Airport Operations</text>
+      <text x="317" y="364" class="cap-sub" fill="#431407">› Ground Handling</text>
+      <text x="317" y="377" class="cap-sub" fill="#431407">› Gate Management</text>
+      <text x="317" y="390" class="cap-sub" fill="#431407">› Baggage Handling &amp; Tracing</text>
+      <text x="317" y="403" class="cap-sub" fill="#431407">› Passenger Services</text>
+      <text x="317" y="416" class="cap-sub" fill="#431407">› Security Compliance</text>
+      <text x="317" y="429" class="cap-sub" fill="#431407">› Turnaround Coordination</text>
+
+      <!-- Box 11: Safety Management -->
+      <rect x="598" y="330" width="283" height="108" rx="8" fill="url(#gOps)" stroke="#E65100" stroke-width="1.2"/>
+      <rect x="598" y="330" width="283" height="22" rx="8" fill="#E65100"/>
+      <rect x="598" y="344" width="283" height="8" fill="#E65100"/>
+      <text x="739" y="345" class="cap-box-title" fill="#fff" text-anchor="middle">Safety Management</text>
+      <text x="608" y="364" class="cap-sub" fill="#431407">› Safety Management System (SMS)</text>
+      <text x="608" y="377" class="cap-sub" fill="#431407">› Incident &amp; Hazard Reporting</text>
+      <text x="608" y="390" class="cap-sub" fill="#431407">› Risk Assessment</text>
+      <text x="608" y="403" class="cap-sub" fill="#431407">› Regulatory Compliance</text>
+      <text x="608" y="416" class="cap-sub" fill="#431407">› Safety Training</text>
+      <text x="608" y="429" class="cap-sub" fill="#431407">› Flight Data Monitoring (FOQA)</text>
+
+      <!-- Box 12: Crew Operations -->
+      <rect x="889" y="330" width="295" height="108" rx="8" fill="url(#gOps)" stroke="#E65100" stroke-width="1.2"/>
+      <rect x="889" y="330" width="295" height="22" rx="8" fill="#E65100"/>
+      <rect x="889" y="344" width="295" height="8" fill="#E65100"/>
+      <text x="1036" y="345" class="cap-box-title" fill="#fff" text-anchor="middle">Crew Operations</text>
+      <text x="899" y="364" class="cap-sub" fill="#431407">› Crew Scheduling &amp; Rostering</text>
+      <text x="899" y="377" class="cap-sub" fill="#431407">› Crew Dispatch</text>
+      <text x="899" y="390" class="cap-sub" fill="#431407">› Hotel &amp; Transport</text>
+      <text x="899" y="403" class="cap-sub" fill="#431407">› Duty Time Compliance (FAR 117)</text>
+      <text x="899" y="416" class="cap-sub" fill="#431407">› Crew Communications</text>
+      <text x="899" y="429" class="cap-sub" fill="#431407">› Fatigue Risk Management</text>
+
+      <!-- === ROW 4: ENGINEERING DOMAIN === -->
+      <rect x="8" y="458" width="1184" height="138" rx="10" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="20" y="475" class="cap-domain-label" fill="#6B21A8">Aircraft &amp; Engineering Domain</text>
+
+      <!-- Box 13: Maintenance Engineering -->
+      <rect x="16" y="480" width="283" height="108" rx="8" fill="url(#gEng)" stroke="#6B21A8" stroke-width="1.2"/>
+      <rect x="16" y="480" width="283" height="22" rx="8" fill="#6B21A8"/>
+      <rect x="16" y="494" width="283" height="8" fill="#6B21A8"/>
+      <text x="157" y="495" class="cap-box-title" fill="#fff" text-anchor="middle">Maintenance Engineering</text>
+      <text x="26" y="514" class="cap-sub" fill="#2E1065">› Line Maintenance</text>
+      <text x="26" y="527" class="cap-sub" fill="#2E1065">› Heavy Maintenance (C/D-Check)</text>
+      <text x="26" y="540" class="cap-sub" fill="#2E1065">› MRO Management</text>
+      <text x="26" y="553" class="cap-sub" fill="#2E1065">› Defect Management</text>
+      <text x="26" y="566" class="cap-sub" fill="#2E1065">› Technical Records</text>
+      <text x="26" y="579" class="cap-sub" fill="#2E1065">› Engineering Orders</text>
+
+      <!-- Box 14: Fleet Management -->
+      <rect x="307" y="480" width="283" height="108" rx="8" fill="url(#gEng)" stroke="#6B21A8" stroke-width="1.2"/>
+      <rect x="307" y="480" width="283" height="22" rx="8" fill="#6B21A8"/>
+      <rect x="307" y="494" width="283" height="8" fill="#6B21A8"/>
+      <text x="448" y="495" class="cap-box-title" fill="#fff" text-anchor="middle">Fleet Management</text>
+      <text x="317" y="514" class="cap-sub" fill="#2E1065">› Aircraft Asset Management</text>
+      <text x="317" y="527" class="cap-sub" fill="#2E1065">› Fleet Utilization Optimization</text>
+      <text x="317" y="540" class="cap-sub" fill="#2E1065">› Airworthiness Management</text>
+      <text x="317" y="553" class="cap-sub" fill="#2E1065">› Insurance &amp; Registry</text>
+      <text x="317" y="566" class="cap-sub" fill="#2E1065">› Phase-In/Phase-Out</text>
+      <text x="317" y="579" class="cap-sub" fill="#2E1065">› Lease Management</text>
+
+      <!-- Box 15: Predictive Maintenance -->
+      <rect x="598" y="480" width="283" height="108" rx="8" fill="url(#gEng)" stroke="#6B21A8" stroke-width="1.2"/>
+      <rect x="598" y="480" width="283" height="22" rx="8" fill="#6B21A8"/>
+      <rect x="598" y="494" width="283" height="8" fill="#6B21A8"/>
+      <text x="739" y="495" class="cap-box-title" fill="#fff" text-anchor="middle">Predictive Maintenance</text>
+      <text x="608" y="514" class="cap-sub" fill="#2E1065">› AI Health Monitoring</text>
+      <text x="608" y="527" class="cap-sub" fill="#2E1065">› Component Lifecycle Tracking</text>
+      <text x="608" y="540" class="cap-sub" fill="#2E1065">› Engine Performance Analysis</text>
+      <text x="608" y="553" class="cap-sub" fill="#2E1065">› Predictive Failure Prevention</text>
+      <text x="608" y="566" class="cap-sub" fill="#2E1065">› Parts &amp; Inventory Management</text>
+      <text x="608" y="579" class="cap-sub" fill="#2E1065">› Condition-Based Maintenance</text>
+
+      <!-- Box 16: Technical Compliance -->
+      <rect x="889" y="480" width="295" height="108" rx="8" fill="url(#gEng)" stroke="#6B21A8" stroke-width="1.2"/>
+      <rect x="889" y="480" width="295" height="22" rx="8" fill="#6B21A8"/>
+      <rect x="889" y="494" width="295" height="8" fill="#6B21A8"/>
+      <text x="1036" y="495" class="cap-box-title" fill="#fff" text-anchor="middle">Technical Compliance</text>
+      <text x="899" y="514" class="cap-sub" fill="#2E1065">› Continuing Airworthiness</text>
+      <text x="899" y="527" class="cap-sub" fill="#2E1065">› Airworthiness Directives (ADs)</text>
+      <text x="899" y="540" class="cap-sub" fill="#2E1065">› Maintenance Program</text>
+      <text x="899" y="553" class="cap-sub" fill="#2E1065">› EASA/FAA/DGAC Compliance</text>
+      <text x="899" y="566" class="cap-sub" fill="#2E1065">› Quality Assurance Audits</text>
+      <text x="899" y="579" class="cap-sub" fill="#2E1065">› Minimum Equipment List (MEL)</text>
+
+      <!-- === ROW 5: PEOPLE DOMAIN === -->
+      <rect x="8" y="608" width="890" height="138" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="20" y="625" class="cap-domain-label" fill="#0F766E">People &amp; Talent Domain</text>
+
+      <!-- Box 17: Human Resources -->
+      <rect x="16" y="630" width="283" height="108" rx="8" fill="url(#gPeo)" stroke="#0F766E" stroke-width="1.2"/>
+      <rect x="16" y="630" width="283" height="22" rx="8" fill="#0F766E"/>
+      <rect x="16" y="644" width="283" height="8" fill="#0F766E"/>
+      <text x="157" y="645" class="cap-box-title" fill="#fff" text-anchor="middle">Human Resources</text>
+      <text x="26" y="664" class="cap-sub" fill="#042F2E">› Talent Acquisition</text>
+      <text x="26" y="677" class="cap-sub" fill="#042F2E">› Onboarding &amp; Offboarding</text>
+      <text x="26" y="690" class="cap-sub" fill="#042F2E">› Performance Management</text>
+      <text x="26" y="703" class="cap-sub" fill="#042F2E">› Compensation &amp; Benefits</text>
+      <text x="26" y="716" class="cap-sub" fill="#042F2E">› Employee Relations</text>
+      <text x="26" y="729" class="cap-sub" fill="#042F2E">› Workforce Planning</text>
+
+      <!-- Box 18: Training & Development -->
+      <rect x="307" y="630" width="283" height="108" rx="8" fill="url(#gPeo)" stroke="#0F766E" stroke-width="1.2"/>
+      <rect x="307" y="630" width="283" height="22" rx="8" fill="#0F766E"/>
+      <rect x="307" y="644" width="283" height="8" fill="#0F766E"/>
+      <text x="448" y="645" class="cap-box-title" fill="#fff" text-anchor="middle">Training &amp; Development</text>
+      <text x="317" y="664" class="cap-sub" fill="#042F2E">› Type Rating &amp; Recurrency</text>
+      <text x="317" y="677" class="cap-sub" fill="#042F2E">› CRM &amp; Safety Training</text>
+      <text x="317" y="690" class="cap-sub" fill="#042F2E">› Customer Service Training</text>
+      <text x="317" y="703" class="cap-sub" fill="#042F2E">› Compliance Training</text>
+      <text x="317" y="716" class="cap-sub" fill="#042F2E">› Leadership Development</text>
+      <text x="317" y="729" class="cap-sub" fill="#042F2E">› Simulator &amp; CBT Management</text>
+
+      <!-- Box 19: Crew Certification -->
+      <rect x="598" y="630" width="292" height="108" rx="8" fill="url(#gPeo)" stroke="#0F766E" stroke-width="1.2"/>
+      <rect x="598" y="630" width="292" height="22" rx="8" fill="#0F766E"/>
+      <rect x="598" y="644" width="292" height="8" fill="#0F766E"/>
+      <text x="744" y="645" class="cap-box-title" fill="#fff" text-anchor="middle">Crew Certification</text>
+      <text x="608" y="664" class="cap-sub" fill="#042F2E">› License Tracking (ATPL/CPL)</text>
+      <text x="608" y="677" class="cap-sub" fill="#042F2E">› Medical Certification</text>
+      <text x="608" y="690" class="cap-sub" fill="#042F2E">› Type Rating Management</text>
+      <text x="608" y="703" class="cap-sub" fill="#042F2E">› Regulatory Compliance</text>
+      <text x="608" y="716" class="cap-sub" fill="#042F2E">› Qualification Matrix</text>
+      <text x="608" y="729" class="cap-sub" fill="#042F2E">› Recency &amp; Currency Tracking</text>
+
+      <!-- === ROW 6: FINANCE DOMAIN === -->
+      <rect x="906" y="608" width="286" height="138" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="918" y="625" class="cap-domain-label" fill="#B91C1C">Finance &amp; Risk</text>
+
+      <!-- Box 20: Financial Management -->
+      <rect x="914" y="630" width="270" height="50" rx="8" fill="url(#gFin)" stroke="#B91C1C" stroke-width="1.2"/>
+      <rect x="914" y="630" width="270" height="22" rx="8" fill="#B91C1C"/>
+      <rect x="914" y="644" width="270" height="8" fill="#B91C1C"/>
+      <text x="1049" y="645" class="cap-box-title" fill="#fff" text-anchor="middle">Financial Management</text>
+      <text x="924" y="664" class="cap-sub" fill="#450A0A">› General Ledger</text>
+      <text x="924" y="677" class="cap-sub" fill="#450A0A">› AP/AR &amp; Treasury</text>
+
+      <!-- Box 21: Cost Management -->
+      <rect x="914" y="688" width="270" height="50" rx="8" fill="url(#gFin)" stroke="#B91C1C" stroke-width="1.2"/>
+      <rect x="914" y="688" width="270" height="22" rx="8" fill="#B91C1C"/>
+      <rect x="914" y="702" width="270" height="8" fill="#B91C1C"/>
+      <text x="1049" y="703" class="cap-box-title" fill="#fff" text-anchor="middle">Risk &amp; Compliance</text>
+      <text x="924" y="722" class="cap-sub" fill="#450A0A">› Enterprise Risk Management</text>
+      <text x="924" y="735" class="cap-sub" fill="#450A0A">› GDPR/CCPA &amp; Cybersecurity Gov.</text>
+
+      <!-- === ROW 7: DIGITAL DOMAIN === -->
+      <rect x="8" y="758" width="1184" height="294" rx="10" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.5" stroke-opacity="0.5"/>
+      <text x="20" y="775" class="cap-domain-label" fill="#1E3A8A">Digital &amp; Technology Domain</text>
+
+      <!-- Box 23: Digital Channels -->
+      <rect x="16" y="780" width="283" height="118" rx="8" fill="url(#gDig)" stroke="#1E3A8A" stroke-width="1.2"/>
+      <rect x="16" y="780" width="283" height="22" rx="8" fill="#1E3A8A"/>
+      <rect x="16" y="794" width="283" height="8" fill="#1E3A8A"/>
+      <text x="157" y="795" class="cap-box-title" fill="#fff" text-anchor="middle">Digital Channels</text>
+      <text x="26" y="814" class="cap-sub" fill="#1E3A8A">› Public Website (aeraair.com)</text>
+      <text x="26" y="827" class="cap-sub" fill="#1E3A8A">› Mobile Application (iOS/Android)</text>
+      <text x="26" y="840" class="cap-sub" fill="#1E3A8A">› Customer Self-Service Portal</text>
+      <text x="26" y="853" class="cap-sub" fill="#1E3A8A">› Corporate Travel Portal</text>
+      <text x="26" y="866" class="cap-sub" fill="#1E3A8A">› Agent Portal (B2B)</text>
+      <text x="26" y="879" class="cap-sub" fill="#1E3A8A">› Chatbot &amp; Conversational UI</text>
+
+      <!-- Box 24: AI & Intelligence -->
+      <rect x="307" y="780" width="283" height="118" rx="8" fill="url(#gDig)" stroke="#1E3A8A" stroke-width="1.2"/>
+      <rect x="307" y="780" width="283" height="22" rx="8" fill="#1E3A8A"/>
+      <rect x="307" y="794" width="283" height="8" fill="#1E3A8A"/>
+      <text x="448" y="795" class="cap-box-title" fill="#fff" text-anchor="middle">AI &amp; Intelligence</text>
+      <text x="317" y="814" class="cap-sub" fill="#1E3A8A">› AERA AI Assistant (Passenger-Facing)</text>
+      <text x="317" y="827" class="cap-sub" fill="#1E3A8A">› Operational AI Copilot (OCC)</text>
+      <text x="317" y="840" class="cap-sub" fill="#1E3A8A">› Revenue AI Engine</text>
+      <text x="317" y="853" class="cap-sub" fill="#1E3A8A">› Predictive Maintenance AI</text>
+      <text x="317" y="866" class="cap-sub" fill="#1E3A8A">› Personalization AI</text>
+      <text x="317" y="879" class="cap-sub" fill="#1E3A8A">› AI Model Governance</text>
+
+      <!-- Box 25: Data Platform -->
+      <rect x="598" y="780" width="283" height="118" rx="8" fill="url(#gDig)" stroke="#1E3A8A" stroke-width="1.2"/>
+      <rect x="598" y="780" width="283" height="22" rx="8" fill="#1E3A8A"/>
+      <rect x="598" y="794" width="283" height="8" fill="#1E3A8A"/>
+      <text x="739" y="795" class="cap-box-title" fill="#fff" text-anchor="middle">Data Platform</text>
+      <text x="608" y="814" class="cap-sub" fill="#1E3A8A">› Master Data Management</text>
+      <text x="608" y="827" class="cap-sub" fill="#1E3A8A">› Real-Time Analytics (Kafka/Flink)</text>
+      <text x="608" y="840" class="cap-sub" fill="#1E3A8A">› Business Intelligence</text>
+      <text x="608" y="853" class="cap-sub" fill="#1E3A8A">› Data Governance &amp; Catalog</text>
+      <text x="608" y="866" class="cap-sub" fill="#1E3A8A">› Digital Twin Engine</text>
+      <text x="608" y="879" class="cap-sub" fill="#1E3A8A">› Data Lake &amp; Warehouse</text>
+
+      <!-- Box 26: Technology Operations -->
+      <rect x="889" y="780" width="295" height="118" rx="8" fill="url(#gDig)" stroke="#1E3A8A" stroke-width="1.2"/>
+      <rect x="889" y="780" width="295" height="22" rx="8" fill="#1E3A8A"/>
+      <rect x="889" y="794" width="295" height="8" fill="#1E3A8A"/>
+      <text x="1036" y="795" class="cap-box-title" fill="#fff" text-anchor="middle">Technology Operations</text>
+      <text x="899" y="814" class="cap-sub" fill="#1E3A8A">› Cloud Infrastructure (AWS)</text>
+      <text x="899" y="827" class="cap-sub" fill="#1E3A8A">› API Platform Management (Kong)</text>
+      <text x="899" y="840" class="cap-sub" fill="#1E3A8A">› Cybersecurity Operations (SOC)</text>
+      <text x="899" y="853" class="cap-sub" fill="#1E3A8A">› DevOps &amp; Engineering</text>
+      <text x="899" y="866" class="cap-sub" fill="#1E3A8A">› IT Service Management</text>
+      <text x="899" y="879" class="cap-sub" fill="#1E3A8A">› SRE &amp; Observability</text>
+
+      <!-- LEGEND -->
+      <rect x="16" y="910" width="1176" height="134" rx="8" fill="rgba(30,58,138,0.04)" stroke="#1E3A8A" stroke-width="0.8" stroke-opacity="0.3"/>
+      <text x="28" y="928" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;" fill="#64748B">Domain Legend</text>
+      <!-- legend items -->
+      <rect x="28" y="936" width="14" height="14" rx="3" fill="#0077B6"/><text x="48" y="948" class="cap-sub" fill="#334155">Customer &amp; Market</text>
+      <rect x="178" y="936" width="14" height="14" rx="3" fill="#00875A"/><text x="198" y="948" class="cap-sub" fill="#334155">Revenue &amp; Pricing</text>
+      <rect x="328" y="936" width="14" height="14" rx="3" fill="#E65100"/><text x="348" y="948" class="cap-sub" fill="#334155">Flight Operations</text>
+      <rect x="478" y="936" width="14" height="14" rx="3" fill="#6B21A8"/><text x="498" y="948" class="cap-sub" fill="#334155">Aircraft &amp; Engineering</text>
+      <rect x="648" y="936" width="14" height="14" rx="3" fill="#0F766E"/><text x="668" y="948" class="cap-sub" fill="#334155">People &amp; Talent</text>
+      <rect x="798" y="936" width="14" height="14" rx="3" fill="#B91C1C"/><text x="818" y="948" class="cap-sub" fill="#334155">Finance &amp; Risk</text>
+      <rect x="928" y="936" width="14" height="14" rx="3" fill="#1E3A8A"/><text x="948" y="948" class="cap-sub" fill="#334155">Digital &amp; Technology</text>
+
+      <text x="28" y="972" style="font-family:Inter,sans-serif;font-size:8.5px;font-weight:400;" fill="#64748B">26 Capability Clusters · 7 Business Domains · 100+ Sub-Capabilities · AERA AIR Enterprise Architecture v1.0 · May 2026</text>
+      <text x="28" y="988" style="font-family:Inter,sans-serif;font-size:8.5px;font-weight:400;" fill="#64748B">Maturity Scale: ● Optimizing (5) · ● Managed (4) · ● Defined (3) · ○ Developing (2) · ○ Initial (1)</text>
+      <text x="28" y="1004" style="font-family:Inter,sans-serif;font-size:8.5px;font-weight:400;" fill="#64748B">Architecture Principle: Customer-obsessed · Digital-first · AI-augmented · API-driven · Data as strategic asset</text>
+      <text x="28" y="1020" style="font-family:Inter,sans-serif;font-size:8.5px;font-weight:400;" fill="#B91C1C">CONFIDENTIAL — For internal use only. Not for distribution outside AERA AIR.</text>
+
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION 3: VALUE STREAMS              -->
+<!-- ═══════════════════════════════════════ -->
+<section class="section" id="value-streams">
+  <div class="section-header">
+    <span class="section-num">§ 03</span>
+    <div>
+      <div class="section-title">Value Streams</div>
+      <div class="section-desc">Five end-to-end value streams showing how capabilities combine to deliver customer and business outcomes</div>
+    </div>
+  </div>
+
+  <!-- VS1: Passenger Journey -->
+  <div class="vs-wrapper">
+    <div class="vs-title">Value Stream 1 of 5</div>
+    <div class="vs-label">Passenger Journey — Dream to Return</div>
+    <svg viewBox="0 0 1100 160" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:800px;display:block;margin-top:0.5rem;">
+      <defs>
+        <marker id="arr1" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#0077B6"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="4" y="10" width="136" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="4" y="10" width="136" height="28" rx="8" fill="#0077B6"/>
+        <rect x="4" y="30" width="136" height="8" fill="#0077B6"/>
+        <text x="72" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">DREAM</text>
+        <text x="14" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Brand Awareness</text>
+        <text x="14" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Destination Inspiration</text>
+        <text x="14" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Social Proof</text>
+        <text x="14" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Partner Referrals</text>
+      </g>
+      <line x1="140" y1="80" x2="152" y2="80" stroke="#0077B6" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <g>
+        <rect x="153" y="10" width="136" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="153" y="10" width="136" height="28" rx="8" fill="#0077B6"/>
+        <rect x="153" y="30" width="136" height="8" fill="#0077B6"/>
+        <text x="221" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">SEARCH</text>
+        <text x="163" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Flight Search</text>
+        <text x="163" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Price Comparison</text>
+        <text x="163" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Route Discovery</text>
+        <text x="163" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Availability Check</text>
+      </g>
+      <line x1="289" y1="80" x2="301" y2="80" stroke="#0077B6" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <g>
+        <rect x="302" y="10" width="136" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="302" y="10" width="136" height="28" rx="8" fill="#0077B6"/>
+        <rect x="302" y="30" width="136" height="8" fill="#0077B6"/>
+        <text x="370" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">BOOK</text>
+        <text x="312" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Booking Engine</text>
+        <text x="312" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Seat Selection</text>
+        <text x="312" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Ancillary Upsell</text>
+        <text x="312" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Payment Processing</text>
+      </g>
+      <line x1="438" y1="80" x2="450" y2="80" stroke="#0077B6" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <g>
+        <rect x="451" y="10" width="136" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="451" y="10" width="136" height="28" rx="8" fill="#0077B6"/>
+        <rect x="451" y="30" width="136" height="8" fill="#0077B6"/>
+        <text x="519" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">PREPARE</text>
+        <text x="461" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Online Check-in</text>
+        <text x="461" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Boarding Pass</text>
+        <text x="461" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Baggage Pre-pay</text>
+        <text x="461" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Travel Alerts</text>
+      </g>
+      <line x1="587" y1="80" x2="599" y2="80" stroke="#0077B6" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <g>
+        <rect x="600" y="10" width="136" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="600" y="10" width="136" height="28" rx="8" fill="#0077B6"/>
+        <rect x="600" y="30" width="136" height="8" fill="#0077B6"/>
+        <text x="668" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">TRAVEL</text>
+        <text x="610" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Boarding &amp; Gate</text>
+        <text x="610" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› In-Flight Service</text>
+        <text x="610" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Disruption Recovery</text>
+        <text x="610" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Crew Interaction</text>
+      </g>
+      <line x1="736" y1="80" x2="748" y2="80" stroke="#0077B6" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <g>
+        <rect x="749" y="10" width="136" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="749" y="10" width="136" height="28" rx="8" fill="#0077B6"/>
+        <rect x="749" y="30" width="136" height="8" fill="#0077B6"/>
+        <text x="817" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">ARRIVE</text>
+        <text x="759" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Baggage Claim</text>
+        <text x="759" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Lounge Experience</text>
+        <text x="759" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Ground Transport</text>
+        <text x="759" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Immigration Support</text>
+      </g>
+      <line x1="885" y1="80" x2="897" y2="80" stroke="#0077B6" stroke-width="1.5" marker-end="url(#arr1)"/>
+      <g>
+        <rect x="898" y="10" width="196" height="140" rx="8" fill="#EFF6FF" stroke="#0077B6" stroke-width="1.5"/>
+        <rect x="898" y="10" width="196" height="28" rx="8" fill="#0077B6"/>
+        <rect x="898" y="30" width="196" height="8" fill="#0077B6"/>
+        <text x="996" y="29" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#fff" letter-spacing="0.08em">RETURN</text>
+        <text x="908" y="56" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Post-Flight Survey</text>
+        <text x="908" y="70" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Points Credit (AERA Rewards)</text>
+        <text x="908" y="84" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Rebooking Prompt</text>
+        <text x="908" y="98" font-family="Inter,sans-serif" font-size="8.5" fill="#1E3A8A">› Loyalty Tier Review</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- VS2: Revenue Realization -->
+  <div class="vs-wrapper">
+    <div class="vs-title">Value Stream 2 of 5</div>
+    <div class="vs-label">Revenue Realization — Demand Signal to Yield Analysis</div>
+    <svg viewBox="0 0 1100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:800px;display:block;margin-top:0.5rem;">
+      <defs>
+        <marker id="arr2" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#00875A"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="4" y="10" width="166" height="100" rx="8" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5"/>
+        <rect x="4" y="10" width="166" height="26" rx="8" fill="#00875A"/>
+        <rect x="4" y="28" width="166" height="8" fill="#00875A"/>
+        <text x="87" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">DEMAND SIGNAL</text>
+        <text x="14" y="52" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Booking velocity</text>
+        <text x="14" y="64" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Search traffic patterns</text>
+        <text x="14" y="76" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Historical demand curves</text>
+      </g>
+      <line x1="170" y1="60" x2="180" y2="60" stroke="#00875A" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <g>
+        <rect x="181" y="10" width="166" height="100" rx="8" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5"/>
+        <rect x="181" y="10" width="166" height="26" rx="8" fill="#00875A"/>
+        <rect x="181" y="28" width="166" height="8" fill="#00875A"/>
+        <text x="264" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">PRICING DECISION</text>
+        <text x="191" y="52" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› AI fare recommendation</text>
+        <text x="191" y="64" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Competitor benchmarking</text>
+        <text x="191" y="76" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› 4,847 fare updates/day</text>
+      </g>
+      <line x1="347" y1="60" x2="357" y2="60" stroke="#00875A" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <g>
+        <rect x="358" y="10" width="166" height="100" rx="8" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5"/>
+        <rect x="358" y="10" width="166" height="26" rx="8" fill="#00875A"/>
+        <rect x="358" y="28" width="166" height="8" fill="#00875A"/>
+        <text x="441" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">INVENTORY CONTROL</text>
+        <text x="368" y="52" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Fare class open/close</text>
+        <text x="368" y="64" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Overbooking strategy</text>
+        <text x="368" y="76" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Group block release</text>
+      </g>
+      <line x1="524" y1="60" x2="534" y2="60" stroke="#00875A" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <g>
+        <rect x="535" y="10" width="166" height="100" rx="8" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5"/>
+        <rect x="535" y="10" width="166" height="26" rx="8" fill="#00875A"/>
+        <rect x="535" y="28" width="166" height="8" fill="#00875A"/>
+        <text x="618" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">ANCILLARY CAPTURE</text>
+        <text x="545" y="52" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Dynamic bundling offers</text>
+        <text x="545" y="64" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Seat upsell ($58.20/pax avg)</text>
+        <text x="545" y="76" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Partner revenue share</text>
+      </g>
+      <line x1="701" y1="60" x2="711" y2="60" stroke="#00875A" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <g>
+        <rect x="712" y="10" width="166" height="100" rx="8" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5"/>
+        <rect x="712" y="10" width="166" height="26" rx="8" fill="#00875A"/>
+        <rect x="712" y="28" width="166" height="8" fill="#00875A"/>
+        <text x="795" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">REV. RECOGNITION</text>
+        <text x="722" y="52" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› IFRS 15 revenue calc</text>
+        <text x="722" y="64" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Ticket liability release</text>
+        <text x="722" y="76" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› ERP journal posting</text>
+      </g>
+      <line x1="878" y1="60" x2="888" y2="60" stroke="#00875A" stroke-width="1.5" marker-end="url(#arr2)"/>
+      <g>
+        <rect x="889" y="10" width="207" height="100" rx="8" fill="#DCFCE7" stroke="#00875A" stroke-width="1.5"/>
+        <rect x="889" y="10" width="207" height="26" rx="8" fill="#00875A"/>
+        <rect x="889" y="28" width="207" height="8" fill="#00875A"/>
+        <text x="992" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">YIELD ANALYSIS</text>
+        <text x="899" y="52" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› RASM/CASM reporting</text>
+        <text x="899" y="64" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› Load factor: 82.4%</text>
+        <text x="899" y="76" font-family="Inter,sans-serif" font-size="8" fill="#14532D">› AI model retraining signal</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- VS3: Aircraft Turnaround -->
+  <div class="vs-wrapper">
+    <div class="vs-title">Value Stream 3 of 5</div>
+    <div class="vs-label">Aircraft Turnaround — 30–60 Minute Ground Event</div>
+    <svg viewBox="0 0 1100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:800px;display:block;margin-top:0.5rem;">
+      <defs>
+        <marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#E65100"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="4" y="10" width="166" height="100" rx="8" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5"/>
+        <rect x="4" y="10" width="166" height="26" rx="8" fill="#E65100"/>
+        <rect x="4" y="28" width="166" height="8" fill="#E65100"/>
+        <text x="87" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">ARRIVAL</text>
+        <text x="14" y="52" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Gate assignment confirmed</text>
+        <text x="14" y="64" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Actual landing time logged</text>
+        <text x="14" y="76" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Ground crew positioned</text>
+      </g>
+      <line x1="170" y1="60" x2="180" y2="60" stroke="#E65100" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <g>
+        <rect x="181" y="10" width="166" height="100" rx="8" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5"/>
+        <rect x="181" y="10" width="166" height="26" rx="8" fill="#E65100"/>
+        <rect x="181" y="28" width="166" height="8" fill="#E65100"/>
+        <text x="264" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">DEPLANE</text>
+        <text x="191" y="52" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Jet bridge connect</text>
+        <text x="191" y="64" font-family="Inter,sans-serif" font-size="8" fill="#431407">› PAX deplaned + baggage offload</text>
+        <text x="191" y="76" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Defect log reviewed</text>
+      </g>
+      <line x1="347" y1="60" x2="357" y2="60" stroke="#E65100" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <g>
+        <rect x="358" y="10" width="166" height="100" rx="8" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5"/>
+        <rect x="358" y="10" width="166" height="26" rx="8" fill="#E65100"/>
+        <rect x="358" y="28" width="166" height="8" fill="#E65100"/>
+        <text x="441" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">CLEAN &amp; CATER</text>
+        <text x="368" y="52" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Cabin cleaned 18 min</text>
+        <text x="368" y="64" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Galley stocked</text>
+        <text x="368" y="76" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Safety equipment check</text>
+      </g>
+      <line x1="524" y1="60" x2="534" y2="60" stroke="#E65100" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <g>
+        <rect x="535" y="10" width="166" height="100" rx="8" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5"/>
+        <rect x="535" y="10" width="166" height="26" rx="8" fill="#E65100"/>
+        <rect x="535" y="28" width="166" height="8" fill="#E65100"/>
+        <text x="618" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">FUEL</text>
+        <text x="545" y="52" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Fuel plan computed</text>
+        <text x="545" y="64" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Uplift + 30 min alternate</text>
+        <text x="545" y="76" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Weight &amp; balance finalized</text>
+      </g>
+      <line x1="701" y1="60" x2="711" y2="60" stroke="#E65100" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <g>
+        <rect x="712" y="10" width="166" height="100" rx="8" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5"/>
+        <rect x="712" y="10" width="166" height="26" rx="8" fill="#E65100"/>
+        <rect x="712" y="28" width="166" height="8" fill="#E65100"/>
+        <text x="795" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">BOARD</text>
+        <text x="722" y="52" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Priority boarding</text>
+        <text x="722" y="64" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Pax count reconciled</text>
+        <text x="722" y="76" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Door close — crew safety</text>
+      </g>
+      <line x1="878" y1="60" x2="888" y2="60" stroke="#E65100" stroke-width="1.5" marker-end="url(#arr3)"/>
+      <g>
+        <rect x="889" y="10" width="207" height="100" rx="8" fill="#FFF7ED" stroke="#E65100" stroke-width="1.5"/>
+        <rect x="889" y="10" width="207" height="26" rx="8" fill="#E65100"/>
+        <rect x="889" y="28" width="207" height="8" fill="#E65100"/>
+        <text x="992" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">DEPART</text>
+        <text x="899" y="52" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Pushback &amp; engine start</text>
+        <text x="899" y="64" font-family="Inter,sans-serif" font-size="8" fill="#431407">› Block time recorded (OTP)</text>
+        <text x="899" y="76" font-family="Inter,sans-serif" font-size="8" fill="#431407">› ACARS departure report</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- VS4: Maintenance Event -->
+  <div class="vs-wrapper">
+    <div class="vs-title">Value Stream 4 of 5</div>
+    <div class="vs-label">Maintenance Event — Defect Identification to Return to Service</div>
+    <svg viewBox="0 0 1100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:800px;display:block;margin-top:0.5rem;">
+      <defs>
+        <marker id="arr4" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#6B21A8"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="4" y="10" width="166" height="100" rx="8" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5"/>
+        <rect x="4" y="10" width="166" height="26" rx="8" fill="#6B21A8"/>
+        <rect x="4" y="28" width="166" height="8" fill="#6B21A8"/>
+        <text x="87" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">DEFECT IDENTIFIED</text>
+        <text x="14" y="52" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Pilot log (tech log)</text>
+        <text x="14" y="64" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› ACARS sensor alert</text>
+        <text x="14" y="76" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› AI predictive flag</text>
+      </g>
+      <line x1="170" y1="60" x2="180" y2="60" stroke="#6B21A8" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <g>
+        <rect x="181" y="10" width="166" height="100" rx="8" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5"/>
+        <rect x="181" y="10" width="166" height="26" rx="8" fill="#6B21A8"/>
+        <rect x="181" y="28" width="166" height="8" fill="#6B21A8"/>
+        <text x="264" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">ASSESSMENT</text>
+        <text x="191" y="52" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Engineer inspection</text>
+        <text x="191" y="64" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› MEL category review</text>
+        <text x="191" y="76" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Go/No-Go determination</text>
+      </g>
+      <line x1="347" y1="60" x2="357" y2="60" stroke="#6B21A8" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <g>
+        <rect x="358" y="10" width="166" height="100" rx="8" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5"/>
+        <rect x="358" y="10" width="166" height="26" rx="8" fill="#6B21A8"/>
+        <rect x="358" y="28" width="166" height="8" fill="#6B21A8"/>
+        <text x="441" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">PARTS SOURCED</text>
+        <text x="368" y="52" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› AOG parts order</text>
+        <text x="368" y="64" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› MRO vendor dispatch</text>
+        <text x="368" y="76" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Rotable exchange tracked</text>
+      </g>
+      <line x1="524" y1="60" x2="534" y2="60" stroke="#6B21A8" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <g>
+        <rect x="535" y="10" width="166" height="100" rx="8" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5"/>
+        <rect x="535" y="10" width="166" height="26" rx="8" fill="#6B21A8"/>
+        <rect x="535" y="28" width="166" height="8" fill="#6B21A8"/>
+        <text x="618" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">MAINT. PERFORMED</text>
+        <text x="545" y="52" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Work order executed</text>
+        <text x="545" y="64" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Technician sign-off</text>
+        <text x="545" y="76" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› AMOS records updated</text>
+      </g>
+      <line x1="701" y1="60" x2="711" y2="60" stroke="#6B21A8" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <g>
+        <rect x="712" y="10" width="166" height="100" rx="8" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5"/>
+        <rect x="712" y="10" width="166" height="26" rx="8" fill="#6B21A8"/>
+        <rect x="712" y="28" width="166" height="8" fill="#6B21A8"/>
+        <text x="795" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">QUALITY CHECK</text>
+        <text x="722" y="52" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Independent inspector check</text>
+        <text x="722" y="64" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› CRS (Cert. Release to Svc)</text>
+        <text x="722" y="76" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Documentation complete</text>
+      </g>
+      <line x1="878" y1="60" x2="888" y2="60" stroke="#6B21A8" stroke-width="1.5" marker-end="url(#arr4)"/>
+      <g>
+        <rect x="889" y="10" width="207" height="100" rx="8" fill="#F5F3FF" stroke="#6B21A8" stroke-width="1.5"/>
+        <rect x="889" y="10" width="207" height="26" rx="8" fill="#6B21A8"/>
+        <rect x="889" y="28" width="207" height="8" fill="#6B21A8"/>
+        <text x="992" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="9" font-weight="800" fill="#fff" letter-spacing="0.04em">RETURN TO SERVICE</text>
+        <text x="899" y="52" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Aircraft serviceable</text>
+        <text x="899" y="64" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› OCC notified for dispatch</text>
+        <text x="899" y="76" font-family="Inter,sans-serif" font-size="8" fill="#2E1065">› Fleet availability: 97.1%</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- VS5: Crew Assignment -->
+  <div class="vs-wrapper">
+    <div class="vs-title">Value Stream 5 of 5</div>
+    <div class="vs-label">Crew Assignment — Schedule Generation to Post-Flight Debrief</div>
+    <svg viewBox="0 0 1100 120" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:800px;display:block;margin-top:0.5rem;">
+      <defs>
+        <marker id="arr5" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#0F766E"/>
+        </marker>
+      </defs>
+      <g>
+        <rect x="4" y="10" width="148" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="4" y="10" width="148" height="26" rx="8" fill="#0F766E"/>
+        <rect x="4" y="28" width="148" height="8" fill="#0F766E"/>
+        <text x="78" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">SCHEDULE GEN.</text>
+        <text x="14" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Flight schedule input</text>
+        <text x="14" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Fleet plan integration</text>
+        <text x="14" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Seasonal base planning</text>
+      </g>
+      <line x1="152" y1="60" x2="162" y2="60" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr5)"/>
+      <g>
+        <rect x="163" y="10" width="148" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="163" y="10" width="148" height="26" rx="8" fill="#0F766E"/>
+        <rect x="163" y="28" width="148" height="8" fill="#0F766E"/>
+        <text x="237" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">PAIRING BUILD</text>
+        <text x="173" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Trip construction</text>
+        <text x="173" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› FAR 117 compliance check</text>
+        <text x="173" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Cost optimization</text>
+      </g>
+      <line x1="311" y1="60" x2="321" y2="60" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr5)"/>
+      <g>
+        <rect x="322" y="10" width="148" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="322" y="10" width="148" height="26" rx="8" fill="#0F766E"/>
+        <rect x="322" y="28" width="148" height="8" fill="#0F766E"/>
+        <text x="396" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">CREW BID</text>
+        <text x="332" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Online crew bidding</text>
+        <text x="332" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Seniority-based award</text>
+        <text x="332" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Leave integration</text>
+      </g>
+      <line x1="470" y1="60" x2="480" y2="60" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr5)"/>
+      <g>
+        <rect x="481" y="10" width="148" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="481" y="10" width="148" height="26" rx="8" fill="#0F766E"/>
+        <rect x="481" y="28" width="148" height="8" fill="#0F766E"/>
+        <text x="555" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">ASSIGNMENT</text>
+        <text x="491" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Roster published</text>
+        <text x="491" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Hotel/transport booked</text>
+        <text x="491" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Mobile app notification</text>
+      </g>
+      <line x1="629" y1="60" x2="639" y2="60" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr5)"/>
+      <g>
+        <rect x="640" y="10" width="148" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="640" y="10" width="148" height="26" rx="8" fill="#0F766E"/>
+        <rect x="640" y="28" width="148" height="8" fill="#0F766E"/>
+        <text x="714" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">BRIEFING</text>
+        <text x="650" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Pre-flight brief (60 min)</text>
+        <text x="650" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Weather &amp; NOTAM review</text>
+        <text x="650" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Fatigue self-assessment</text>
+      </g>
+      <line x1="788" y1="60" x2="798" y2="60" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr5)"/>
+      <g>
+        <rect x="799" y="10" width="148" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="799" y="10" width="148" height="26" rx="8" fill="#0F766E"/>
+        <rect x="799" y="28" width="148" height="8" fill="#0F766E"/>
+        <text x="873" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">FLIGHT</text>
+        <text x="809" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› ACARS reporting active</text>
+        <text x="809" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Duty time accumulates</text>
+        <text x="809" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Real-time OCC visibility</text>
+      </g>
+      <line x1="947" y1="60" x2="957" y2="60" stroke="#0F766E" stroke-width="1.5" marker-end="url(#arr5)"/>
+      <g>
+        <rect x="958" y="10" width="138" height="100" rx="8" fill="#F0FDFA" stroke="#0F766E" stroke-width="1.5"/>
+        <rect x="958" y="10" width="138" height="26" rx="8" fill="#0F766E"/>
+        <rect x="958" y="28" width="138" height="8" fill="#0F766E"/>
+        <text x="1027" y="27" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" font-weight="800" fill="#fff" letter-spacing="0.04em">DEBRIEF</text>
+        <text x="968" y="50" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Tech log completion</text>
+        <text x="968" y="62" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Duty hours logged</text>
+        <text x="968" y="74" font-family="Inter,sans-serif" font-size="8" fill="#042F2E">› Safety report (if needed)</text>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION 4: DOMAIN DEEP DIVES          -->
+<!-- ═══════════════════════════════════════ -->
+<section class="section" id="domain-deep-dives">
+  <div class="section-header">
+    <span class="section-num">§ 04</span>
+    <div>
+      <div class="section-title">Business Domain Deep Dives</div>
+      <div class="section-desc">Detailed capability profiles for all 7 business domains including processes, KPIs, roles, systems, and maturity</div>
+    </div>
+  </div>
+  <div class="domain-grid">
+
+    <!-- DOMAIN 1: Customer & Market -->
+    <div class="domain-card">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#0077B6,#023E8A);">
+        <div class="domain-badge" style="background:rgba(255,255,255,0.15);">🎯</div>
+        <div>
+          <div class="domain-card-num">Domain 01</div>
+          <div class="domain-card-title">Customer &amp; Market</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Manages all interactions across the customer lifecycle — from initial brand awareness through acquisition, onboarding, loyalty management, and long-term retention. Operates the AERA Rewards program serving 847,000+ enrolled members and drives personalization across all touchpoints.</p>
+        <div class="domain-sections">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Digital acquisition campaigns</li>
+              <li>Booking flow management</li>
+              <li>Loyalty program management</li>
+              <li>Customer support escalation</li>
+              <li>Personalization engine ops</li>
+              <li>NPS measurement &amp; action</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Web/app traffic analytics</li>
+              <li>Booking &amp; PNR data</li>
+              <li>Customer feedback</li>
+              <li>Competitor pricing signals</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>Booking confirmations</li>
+              <li>Loyalty events &amp; points</li>
+              <li>Campaign performance</li>
+              <li>CSAT &amp; NPS scores</li>
+            </ul>
+          </div>
+        </div>
+        <div class="domain-section-label">Key Roles</div>
+        <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">CMO · VP Marketing · CX Director · Loyalty Manager · Data Scientist (CRM)</p>
+        <div class="domain-section-label" style="margin-top:0.75rem;">Systems of Record</div>
+        <p class="systems-tag">Salesforce CRM · Loyalty Platform · CMS (Contentful) · Marketing Automation (Braze)</p>
+        <div class="kpi-grid">
+          <div class="kpi-item"><span class="kpi-value">71</span><span class="kpi-label">NPS Score</span></div>
+          <div class="kpi-item"><span class="kpi-value">4.4/5</span><span class="kpi-label">CSAT</span></div>
+          <div class="kpi-item"><span class="kpi-value">91.8%</span><span class="kpi-label">Retention Rate</span></div>
+          <div class="kpi-item"><span class="kpi-value">847K</span><span class="kpi-label">Loyalty Members</span></div>
+          <div class="kpi-item"><span class="kpi-value">34%</span><span class="kpi-label">Loyalty Enrollment</span></div>
+          <div class="kpi-item"><span class="kpi-value">$168</span><span class="kpi-label">Rev/Pax</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 4/5 — Managed</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN 2: Revenue & Pricing -->
+    <div class="domain-card">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#00875A,#005537);">
+        <div class="domain-badge" style="background:rgba(255,255,255,0.15);">💹</div>
+        <div>
+          <div class="domain-card-num">Domain 02</div>
+          <div class="domain-card-title">Revenue &amp; Pricing</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Optimizes revenue across all fare classes, routes, and ancillary products using real-time demand signals, AI-driven pricing decisions, and dynamic inventory management. Processes 4,847 fare updates daily across 23 active routes.</p>
+        <div class="domain-sections">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Real-time fare pricing</li>
+              <li>Demand forecasting (ML)</li>
+              <li>Inventory open/close decisions</li>
+              <li>Ancillary bundling</li>
+              <li>Competitor fare monitoring</li>
+              <li>Overbooking optimization</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Booking data &amp; search traffic</li>
+              <li>Competitor fare feeds</li>
+              <li>Demand signals &amp; weather</li>
+              <li>Historical price elasticity</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>4,847 fare updates/day</li>
+              <li>Revenue &amp; yield reports</li>
+              <li>Pricing recommendations</li>
+              <li>Ancillary revenue events</li>
+            </ul>
+          </div>
+        </div>
+        <div class="domain-section-label">Key Roles</div>
+        <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">VP Revenue Management · Yield Managers · Revenue Analysts · Data Scientists</p>
+        <div class="domain-section-label" style="margin-top:0.75rem;">Systems of Record</div>
+        <p class="systems-tag">Revenue Management System · GDS (Amadeus/Sabre) · Pricing Engine · BI Platform</p>
+        <div class="kpi-grid">
+          <div class="kpi-item"><span class="kpi-value">$0.138</span><span class="kpi-label">RASM</span></div>
+          <div class="kpi-item"><span class="kpi-value">82.4%</span><span class="kpi-label">Load Factor</span></div>
+          <div class="kpi-item"><span class="kpi-value">$58.20</span><span class="kpi-label">Ancillary/Pax</span></div>
+          <div class="kpi-item"><span class="kpi-value">$344M</span><span class="kpi-label">Revenue Run Rate</span></div>
+          <div class="kpi-item"><span class="kpi-value">14.7%</span><span class="kpi-label">Op. Margin</span></div>
+          <div class="kpi-item"><span class="kpi-value">23</span><span class="kpi-label">Active Routes</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 4/5 — Managed</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN 3: Flight Operations -->
+    <div class="domain-card">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#E65100,#BF360C);">
+        <div class="domain-badge" style="background:rgba(255,255,255,0.15);">✈️</div>
+        <div>
+          <div class="domain-card-num">Domain 03</div>
+          <div class="domain-card-title">Flight Operations</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Manages all aspects of day-of-operations including flight dispatch, schedule execution, irregular operations recovery, and real-time decision support through the Operations Control Center. Currently targeting OTP improvement from 77.8% to 85% via AI-assisted IROPS tools.</p>
+        <div class="domain-sections">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Daily operations briefing</li>
+              <li>Flight dispatch &amp; release</li>
+              <li>Weather monitoring</li>
+              <li>Delay management &amp; IROPS</li>
+              <li>Fuel planning &amp; uplift</li>
+              <li>ATC slot management</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Weather data (METAR/TAF)</li>
+              <li>ATC advisories &amp; NOTAMs</li>
+              <li>Aircraft &amp; crew availability</li>
+              <li>Passenger load factors</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>Flight releases</li>
+              <li>Delay notifications to PAX</li>
+              <li>IROPS recovery plans</li>
+              <li>Operational performance rpts</li>
+            </ul>
+          </div>
+        </div>
+        <div class="domain-section-label">Key Roles</div>
+        <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">VP Operations · Operations Controllers · Flight Dispatchers · Meteorologists</p>
+        <div class="domain-section-label" style="margin-top:0.75rem;">Systems of Record</div>
+        <p class="systems-tag">OCC Platform · Flight Planning (Lido/Navblue) · ACARS · Weather Systems (DTN)</p>
+        <div class="kpi-grid">
+          <div class="kpi-item"><span class="kpi-value">77.8%</span><span class="kpi-label">OTP (Target: 85%)</span></div>
+          <div class="kpi-item"><span class="kpi-value">94%</span><span class="kpi-label">IROPS Recovery</span></div>
+          <div class="kpi-item"><span class="kpi-value">79%</span><span class="kpi-label">On-Time Departure</span></div>
+          <div class="kpi-item"><span class="kpi-value">2.1h</span><span class="kpi-label">Avg Delay (IROPS)</span></div>
+          <div class="kpi-item"><span class="kpi-value">25</span><span class="kpi-label">Fleet Size</span></div>
+          <div class="kpi-item"><span class="kpi-value">14</span><span class="kpi-label">Daily Departures</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 3/5 — Defined</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN 4: Aircraft & Engineering -->
+    <div class="domain-card">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#6B21A8,#4A1280);">
+        <div class="domain-badge" style="background:rgba(255,255,255,0.15);">🔧</div>
+        <div>
+          <div class="domain-card-num">Domain 04</div>
+          <div class="domain-card-title">Aircraft &amp; Engineering</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Ensures the airworthiness, availability, and optimal utilization of all 25 aircraft through proactive maintenance, predictive analytics, and rigorous compliance with EASA/FAA regulations. Maintains industry-leading 97.1% fleet availability through condition-based maintenance strategies.</p>
+        <div class="domain-sections">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Scheduled maintenance planning</li>
+              <li>Defect resolution</li>
+              <li>Airworthiness review</li>
+              <li>MRO vendor management</li>
+              <li>Component &amp; parts tracking</li>
+              <li>Fleet utilization optimization</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Aircraft health (ACARS/FOQA)</li>
+              <li>Defect reports (tech log)</li>
+              <li>Maintenance manuals (AMM)</li>
+              <li>AD notices (FAA/EASA)</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>Airworthiness releases (CRS)</li>
+              <li>Maintenance reports</li>
+              <li>Fleet status &amp; availability</li>
+              <li>Cost per cycle metrics</li>
+            </ul>
+          </div>
+        </div>
+        <div class="domain-section-label">Key Roles</div>
+        <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">Director of Maintenance · Lead Engineers · Quality Assurance · MRO Partners</p>
+        <div class="domain-section-label" style="margin-top:0.75rem;">Systems of Record</div>
+        <p class="systems-tag">AMOS / OASES (M&amp;E) · Parts Management · FOQA System · ACARS</p>
+        <div class="kpi-grid">
+          <div class="kpi-item"><span class="kpi-value">97.1%</span><span class="kpi-label">Fleet Availability</span></div>
+          <div class="kpi-item"><span class="kpi-value">2.9%</span><span class="kpi-label">AOG Rate</span></div>
+          <div class="kpi-item"><span class="kpi-value">$284</span><span class="kpi-label">Maint Cost/Cycle</span></div>
+          <div class="kpi-item"><span class="kpi-value">94%</span><span class="kpi-label">On-Time Maint.</span></div>
+          <div class="kpi-item"><span class="kpi-value">25</span><span class="kpi-label">Aircraft in Fleet</span></div>
+          <div class="kpi-item"><span class="kpi-value">0</span><span class="kpi-label">Safety Events YTD</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 4/5 — Managed</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN 5: Crew & People -->
+    <div class="domain-card">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#0F766E,#065F55);">
+        <div class="domain-badge" style="background:rgba(255,255,255,0.15);">👥</div>
+        <div>
+          <div class="domain-card-num">Domain 05</div>
+          <div class="domain-card-title">Crew &amp; People</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Manages all aspects of pilot and cabin crew operations including scheduling, regulatory compliance, training, certification tracking, and employee wellbeing. Maintains 100% FAR 117 compliance for 340 crew members across all operations.</p>
+        <div class="domain-sections">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Monthly schedule generation</li>
+              <li>Pairing construction</li>
+              <li>Crew rostering &amp; bidding</li>
+              <li>Fatigue risk management</li>
+              <li>Certification tracking</li>
+              <li>Training scheduling</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Flight schedule data</li>
+              <li>FAR 117 duty limits</li>
+              <li>Crew bids &amp; leave requests</li>
+              <li>Training &amp; cert records</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>Monthly crew rosters</li>
+              <li>Briefing packages</li>
+              <li>Compliance reports</li>
+              <li>Hotel/transport bookings</li>
+            </ul>
+          </div>
+        </div>
+        <div class="domain-section-label">Key Roles</div>
+        <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">VP Crew Operations · Crew Schedulers · Training Captains · HR Business Partners</p>
+        <div class="domain-section-label" style="margin-top:0.75rem;">Systems of Record</div>
+        <p class="systems-tag">Crew Mgmt System (Jeppesen/IBS) · LMS · HR System (Workday) · Rostering Tool</p>
+        <div class="kpi-grid">
+          <div class="kpi-item"><span class="kpi-value">100%</span><span class="kpi-label">FAR 117 Compliance</span></div>
+          <div class="kpi-item"><span class="kpi-value">$340</span><span class="kpi-label">Crew Cost/Blk Hr</span></div>
+          <div class="kpi-item"><span class="kpi-value">4.2%</span><span class="kpi-label">Sick Rate</span></div>
+          <div class="kpi-item"><span class="kpi-value">98%</span><span class="kpi-label">Training Completion</span></div>
+          <div class="kpi-item"><span class="kpi-value">340</span><span class="kpi-label">Crew Members</span></div>
+          <div class="kpi-item"><span class="kpi-value">4.3/5</span><span class="kpi-label">Crew eNPS</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 4/5 — Managed</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN 6: Finance & Risk -->
+    <div class="domain-card">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#B91C1C,#7F1D1D);">
+        <div class="domain-badge" style="background:rgba(255,255,255,0.15);">💰</div>
+        <div>
+          <div class="domain-card-num">Domain 06</div>
+          <div class="domain-card-title">Finance &amp; Risk</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Manages financial performance, cost control, treasury operations, regulatory compliance, and enterprise risk across all business domains. Delivers 18.3% EBITDA margin through disciplined cost management and fuel hedging strategy.</p>
+        <div class="domain-sections">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Month-end financial close</li>
+              <li>Budget planning &amp; control</li>
+              <li>Cost allocation by domain</li>
+              <li>Revenue recognition (IFRS 15)</li>
+              <li>Tax filing &amp; compliance</li>
+              <li>Risk assessment cycles</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Revenue transaction data</li>
+              <li>Cost data from all domains</li>
+              <li>Regulatory report requests</li>
+              <li>Risk assessment inputs</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>Financial statements (IFRS)</li>
+              <li>Board &amp; investor reports</li>
+              <li>Regulatory filings</li>
+              <li>Audit packages</li>
+            </ul>
+          </div>
+        </div>
+        <div class="domain-section-label">Key Roles</div>
+        <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.25rem;">CFO · Controller · Treasury Manager · Chief Risk Officer · Tax Director</p>
+        <div class="domain-section-label" style="margin-top:0.75rem;">Systems of Record</div>
+        <p class="systems-tag">SAP S/4HANA (ERP) · Treasury Management · GRC Platform · Consolidation Tool</p>
+        <div class="kpi-grid">
+          <div class="kpi-item"><span class="kpi-value">18.3%</span><span class="kpi-label">EBITDA Margin</span></div>
+          <div class="kpi-item"><span class="kpi-value">$0.121</span><span class="kpi-label">CASM</span></div>
+          <div class="kpi-item"><span class="kpi-value">14.7%</span><span class="kpi-label">Op. Margin</span></div>
+          <div class="kpi-item"><span class="kpi-value">$344M</span><span class="kpi-label">Revenue (Run Rate)</span></div>
+          <div class="kpi-item"><span class="kpi-value">3.2x</span><span class="kpi-label">Liquidity Ratio</span></div>
+          <div class="kpi-item"><span class="kpi-value">100%</span><span class="kpi-label">Audit Compliance</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 4/5 — Managed</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOMAIN 7: Digital & Technology (full width) -->
+    <div class="domain-card" style="grid-column: 1 / -1;">
+      <div class="domain-card-header" style="background:linear-gradient(135deg,#1E3A8A,#0F172A);">
+        <div class="domain-badge" style="background:rgba(0,212,255,0.2);">🚀</div>
+        <div>
+          <div class="domain-card-num">Domain 07</div>
+          <div class="domain-card-title">Digital &amp; Technology</div>
+        </div>
+      </div>
+      <div class="domain-card-body">
+        <p class="domain-desc">Develops and operates the digital platforms, AI capabilities, data infrastructure, and technology services that enable AERA AIR's digital-first operating model. Achieves 99.97% API uptime and deploys new capabilities twice per week through mature DevOps practices.</p>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;">
+          <div>
+            <div class="domain-section-label">Key Processes</div>
+            <ul class="domain-list">
+              <li>Agile product development</li>
+              <li>API lifecycle management</li>
+              <li>Data pipeline operations</li>
+              <li>AI model training/deployment</li>
+              <li>Cloud infrastructure mgmt</li>
+              <li>Cybersecurity monitoring</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Inputs</div>
+            <ul class="domain-list">
+              <li>Business requirements</li>
+              <li>User feedback &amp; metrics</li>
+              <li>Platform telemetry</li>
+              <li>Security intelligence feeds</li>
+            </ul>
+            <div class="domain-section-label" style="margin-top:0.75rem;">Outputs</div>
+            <ul class="domain-list">
+              <li>Product releases (2x/week)</li>
+              <li>APIs for all domains</li>
+              <li>Analytics &amp; AI insights</li>
+              <li>Infrastructure &amp; security</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Key Roles</div>
+            <ul class="domain-list">
+              <li>CTO</li>
+              <li>Chief Product Officer</li>
+              <li>Engineering Teams</li>
+              <li>Data Scientists &amp; MLOps</li>
+              <li>Platform &amp; SRE Engineers</li>
+              <li>Security Operations</li>
+            </ul>
+          </div>
+          <div>
+            <div class="domain-section-label">Systems of Record</div>
+            <ul class="domain-list">
+              <li>AWS Cloud Platform</li>
+              <li>Kong API Gateway</li>
+              <li>GitHub Actions (CI/CD)</li>
+              <li>Datadog (Observability)</li>
+              <li>Snowflake (Data Warehouse)</li>
+              <li>SageMaker (ML Platform)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr);">
+          <div class="kpi-item"><span class="kpi-value">4.8/5</span><span class="kpi-label">App Store Rating</span></div>
+          <div class="kpi-item"><span class="kpi-value">99.97%</span><span class="kpi-label">API Uptime</span></div>
+          <div class="kpi-item"><span class="kpi-value">2x/wk</span><span class="kpi-label">Release Frequency</span></div>
+          <div class="kpi-item"><span class="kpi-value">&lt;5s</span><span class="kpi-label">Data Freshness</span></div>
+          <div class="kpi-item"><span class="kpi-value">847K</span><span class="kpi-label">Active App Users</span></div>
+          <div class="kpi-item"><span class="kpi-value">142</span><span class="kpi-label">APIs Published</span></div>
+        </div>
+        <div class="maturity-row">
+          <span class="maturity-label">Maturity Level 5/5 — Optimizing</span>
+          <div class="maturity-dots">
+            <span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span><span class="dot filled"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SECTION 5: INFORMATION FLOWS          -->
+<!-- ═══════════════════════════════════════ -->
+<section class="section" id="info-flows">
+  <div class="section-header">
+    <span class="section-num">§ 05</span>
+    <div>
+      <div class="section-title">Cross-Domain Information Flows</div>
+      <div class="section-desc">Node-and-edge diagram showing key information exchanges between the 7 business domains</div>
+    </div>
+  </div>
+  <div class="flow-wrapper">
+    <svg viewBox="0 0 1100 680" xmlns="http://www.w3.org/2000/svg" style="width:100%;min-width:800px;display:block;">
+      <defs>
+        <marker id="mA" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#64748B"/></marker>
+        <marker id="mB" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#1E3A8A"/></marker>
+        <marker id="mC" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3 z" fill="#B91C1C"/></marker>
+        <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="rgba(0,0,0,0.15)"/>
+        </filter>
+        <style>
+          .flow-label { font-family:Inter,sans-serif; font-size:8px; font-weight:500; fill:#475569; }
+          .node-title { font-family:Inter,sans-serif; font-size:9.5px; font-weight:800; letter-spacing:0.04em; }
+          .node-sub { font-family:Inter,sans-serif; font-size:7.5px; font-weight:400; fill:rgba(255,255,255,0.75); }
+        </style>
+      </defs>
+      <rect x="0" y="0" width="1100" height="680" rx="12" fill="#F8FAFC"/>
+      <!-- Center: Digital Domain Hub -->
+      <ellipse cx="550" cy="340" rx="110" ry="70" fill="#1E3A8A" filter="url(#shadow)"/>
+      <text x="550" y="330" text-anchor="middle" class="node-title" fill="#fff">DIGITAL &amp;</text>
+      <text x="550" y="345" text-anchor="middle" class="node-title" fill="#fff">TECHNOLOGY</text>
+      <text x="550" y="360" text-anchor="middle" class="node-sub">API Platform · AI · Data</text>
+      <text x="550" y="374" text-anchor="middle" class="node-sub">Hub for all domains</text>
+      <!-- NODE: Customer -->
+      <rect x="390" y="30" width="170" height="72" rx="10" fill="#0077B6" filter="url(#shadow)"/>
+      <text x="475" y="60" text-anchor="middle" class="node-title" fill="#fff">CUSTOMER</text>
+      <text x="475" y="75" text-anchor="middle" class="node-title" fill="#fff">&amp; MARKET</text>
+      <text x="475" y="90" text-anchor="middle" class="node-sub">Bookings · Loyalty · NPS</text>
+      <!-- NODE: Revenue -->
+      <rect x="750" y="100" width="170" height="72" rx="10" fill="#00875A" filter="url(#shadow)"/>
+      <text x="835" y="130" text-anchor="middle" class="node-title" fill="#fff">REVENUE</text>
+      <text x="835" y="145" text-anchor="middle" class="node-title" fill="#fff">&amp; PRICING</text>
+      <text x="835" y="160" text-anchor="middle" class="node-sub">Fares · Yield · Inventory</text>
+      <!-- NODE: Operations -->
+      <rect x="880" y="295" width="170" height="72" rx="10" fill="#E65100" filter="url(#shadow)"/>
+      <text x="965" y="325" text-anchor="middle" class="node-title" fill="#fff">FLIGHT</text>
+      <text x="965" y="340" text-anchor="middle" class="node-title" fill="#fff">OPERATIONS</text>
+      <text x="965" y="355" text-anchor="middle" class="node-sub">OCC · Dispatch · IROPS</text>
+      <!-- NODE: Engineering -->
+      <rect x="750" y="500" width="170" height="72" rx="10" fill="#6B21A8" filter="url(#shadow)"/>
+      <text x="835" y="530" text-anchor="middle" class="node-title" fill="#fff">AIRCRAFT &amp;</text>
+      <text x="835" y="545" text-anchor="middle" class="node-title" fill="#fff">ENGINEERING</text>
+      <text x="835" y="560" text-anchor="middle" class="node-sub">Maint · Fleet · Compliance</text>
+      <!-- NODE: Crew -->
+      <rect x="390" y="580" width="170" height="72" rx="10" fill="#0F766E" filter="url(#shadow)"/>
+      <text x="475" y="610" text-anchor="middle" class="node-title" fill="#fff">CREW</text>
+      <text x="475" y="625" text-anchor="middle" class="node-title" fill="#fff">&amp; PEOPLE</text>
+      <text x="475" y="640" text-anchor="middle" class="node-sub">Schedule · Certs · Training</text>
+      <!-- NODE: Finance -->
+      <rect x="50" y="295" width="170" height="72" rx="10" fill="#B91C1C" filter="url(#shadow)"/>
+      <text x="135" y="325" text-anchor="middle" class="node-title" fill="#fff">FINANCE</text>
+      <text x="135" y="340" text-anchor="middle" class="node-title" fill="#fff">&amp; RISK</text>
+      <text x="135" y="355" text-anchor="middle" class="node-sub">ERP · Treasury · Compliance</text>
+      <!-- Flow lines -->
+      <path d="M 560 66 Q 660 60 750 136" stroke="#0077B6" stroke-width="1.8" fill="none" stroke-dasharray="5,3" marker-end="url(#mA)"/>
+      <text x="640" y="78" class="flow-label" transform="rotate(-8,640,78)">Booking events, demand signals</text>
+      <path d="M 880 155 Q 930 200 920 295" stroke="#00875A" stroke-width="1.8" fill="none" stroke-dasharray="5,3" marker-end="url(#mA)"/>
+      <text x="924" y="230" class="flow-label" transform="rotate(80,924,230)">Load forecasts</text>
+      <path d="M 950 367 Q 940 430 900 500" stroke="#E65100" stroke-width="1.8" fill="none" stroke-dasharray="5,3" marker-end="url(#mA)"/>
+      <text x="964" y="440" class="flow-label" transform="rotate(70,964,440)">Defect reports</text>
+      <path d="M 870 500 Q 855 430 875 367" stroke="#6B21A8" stroke-width="1.8" fill="none" stroke-dasharray="5,3" marker-end="url(#mA)"/>
+      <text x="822" y="448" class="flow-label" transform="rotate(-78,822,448)">Aircraft avail.</text>
+      <path d="M 920 367 Q 780 480 560 580" stroke="#E65100" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#mA)"/>
+      <text x="726" y="498" class="flow-label" transform="rotate(-35,726,498)">Flight schedule, IROPS triggers</text>
+      <path d="M 530 580 Q 680 520 880 365" stroke="#0F766E" stroke-width="1.5" fill="none" stroke-dasharray="5,3" marker-end="url(#mA)"/>
+      <text x="680" y="556" class="flow-label" transform="rotate(-36,680,556)">Crew availability, duty limits</text>
+      <path d="M 505 270 Q 480 200 475 104" stroke="#1E3A8A" stroke-width="1.5" fill="none" stroke-dasharray="3,2" marker-end="url(#mB)"/>
+      <path d="M 640 290 Q 700 240 752 173" stroke="#1E3A8A" stroke-width="1.5" fill="none" stroke-dasharray="3,2" marker-end="url(#mB)"/>
+      <path d="M 660 340 Q 770 340 878 340" stroke="#1E3A8A" stroke-width="1.5" fill="none" stroke-dasharray="3,2" marker-end="url(#mB)"/>
+      <path d="M 440 335 Q 340 335 222 340" stroke="#1E3A8A" stroke-width="1.5" fill="none" stroke-dasharray="3,2" marker-end="url(#mB)"/>
+      <path d="M 475 102 Q 490 180 490 270" stroke="#0077B6" stroke-width="2" fill="none" marker-end="url(#mB)"/>
+      <text x="454" y="193" class="flow-label" fill="#1E3A8A">Events</text>
+      <path d="M 800 172 Q 720 220 660 290" stroke="#00875A" stroke-width="2" fill="none" marker-end="url(#mB)"/>
+      <path d="M 880 331 Q 790 331 660 331" stroke="#E65100" stroke-width="2" fill="none" marker-end="url(#mB)"/>
+      <path d="M 800 536 Q 730 490 660 400" stroke="#6B21A8" stroke-width="2" fill="none" marker-end="url(#mB)"/>
+      <path d="M 490 580 Q 495 490 495 415" stroke="#0F766E" stroke-width="2" fill="none" marker-end="url(#mB)"/>
+      <path d="M 220 340 Q 360 340 440 330" stroke="#B91C1C" stroke-width="2" fill="none" marker-end="url(#mB)"/>
+      <path d="M 135 295 Q 135 200 390 100" stroke="#B91C1C" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#mC)"/>
+      <text x="206" y="175" class="flow-label" fill="#B91C1C" transform="rotate(-30,206,175)">Cost allocations, budgets</text>
+      <path d="M 220 370 Q 270 500 390 590" stroke="#B91C1C" stroke-width="1.5" fill="none" stroke-dasharray="4,3" marker-end="url(#mC)"/>
+      <!-- Legend -->
+      <rect x="30" y="600" width="340" height="70" rx="6" fill="white" stroke="#E2E8F0" stroke-width="1"/>
+      <text x="44" y="618" style="font-family:Inter,sans-serif;font-size:8px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;" fill="#64748B">Legend</text>
+      <line x1="44" y1="630" x2="80" y2="630" stroke="#64748B" stroke-width="2" stroke-dasharray="5,3"/>
+      <text x="86" y="634" class="flow-label">Domain-to-domain data flow</text>
+      <line x1="44" y1="645" x2="80" y2="645" stroke="#1E3A8A" stroke-width="2"/>
+      <text x="86" y="649" class="flow-label">Domain to Digital Hub (events)</text>
+      <line x1="44" y1="660" x2="80" y2="660" stroke="#1E3A8A" stroke-width="2" stroke-dasharray="3,2"/>
+      <text x="86" y="664" class="flow-label">Digital Hub to Domain (APIs &amp; AI)</text>
+      <line x1="210" y1="630" x2="246" y2="630" stroke="#B91C1C" stroke-width="2" stroke-dasharray="4,3"/>
+      <text x="252" y="634" class="flow-label">Finance bilateral flows</text>
+    </svg>
+  </div>
+</section>
+
+<!-- SECTION 6: BUSINESS RULES -->
+<section class="section" id="business-rules">
+  <div class="section-header">
+    <span class="section-num">§ 06</span>
+    <div>
+      <div class="section-title">Business Rules &amp; Policies</div>
+      <div class="section-desc">Critical business rules organized by domain — regulatory authorities, enforcement mechanisms, and consequences</div>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Rule ID</th><th>Domain</th><th>Business Rule</th><th>Authority</th><th>Consequence of Violation</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="rule-id">BR-001</span></td>
+          <td><span class="domain-tag tag-people">Crew</span></td>
+          <td>Captain must have minimum 10-hour rest between duty periods. Augmented crew requires 8 hours minimum.</td>
+          <td>FAR 117 / EASA OPS</td>
+          <td class="consequence-high">Flight cancellation — crew legally unfit for duty</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-002</span></td>
+          <td><span class="domain-tag tag-revenue">Revenue</span></td>
+          <td>No published economy fare below $79 on any AERA AIR route regardless of demand or advance purchase period.</td>
+          <td>Revenue Policy v3.2</td>
+          <td class="consequence-med">System override required; VP RM approval mandatory</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-003</span></td>
+          <td><span class="domain-tag tag-engineering">Engineering</span></td>
+          <td>Aircraft cannot be dispatched with a Category A MEL item open beyond 0 hours. No deferral permitted.</td>
+          <td>FAA / EASA MMEL</td>
+          <td class="consequence-high">Immediate AOG — aircraft grounded until resolved</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-004</span></td>
+          <td><span class="domain-tag tag-operations">Operations</span></td>
+          <td>Fuel load must include minimum 30-minute alternate fuel plus 10% final reserve. No discretionary reduction below regulatory minimum.</td>
+          <td>FAA 14 CFR 121.645</td>
+          <td class="consequence-high">Flight release refused — dispatcher responsibility</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-005</span></td>
+          <td><span class="domain-tag tag-customer">Customer</span></td>
+          <td>All refunds from AERA AIR-initiated cancellations must be processed within 7 business days of the cancellation event.</td>
+          <td>DOT 14 CFR 250</td>
+          <td class="consequence-high">Regulatory penalty up to $27,500 per violation</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-006</span></td>
+          <td><span class="domain-tag tag-safety">Safety</span></td>
+          <td>All safety reports submitted through SMS must be reviewed and acknowledged by the Safety Manager within 24 hours of submission.</td>
+          <td>SMS Manual §4.2</td>
+          <td class="consequence-med">Auto escalation to VP Safety; regulatory file opened</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-007</span></td>
+          <td><span class="domain-tag tag-finance">Finance</span></td>
+          <td>Any purchase order exceeding $50,000 requires CFO written approval. Vendor contracts over $500K require Board approval.</td>
+          <td>Finance Policy §8.1</td>
+          <td class="consequence-med">PO blocked in SAP S/4HANA — AP processing suspended</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-008</span></td>
+          <td><span class="domain-tag tag-data">Data</span></td>
+          <td>PII retained for maximum 7 years from last customer interaction. Must be deleted within 30 days of verified subject access request.</td>
+          <td>GDPR / CCPA</td>
+          <td class="consequence-high">Regulatory fine up to 4% of global annual revenue</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-009</span></td>
+          <td><span class="domain-tag tag-engineering">Engineering</span></td>
+          <td>All maintenance records must be digitally signed and archived within 24 hours of task completion. Paper records not permitted as sole documentation.</td>
+          <td>EASA Part-M / FAA 14 CFR 121.380</td>
+          <td class="consequence-med">Airworthiness review failure — potential certificate action</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-010</span></td>
+          <td><span class="domain-tag tag-revenue">Revenue</span></td>
+          <td>Overbooking factor must not exceed 105% of cabin capacity without VP Revenue Management written authorization for that specific flight.</td>
+          <td>Revenue Policy v3.2 §6</td>
+          <td class="consequence-med">DOT enforcement exposure; denied boarding compensation</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-011</span></td>
+          <td><span class="domain-tag tag-operations">Operations</span></td>
+          <td>Any flight delay exceeding 3 hours on the ground requires automatic passenger notification via SMS/email within 30 minutes plus meal vouchers offered.</td>
+          <td>DOT Tarmac Delay Rule / EU 261/2004</td>
+          <td class="consequence-high">DOT enforcement; EU261 compensation liability triggered</td>
+        </tr>
+        <tr>
+          <td><span class="rule-id">BR-012</span></td>
+          <td><span class="domain-tag tag-digital">Digital</span></td>
+          <td>All external API endpoints must enforce OAuth 2.0 authentication and rate limiting. No unauthenticated access to passenger data APIs permitted.</td>
+          <td>Information Security Policy §12</td>
+          <td class="consequence-high">Immediate API shutdown; security incident declared</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- SECTION 7: MATURITY ASSESSMENT -->
+<section class="section" id="maturity">
+  <div class="section-header">
+    <span class="section-num">§ 07</span>
+    <div>
+      <div class="section-title">Capability Maturity Assessment</div>
+      <div class="section-desc">Current vs. target maturity levels — Scale: 1 Initial · 2 Developing · 3 Defined · 4 Managed · 5 Optimizing</div>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:1.5rem;align-items:start;">
+    <div class="maturity-table-wrap">
+      <table>
+        <thead>
+          <tr><th>Business Domain</th><th>Current</th><th>Target</th><th>Gap</th><th>Priority</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#0077B6;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Customer &amp; Market</td>
+            <td><span class="mat-score" style="color:#0077B6;">4.1</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:82%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">4.8</span></td>
+            <td style="font-size:0.78rem;color:var(--gray-600);">▲ 0.7</td>
+            <td><span class="priority-high">HIGH</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#00875A;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Revenue &amp; Pricing</td>
+            <td><span class="mat-score" style="color:#00875A;">4.3</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:86%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">4.7</span></td>
+            <td style="font-size:0.78rem;color:var(--gray-600);">▲ 0.4</td>
+            <td><span class="priority-med">MEDIUM</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#E65100;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Flight Operations</td>
+            <td><span class="mat-score" style="color:#E65100;">3.6</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:72%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">4.5</span></td>
+            <td style="font-size:0.78rem;color:var(--error);font-weight:700;">▲ 0.9</td>
+            <td><span class="priority-high">HIGH</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#6B21A8;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Aircraft &amp; Engineering</td>
+            <td><span class="mat-score" style="color:#6B21A8;">4.0</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:80%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">4.6</span></td>
+            <td style="font-size:0.78rem;color:var(--gray-600);">▲ 0.6</td>
+            <td><span class="priority-med">MEDIUM</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#0F766E;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Crew &amp; People</td>
+            <td><span class="mat-score" style="color:#0F766E;">3.8</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:76%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">4.4</span></td>
+            <td style="font-size:0.78rem;color:var(--gray-600);">▲ 0.6</td>
+            <td><span class="priority-med">MEDIUM</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#B91C1C;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Finance &amp; Risk</td>
+            <td><span class="mat-score" style="color:#B91C1C;">4.2</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:84%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">4.5</span></td>
+            <td style="font-size:0.78rem;color:var(--gray-600);">▲ 0.3</td>
+            <td><span class="priority-low">LOW</span></td>
+          </tr>
+          <tr>
+            <td style="font-weight:600;font-size:0.8rem;"><span style="display:inline-block;width:10px;height:10px;background:#1E3A8A;border-radius:2px;margin-right:6px;vertical-align:middle;"></span>Digital &amp; Technology</td>
+            <td><span class="mat-score" style="color:#1E3A8A;">4.7</span><div class="mat-bar-bg"><div class="mat-bar-fill" style="width:94%;"></div></div></td>
+            <td><span class="mat-score" style="color:var(--gray-400);">5.0</span></td>
+            <td style="font-size:0.78rem;color:var(--gray-600);">▲ 0.3</td>
+            <td><span class="priority-low">LOW</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:1.5rem;box-shadow:var(--shadow-sm);">
+      <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:1rem;text-align:center;">Maturity Radar — Current vs. Target State</div>
+      <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:380px;display:block;margin:0 auto;">
+        <circle cx="200" cy="200" r="160" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+        <circle cx="200" cy="200" r="128" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+        <circle cx="200" cy="200" r="96" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+        <circle cx="200" cy="200" r="64" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+        <circle cx="200" cy="200" r="32" fill="none" stroke="#E2E8F0" stroke-width="1"/>
+        <text x="204" y="198" style="font-family:Inter,sans-serif;font-size:7px;" fill="#94A3B8">1</text>
+        <text x="204" y="166" style="font-family:Inter,sans-serif;font-size:7px;" fill="#94A3B8">2</text>
+        <text x="204" y="134" style="font-family:Inter,sans-serif;font-size:7px;" fill="#94A3B8">3</text>
+        <text x="204" y="102" style="font-family:Inter,sans-serif;font-size:7px;" fill="#94A3B8">4</text>
+        <text x="204" y="42" style="font-family:Inter,sans-serif;font-size:7px;" fill="#94A3B8">5</text>
+        <line x1="200" y1="200" x2="200" y2="40" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="200" y1="200" x2="325" y2="100" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="200" y1="200" x2="355" y2="248" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="200" y1="200" x2="294" y2="356" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="200" y1="200" x2="106" y2="356" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="200" y1="200" x2="45" y2="248" stroke="#E2E8F0" stroke-width="1"/>
+        <line x1="200" y1="200" x2="75" y2="100" stroke="#E2E8F0" stroke-width="1"/>
+        <polygon points="200,68.8 307,114 312,226 255,316 147,310 69,230 83,106"
+          fill="rgba(0,119,182,0.15)" stroke="#0077B6" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="200,46.4 317,106 340,232 264,333 139,327 60,232 75,100"
+          fill="none" stroke="#00C853" stroke-width="1.5" stroke-dasharray="6,3" stroke-linejoin="round"/>
+        <text x="200" y="34" text-anchor="middle" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#0077B6">Customer</text>
+        <text x="332" y="98" text-anchor="start" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#00875A">Revenue</text>
+        <text x="360" y="248" text-anchor="start" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#E65100">Ops</text>
+        <text x="300" y="372" text-anchor="middle" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#6B21A8">Engineering</text>
+        <text x="100" y="372" text-anchor="middle" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#0F766E">Crew</text>
+        <text x="36" y="248" text-anchor="end" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#B91C1C">Finance</text>
+        <text x="68" y="92" text-anchor="end" style="font-family:Inter,sans-serif;font-size:9px;font-weight:700;" fill="#1E3A8A">Digital</text>
+        <circle cx="200" cy="200" r="3" fill="#94A3B8"/>
+        <line x1="30" y1="378" x2="55" y2="378" stroke="#0077B6" stroke-width="2"/>
+        <text x="60" y="382" style="font-family:Inter,sans-serif;font-size:8px;" fill="#64748B">Current State</text>
+        <line x1="140" y1="378" x2="165" y2="378" stroke="#00C853" stroke-width="1.5" stroke-dasharray="5,3"/>
+        <text x="170" y="382" style="font-family:Inter,sans-serif;font-size:8px;" fill="#64748B">Target (2028)</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 8: STRATEGIC ROADMAP -->
+<section class="section" id="roadmap">
+  <div class="section-header">
+    <span class="section-num">§ 08</span>
+    <div>
+      <div class="section-title">Strategic Initiatives Roadmap</div>
+      <div class="section-desc">2026–2028 capability investment plan — 12 strategic initiatives across 7 domains</div>
+    </div>
+  </div>
+  <div class="roadmap-wrapper">
+    <svg viewBox="0 0 1100 60" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;margin-bottom:1rem;">
+      <rect x="0" y="20" width="1100" height="4" rx="2" fill="#E2E8F0"/>
+      <circle cx="137" cy="22" r="8" fill="#0077B6"/>
+      <text x="137" y="12" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#0077B6">2026 H1</text>
+      <text x="137" y="42" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#64748B">Jan–Jun 2026</text>
+      <circle cx="412" cy="22" r="8" fill="#E65100"/>
+      <text x="412" y="12" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#E65100">2026 H2</text>
+      <text x="412" y="42" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#64748B">Jul–Dec 2026</text>
+      <circle cx="700" cy="22" r="8" fill="#6B21A8"/>
+      <text x="700" y="12" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#6B21A8">2027</text>
+      <text x="700" y="42" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#64748B">Full Year 2027</text>
+      <circle cx="975" cy="22" r="8" fill="#002B5B"/>
+      <text x="975" y="12" text-anchor="middle" font-family="Inter,sans-serif" font-size="10" font-weight="800" fill="#002B5B">2028</text>
+      <text x="975" y="42" text-anchor="middle" font-family="Inter,sans-serif" font-size="8.5" fill="#64748B">Full Year 2028</text>
+    </svg>
+    <div class="roadmap-timeline">
+      <div class="timeline-phase">
+        <div class="phase-header phase-h1">2026 H1 — Foundation &amp; AI</div>
+        <div class="initiative" style="border-left-color:#E65100;"><div class="initiative-name">AI-powered IROPS Recovery</div><div class="initiative-domain">Flight Operations · OTP target +7pp</div></div>
+        <div class="initiative" style="border-left-color:#0077B6;"><div class="initiative-name">Real-Time Personalization Engine</div><div class="initiative-domain">Customer Domain · Est. +12% ancillary lift</div></div>
+        <div class="initiative" style="border-left-color:#6B21A8;"><div class="initiative-name">Predictive Maintenance Phase 1</div><div class="initiative-domain">Engineering · ACARS ML model deployment</div></div>
+      </div>
+      <div class="timeline-phase">
+        <div class="phase-header phase-h2">2026 H2 — Digital &amp; Revenue</div>
+        <div class="initiative" style="border-left-color:#0077B6;"><div class="initiative-name">Biometric Check-In Rollout</div><div class="initiative-domain">Airport Ops · DFW &amp; MIA stations first</div></div>
+        <div class="initiative" style="border-left-color:#00875A;"><div class="initiative-name">Dynamic Ancillary Pricing Engine</div><div class="initiative-domain">Revenue Domain · Est. +$8/pax ancillary</div></div>
+        <div class="initiative" style="border-left-color:#0F766E;"><div class="initiative-name">Crew Fatigue AI Integration</div><div class="initiative-domain">Crew Domain · FRMS digital automation</div></div>
+      </div>
+      <div class="timeline-phase">
+        <div class="phase-header phase-27">2027 — Expansion &amp; Scale</div>
+        <div class="initiative" style="border-left-color:#00875A;"><div class="initiative-name">International Expansion Capabilities</div><div class="initiative-domain">Network Domain · Intl ops readiness</div></div>
+        <div class="initiative" style="border-left-color:#00875A;"><div class="initiative-name">Cargo Platform Launch</div><div class="initiative-domain">Revenue Domain · New revenue stream</div></div>
+        <div class="initiative" style="border-left-color:#1E3A8A;"><div class="initiative-name">Digital Twin Operational</div><div class="initiative-domain">Technology Domain · Full fleet simulation</div></div>
+      </div>
+      <div class="timeline-phase">
+        <div class="phase-header phase-28">2028 — AI-First Operations</div>
+        <div class="initiative" style="border-left-color:#0077B6;"><div class="initiative-name">Next-Gen Loyalty Platform</div><div class="initiative-domain">Customer Domain · Real-time redemption</div></div>
+        <div class="initiative" style="border-left-color:#E65100;"><div class="initiative-name">AI-First Operations Model</div><div class="initiative-domain">Operations · Autonomous OCC decisions</div></div>
+        <div class="initiative" style="border-left-color:#00875A;"><div class="initiative-name">Alliance Management System</div><div class="initiative-domain">Network Domain · Multi-partner integration</div></div>
+      </div>
+    </div>
+    <div style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--gray-100);">
+      <div style="font-size:0.7rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:1rem;">Indicative Investment Allocation by Domain (2026–2028)</div>
+      <div style="display:flex;gap:0.5rem;height:32px;border-radius:8px;overflow:hidden;">
+        <div style="background:#0077B6;width:22%;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">Customer 22%</span></div>
+        <div style="background:#00875A;width:18%;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">Revenue 18%</span></div>
+        <div style="background:#E65100;width:20%;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">Operations 20%</span></div>
+        <div style="background:#6B21A8;width:15%;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">Engineering 15%</span></div>
+        <div style="background:#0F766E;width:8%;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">People 8%</span></div>
+        <div style="background:#B91C1C;width:7%;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">Finance 7%</span></div>
+        <div style="background:#1E3A8A;flex:1;display:flex;align-items:center;justify-content:center;"><span style="font-size:0.65rem;font-weight:700;color:#fff;">Digital 10%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOCUMENT METADATA FOOTER CARD -->
+<div style="background:#fff;border:1px solid var(--gray-200);border-radius:var(--radius-xl);padding:2rem;box-shadow:var(--shadow-sm);margin-top:2rem;">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;">
+    <div>
+      <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:0.5rem;">Document Control</div>
+      <div style="font-size:0.78rem;color:var(--gray-600);line-height:1.8;">
+        <div><strong>Doc ID:</strong> BFA-2026-001</div>
+        <div><strong>Version:</strong> 1.0</div>
+        <div><strong>Status:</strong> Approved</div>
+        <div><strong>Effective:</strong> May 1, 2026</div>
+        <div><strong>Review Date:</strong> Nov 1, 2026</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:0.5rem;">Approval Chain</div>
+      <div style="font-size:0.78rem;color:var(--gray-600);line-height:1.8;">
+        <div><strong>Prepared by:</strong> Enterprise Architecture</div>
+        <div><strong>Reviewed by:</strong> CTO, COO, CFO</div>
+        <div><strong>Approved by:</strong> CEO</div>
+        <div><strong>Board Awareness:</strong> Q2 2026</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:0.5rem;">Related Documents</div>
+      <div style="font-size:0.78rem;line-height:1.8;">
+        <div><a href="TA-technical-architecture.html" style="color:var(--secondary);text-decoration:none;font-weight:500;">TA — Technical Architecture</a></div>
+        <div><a href="TS-technology-stack.html" style="color:var(--secondary);text-decoration:none;font-weight:500;">TS — Technology Stack</a></div>
+        <div style="color:var(--gray-500);">EA-IT-Roadmap-2026.pdf</div>
+        <div style="color:var(--gray-500);">AERA-AIR-Strategy-2026.pdf</div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:0.65rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--gray-400);margin-bottom:0.5rem;">Classification</div>
+      <div>
+        <span style="background:rgba(255,82,82,0.1);border:1px solid rgba(255,82,82,0.3);color:#B91C1C;font-weight:700;padding:0.35rem 0.75rem;border-radius:4px;display:inline-block;font-size:0.72rem;letter-spacing:0.06em;">CONFIDENTIAL</span>
+        <p style="font-size:0.72rem;color:var(--gray-500);margin-top:0.5rem;">For internal use and authorized external advisors only. Not for distribution without written consent of the AERA AIR Enterprise Architecture Office.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<footer class="doc-footer">
+  <div style="max-width:1300px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;">
+    <div><strong>AERA AIR</strong> · Business Functional Architecture · BFA-2026-001 · Version 1.0</div>
+    <div>Enterprise Capability Model &amp; Value Stream Design · 7 Domains · 26 Capability Clusters · 100+ Sub-Capabilities</div>
+    <div>May 2026 · <strong>CONFIDENTIAL</strong></div>
+  </div>
+</footer>
+
+<script>
+const sections = document.querySelectorAll('.section');
+const tocItems = document.querySelectorAll('.toc-item');
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      tocItems.forEach(t => t.classList.remove('toc-active'));
+      const a = document.querySelector('.toc-item[href="#' + e.target.id + '"]');
+      if (a) a.classList.add('toc-active');
+    }
+  });
+}, { threshold: 0.3 });
+sections.forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

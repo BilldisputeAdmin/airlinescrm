@@ -1,0 +1,2290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Platform Assumptions Register</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --primary:    #002B5B;
+    --secondary:  #0077B6;
+    --accent:     #00D4FF;
+    --success:    #00C853;
+    --warning:    #FFAB00;
+    --error:      #FF5252;
+    --bg:         #F8FAFC;
+    --dark:       #0F172A;
+    --surface:    #FFFFFF;
+    --border:     #E2E8F0;
+    --text-muted: #64748B;
+    --text-body:  #334155;
+    --row-alt:    #F1F5F9;
+    --sidebar-w:  270px;
+    --header-h:   0px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text-body);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ── LAYOUT ────────────────────────────────────── */
+  .layout {
+    display: flex;
+    min-height: 100vh;
+  }
+
+  /* ── SIDEBAR / TOC ─────────────────────────────── */
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: var(--primary);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0 0 40px 0;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+  }
+
+  .sidebar-logo .brand {
+    font-size: 20px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: 0.04em;
+  }
+
+  .sidebar-logo .brand span {
+    color: var(--accent);
+  }
+
+  .sidebar-logo .doc-type {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  .toc-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 20px 24px 8px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 24px;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 12.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-left: 3px solid transparent;
+  }
+
+  .toc-item:hover, .toc-item.active {
+    color: #fff;
+    background: rgba(255,255,255,0.08);
+    border-left-color: var(--accent);
+  }
+
+  .toc-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    opacity: 0.8;
+    min-width: 28px;
+  }
+
+  .toc-divider {
+    height: 1px;
+    background: rgba(255,255,255,0.1);
+    margin: 10px 24px;
+  }
+
+  .sidebar-links {
+    margin-top: auto;
+    padding: 20px 24px 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .sidebar-links-label {
+    font-size: 9px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .arch-link {
+    display: block;
+    color: rgba(0,212,255,0.85);
+    font-size: 11.5px;
+    font-weight: 500;
+    text-decoration: none;
+    padding: 5px 0;
+    transition: color 0.15s;
+  }
+
+  .arch-link:hover { color: var(--accent); }
+
+  /* ── MAIN CONTENT ─────────────────────────────── */
+  .main {
+    flex: 1;
+    min-width: 0;
+    padding: 0 0 80px 0;
+  }
+
+  /* ── DOCUMENT HEADER ──────────────────────────── */
+  .doc-header {
+    background: linear-gradient(135deg, var(--primary) 0%, #003d7a 50%, #004f9a 100%);
+    padding: 52px 60px 44px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .doc-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(0,212,255,0.06);
+  }
+
+  .doc-header::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 40%;
+    width: 400px; height: 200px;
+    border-radius: 50%;
+    background: rgba(0,119,182,0.15);
+  }
+
+  .header-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    position: relative; z-index: 1;
+  }
+
+  .header-brand {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    margin-bottom: 6px;
+    position: relative; z-index: 1;
+  }
+
+  .header-brand span { color: var(--accent); }
+
+  .header-title {
+    font-size: 22px;
+    font-weight: 300;
+    opacity: 0.9;
+    margin-bottom: 4px;
+    position: relative; z-index: 1;
+  }
+
+  .header-subtitle {
+    font-size: 13px;
+    opacity: 0.65;
+    max-width: 680px;
+    line-height: 1.5;
+    margin-bottom: 32px;
+    position: relative; z-index: 1;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    position: relative; z-index: 1;
+  }
+
+  .meta-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.9);
+  }
+
+  .meta-pill.status {
+    background: rgba(255,171,0,0.2);
+    border-color: rgba(255,171,0,0.4);
+    color: #FFD670;
+  }
+
+  .header-stats {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 24px;
+    position: relative; z-index: 1;
+    width: fit-content;
+  }
+
+  .stat-box {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 32px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .stat-label {
+    font-size: 10.5px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-top: 4px;
+  }
+
+  .stat-divider {
+    width: 1px;
+    background: rgba(255,255,255,0.15);
+    margin: 4px 0;
+  }
+
+  /* ── INTRO ────────────────────────────────────── */
+  .intro-box {
+    background: var(--surface);
+    border-left: 4px solid var(--secondary);
+    border-radius: 0 10px 10px 0;
+    padding: 24px 32px;
+    margin: 36px 60px 0;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--text-body);
+  }
+
+  .intro-box strong { color: var(--primary); }
+
+  /* ── SECTION ──────────────────────────────────── */
+  .section {
+    padding: 48px 60px 0;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--border);
+  }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--primary);
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .section-title {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--primary);
+    flex: 1;
+  }
+
+  .section-count {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--row-alt);
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+
+  /* ── TABLES ───────────────────────────────────── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    margin-bottom: 8px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface);
+    font-size: 13px;
+  }
+
+  thead tr {
+    background: var(--primary);
+  }
+
+  thead th {
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.9);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    border: none;
+  }
+
+  tbody tr:nth-child(even) { background: var(--row-alt); }
+  tbody tr:hover { background: #EFF6FF; }
+
+  tbody td {
+    padding: 11px 14px;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+    line-height: 1.55;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  .id-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--secondary);
+    white-space: nowrap;
+  }
+
+  .assumption-text {
+    font-weight: 500;
+    color: var(--dark);
+    max-width: 260px;
+  }
+
+  .value-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .basis-cell {
+    color: var(--text-body);
+    max-width: 280px;
+    font-size: 12.5px;
+  }
+
+  .risk-text {
+    color: #7C3AED;
+    max-width: 220px;
+    font-size: 12px;
+  }
+
+  .sources-cell {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* ── RISK BADGES ──────────────────────────────── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+  }
+
+  .badge::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  .badge-high {
+    background: #FFF1F2;
+    color: #BE123C;
+    border: 1px solid #FCA5A5;
+  }
+  .badge-high::before { background: #EF4444; }
+
+  .badge-medium {
+    background: #FFFBEB;
+    color: #92400E;
+    border: 1px solid #FCD34D;
+  }
+  .badge-medium::before { background: #F59E0B; }
+
+  .badge-low {
+    background: #F0FDF4;
+    color: #166534;
+    border: 1px solid #86EFAC;
+  }
+  .badge-low::before { background: #22C55E; }
+
+  /* ── FLAG / CALLOUT ───────────────────────────── */
+  .flag-callout {
+    background: #FFF7ED;
+    border: 1px solid #FED7AA;
+    border-left: 4px solid var(--warning);
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin-top: 12px;
+    font-size: 12.5px;
+    color: #92400E;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .flag-callout .flag-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  /* ── SECTION 13 — RISK SUMMARY ────────────────── */
+  .risk-summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 28px;
+    margin-bottom: 32px;
+  }
+
+  .risk-card {
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    padding: 24px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .risk-card h4 {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+  }
+
+  .risk-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .risk-bar-label {
+    font-size: 12px;
+    font-weight: 600;
+    width: 70px;
+    flex-shrink: 0;
+  }
+
+  .risk-bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .risk-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+    transition: width 0.5s ease;
+  }
+
+  .risk-bar-fill.high  { background: #EF4444; }
+  .risk-bar-fill.medium { background: #F59E0B; }
+  .risk-bar-fill.low   { background: #22C55E; }
+
+  .risk-bar-count {
+    font-size: 12px;
+    font-weight: 700;
+    width: 28px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* Donut chart */
+  .donut-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .donut-legend {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── TOP 5 RISKS ──────────────────────────────── */
+  .top-risks {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  .top-risk-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--error);
+    border-radius: 8px;
+    padding: 14px 18px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .top-risk-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 800;
+    color: #EF4444;
+    opacity: 0.25;
+    line-height: 1;
+    flex-shrink: 0;
+    width: 32px;
+  }
+
+  .top-risk-body {}
+
+  .top-risk-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--secondary);
+    margin-bottom: 3px;
+  }
+
+  .top-risk-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--dark);
+    margin-bottom: 3px;
+  }
+
+  .top-risk-desc {
+    font-size: 12.5px;
+    color: var(--text-muted);
+  }
+
+  /* ── SECTION 14 — NEXT STEPS ──────────────────── */
+  .next-steps-table thead tr { background: #1E3A5F; }
+
+  /* ── FOOTER ───────────────────────────────────── */
+  .doc-footer {
+    background: var(--primary);
+    color: rgba(255,255,255,0.6);
+    padding: 28px 60px;
+    font-size: 11.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 60px;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .doc-footer strong { color: rgba(255,255,255,0.9); }
+
+  /* ── PRINT ────────────────────────────────────── */
+  @media print {
+    .sidebar { display: none; }
+    .main { padding: 0; }
+    .section { padding: 32px 40px 0; }
+    .doc-header { padding: 32px 40px; background: #002B5B !important; }
+    .doc-footer { padding: 20px 40px; }
+    .intro-box { margin: 24px 40px 0; }
+    body { font-size: 12px; }
+    .table-wrap { box-shadow: none; }
+    thead tr { background: #002B5B !important; -webkit-print-color-adjust: exact; }
+    .badge { -webkit-print-color-adjust: exact; }
+    .risk-bar-fill { -webkit-print-color-adjust: exact; }
+  }
+
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .doc-header { padding: 32px 24px; }
+    .section { padding: 32px 20px 0; }
+    .intro-box { margin: 24px 20px 0; }
+    .header-stats { grid-template-columns: repeat(2, auto); }
+    .risk-summary-grid { grid-template-columns: 1fr; }
+    .doc-footer { padding: 20px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- ═══════════════════════════════════════════ SIDEBAR -->
+  <nav class="sidebar" aria-label="Table of contents">
+    <div class="sidebar-logo">
+      <div class="brand">AERA <span>AIR</span></div>
+      <div class="doc-type">Assumptions Register</div>
+    </div>
+
+    <div class="toc-label">Contents</div>
+
+    <a href="#s-header"  class="toc-item"><span class="toc-num">—</span>Document Header</a>
+    <a href="#s1"  class="toc-item"><span class="toc-num">01</span>Airline Identity &amp; Positioning</a>
+    <a href="#s2"  class="toc-item"><span class="toc-num">02</span>Fleet Assumptions</a>
+    <a href="#s3"  class="toc-item"><span class="toc-num">03</span>Passenger &amp; Demand</a>
+    <a href="#s4"  class="toc-item"><span class="toc-num">04</span>Financial Assumptions</a>
+    <a href="#s5"  class="toc-item"><span class="toc-num">05</span>Operational Assumptions</a>
+    <a href="#s6"  class="toc-item"><span class="toc-num">06</span>Crew &amp; Compliance</a>
+    <a href="#s7"  class="toc-item"><span class="toc-num">07</span>Maintenance &amp; Engineering</a>
+    <a href="#s8"  class="toc-item"><span class="toc-num">08</span>Revenue Management</a>
+    <a href="#s9"  class="toc-item"><span class="toc-num">09</span>Technology &amp; Architecture</a>
+    <a href="#s10" class="toc-item"><span class="toc-num">10</span>Market &amp; Competitive</a>
+    <a href="#s11" class="toc-item"><span class="toc-num">11</span>Regulatory &amp; Compliance</a>
+    <a href="#s12" class="toc-item"><span class="toc-num">12</span>Simulation &amp; Demo</a>
+    <div class="toc-divider"></div>
+    <a href="#s13" class="toc-item"><span class="toc-num">13</span>Risk Summary</a>
+    <a href="#s14" class="toc-item"><span class="toc-num">14</span>Validation Required</a>
+
+    <div class="sidebar-links">
+      <div class="sidebar-links-label">Architecture Docs</div>
+      <a href="BFA-business-functional-architecture.html" class="arch-link">Business Functional Architecture</a>
+      <a href="TA-technical-architecture.html" class="arch-link">Technical Architecture</a>
+      <a href="TS-technology-stack.html" class="arch-link">Technology Stack</a>
+    </div>
+  </nav>
+
+  <!-- ═══════════════════════════════════════════ MAIN -->
+  <div class="main">
+
+    <!-- ── DOCUMENT HEADER ── -->
+    <div class="doc-header" id="s-header">
+      <div class="header-kicker">Enterprise Platform Documentation</div>
+      <div class="header-brand">AERA <span>AIR</span></div>
+      <div class="header-title">Platform Assumptions Register</div>
+      <div class="header-subtitle">All assumptions, estimates, and design decisions underpinning the AERA AIR Digital Platform — traceable across all 16 platform files</div>
+
+      <div class="header-meta">
+        <div class="meta-pill">Version 1.0</div>
+        <div class="meta-pill">May 2026</div>
+        <div class="meta-pill status">DRAFT FOR REVIEW</div>
+        <div class="meta-pill">12 Sections &bull; 16 Source Files</div>
+      </div>
+
+      <div class="header-stats">
+        <div class="stat-box">
+          <div class="stat-value" id="total-count">—</div>
+          <div class="stat-label">Total Assumptions</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <div class="stat-value">12</div>
+          <div class="stat-label">Domains</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <div class="stat-value" id="high-count" style="color:#FF8A80">—</div>
+          <div class="stat-label">High Risk</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-box">
+          <div class="stat-value" id="med-count" style="color:#FFD740">—</div>
+          <div class="stat-label">Medium Risk</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── INTRO ── -->
+    <div class="intro-box">
+      This document catalogues every assumption made in the design and simulation of the <strong>AERA AIR digital airline platform</strong>. Assumptions are organized by domain and classified by type — <em>Business, Financial, Operational, Technical, Regulatory, Market</em> — and risk level: <strong>LOW</strong> (minimal operational consequence if wrong), <strong>MEDIUM</strong> (material but recoverable impact), and <strong>HIGH</strong> (fundamental viability risk if the assumption does not hold). All figures used across the 16 platform files are traceable to this register. This register is a living document and must be updated whenever a platform assumption is validated, revised, or superseded by real operational data.
+    </div>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 1 — AIRLINE IDENTITY & POSITIONING
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s1">
+      <div class="section-header">
+        <span class="section-num">SECTION 01</span>
+        <h2 class="section-title">Airline Identity &amp; Positioning</h2>
+        <span class="section-count" id="count-s1">5 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">AID-001</td>
+              <td class="assumption-text">Airline name is "AERA AIR" with tagline "The Future of Flying Is Already Here"</td>
+              <td class="value-cell">As stated</td>
+              <td class="basis-cell">Brand identity assumed for demonstration purposes</td>
+              <td class="risk-text">No operational risk — identity only</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">All files</td>
+            </tr>
+            <tr>
+              <td class="id-cell">AID-002</td>
+              <td class="assumption-text">AERA AIR is positioned as a premium digital-first carrier targeting domestic US + regional international</td>
+              <td class="value-cell">Premium digital-first</td>
+              <td class="basis-cell">Market positioning assumption based on gap analysis between legacy carriers and ultra-LCCs</td>
+              <td class="risk-text">Repositioning required if market research contradicts</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">01, 12, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">AID-003</td>
+              <td class="assumption-text">Target market segments: Business travelers, Digital-first travelers, Premium leisure travelers</td>
+              <td class="value-cell">Three segments</td>
+              <td class="basis-cell">Derived from hub location (DFW) and route mix</td>
+              <td class="risk-text">Revenue mix shifts significantly if segment mix differs</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">11, 12, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">AID-004</td>
+              <td class="assumption-text">Airline founded/operational in 2026 with no legacy systems or legacy technical debt</td>
+              <td class="value-cell">Greenfield 2026</td>
+              <td class="basis-cell">Assumption enables cloud-native, API-first architecture without migration complexity</td>
+              <td class="risk-text">If legacy systems exist, architecture cost and timeline increase significantly</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">TA, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">AID-005</td>
+              <td class="assumption-text">Primary hub: Dallas/Fort Worth (DFW). Secondary hubs: Miami (MIA), Denver (DEN), Cancun (CUN)</td>
+              <td class="value-cell">DFW primary</td>
+              <td class="basis-cell">DFW is the 3rd busiest US airport with significant domestic connectivity</td>
+              <td class="risk-text">Route economics change materially with different hub selection</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">All ops files</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 2 — FLEET ASSUMPTIONS
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s2">
+      <div class="section-header">
+        <span class="section-num">SECTION 02</span>
+        <h2 class="section-title">Fleet Assumptions</h2>
+        <span class="section-count">9 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">FLT-001</td>
+              <td class="assumption-text">Fleet size: 25 aircraft total</td>
+              <td class="value-cell">25 aircraft</td>
+              <td class="basis-cell">Consistent with ~8M pax/year at ~85% load factor and ~11hr daily utilization</td>
+              <td class="risk-text">Under-fleets peak demand if utilization assumptions are wrong</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08, 06, 12, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-002</td>
+              <td class="assumption-text">Fleet composition: 20 × Airbus A320neo + 5 × Airbus A321neo</td>
+              <td class="value-cell">20+5 split</td>
+              <td class="basis-cell">A320neo family is the dominant narrowbody; A321neo for higher-demand/longer routes (DFW-CUN, DFW-JFK)</td>
+              <td class="risk-text">Different fleet type changes all maintenance, crew type-rating, and cost assumptions</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">07, 08, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-003</td>
+              <td class="assumption-text">Aircraft tail numbers: N801AA–N820AA (A320neo), N821AA–N825AA (A321neo)</td>
+              <td class="value-cell">Specific tail numbers</td>
+              <td class="basis-cell">US FAA registration format, realistic for a US carrier</td>
+              <td class="risk-text">Cosmetic only — no operational impact</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">06, 07, 08</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-004</td>
+              <td class="assumption-text">A320neo seat configuration: 150 seats (12 Business / 138 Economy, 3-3 layout)</td>
+              <td class="value-cell">150 seats</td>
+              <td class="basis-cell">Standard single-class A320neo; business section assumed small for domestic focus</td>
+              <td class="risk-text">Revenue per flight changes if cabin configuration differs</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">01, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-005</td>
+              <td class="assumption-text">A321neo seat configuration: 180–182 seats</td>
+              <td class="value-cell">180 seats</td>
+              <td class="basis-cell">Standard A321neo domestic config; used on highest-demand routes</td>
+              <td class="risk-text">Revenue per flight changes if cabin configuration differs</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">01, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-006</td>
+              <td class="assumption-text">Average daily aircraft utilization: 11.2 hours per aircraft per day</td>
+              <td class="value-cell">11.2 block hours</td>
+              <td class="basis-cell">Industry benchmark for efficient narrowbody operations (Spirit: 13h, Delta: 10.5h)</td>
+              <td class="risk-text">Lower utilization means more aircraft needed; higher increases maintenance costs</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08, 12, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-007</td>
+              <td class="assumption-text">Fleet availability (airworthy): 97.1%</td>
+              <td class="value-cell">97.1%</td>
+              <td class="basis-cell">Industry benchmark range 95–99%; 97.1% consistent with young fleet (average age assumed &lt;3 years)</td>
+              <td class="risk-text">AOG events increase if actual availability is lower — cascading operations impact</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08, 06</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-008</td>
+              <td class="assumption-text">Aircraft age: All aircraft assumed to be new/recent (average &lt;3 years)</td>
+              <td class="value-cell">New fleet</td>
+              <td class="basis-cell">Consistent with a 2026 airline launch, likely sale-leaseback structure</td>
+              <td class="risk-text">Older aircraft increases maintenance cost per cycle by 15–40%</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-009</td>
+              <td class="assumption-text">Lease structure: All aircraft on operating leases (sale-leaseback)</td>
+              <td class="value-cell">Operating leases</td>
+              <td class="basis-cell">Most capital-efficient for startup airline; avoids large up-front capital commitment</td>
+              <td class="risk-text">Lease rate risk if interest rates rise significantly at renewal</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">BFA, 12</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 3 — PASSENGER & DEMAND
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s3">
+      <div class="section-header">
+        <span class="section-num">SECTION 03</span>
+        <h2 class="section-title">Passenger &amp; Demand Assumptions</h2>
+        <span class="section-count">9 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">PAX-001</td>
+              <td class="assumption-text">Annual passengers: 8 million</td>
+              <td class="value-cell">8,000,000 pax/yr</td>
+              <td class="basis-cell">Back-calculated: 25 aircraft × 11.2h utilization × ~82% load factor × ~14 routes × 365 days</td>
+              <td class="risk-text">Material revenue variance if demand is lower; operations under-resourced if higher</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">All files</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-002</td>
+              <td class="assumption-text">Average daily passengers airborne at any one time: ~2,847</td>
+              <td class="value-cell">2,847 pax</td>
+              <td class="basis-cell">Derived from ~21,900 pax/day total ÷ average 7.7 hours airborne per flight</td>
+              <td class="risk-text">OCC dashboard metric — low operational impact if slightly off</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">06, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-003</td>
+              <td class="assumption-text">Average load factor: 82.4%</td>
+              <td class="value-cell">82.4%</td>
+              <td class="basis-cell">Industry benchmark (Southwest ~83%, Spirit ~87%, Delta ~84%)</td>
+              <td class="risk-text">Each 1% point = ~$3.4M annual revenue at assumed RASM</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-004</td>
+              <td class="assumption-text">Target load factor: 84%</td>
+              <td class="value-cell">84%</td>
+              <td class="basis-cell">Slightly above current to drive revenue improvement</td>
+              <td class="risk-text">Unreachable target could indicate structural demand issue</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">12, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-005</td>
+              <td class="assumption-text">Average passengers per flight: ~144 (A320) / ~163 (A321)</td>
+              <td class="value-cell">Route-dependent</td>
+              <td class="basis-cell">Weighted average across fleet at 82.4% load factor</td>
+              <td class="risk-text">Drives revenue per departure and ground handling costs</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">06, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-006</td>
+              <td class="assumption-text">Loyalty program enrollment rate: 34% of passengers</td>
+              <td class="value-cell">34%</td>
+              <td class="basis-cell">Industry range 25–45%; premium positioning supports higher enrollment</td>
+              <td class="risk-text">Lower enrollment reduces lifetime value capture and direct booking rate</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">11, 02</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-007</td>
+              <td class="assumption-text">AERA Rewards tier distribution: Blue 82.3%, Silver 11.4%, Gold 4.8%, Platinum 1.2%, Diamond 0.3%</td>
+              <td class="value-cell">As listed</td>
+              <td class="basis-cell">Typical airline loyalty pyramid; top tiers represent majority of revenue</td>
+              <td class="risk-text">If VIP concentration is lower, LTV projections are overstated</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">11, 02</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-008</td>
+              <td class="assumption-text">Net Promoter Score: 71</td>
+              <td class="value-cell">NPS 71</td>
+              <td class="basis-cell">Premium positioning target; Delta ~45, Southwest ~62, Alaska ~65 (estimated)</td>
+              <td class="risk-text">NPS below 50 signals brand/experience issues requiring investment</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">12, 11</td>
+            </tr>
+            <tr>
+              <td class="id-cell">PAX-009</td>
+              <td class="assumption-text">Average CSAT score: 4.4/5</td>
+              <td class="value-cell">4.4 / 5.0</td>
+              <td class="basis-cell">Consistent with NPS of 71; premium product expectation</td>
+              <td class="risk-text">Declining CSAT precedes churn; each 0.1 point drop correlated with ~2% revenue risk</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">11, 12</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 4 — FINANCIAL ASSUMPTIONS
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s4">
+      <div class="section-header">
+        <span class="section-num">SECTION 04</span>
+        <h2 class="section-title">Financial Assumptions</h2>
+        <span class="section-count">10 assumptions</span>
+      </div>
+
+      <div class="flag-callout">
+        <span class="flag-icon">&#9888;</span>
+        <span><strong>Reconciliation Required:</strong> FIN-001 (annual revenue run rate of $344M) does not arithmetically reconcile with stated passenger volume of 8M pax/year and the per-passenger economics in FIN-006. This figure likely represents a partial-year or sub-network demonstration value. Full route-level P&amp;L reconciliation is required before this document is used for investment or planning purposes. See Validation Register, row FIN-001.</span>
+      </div>
+
+      <div class="table-wrap" style="margin-top:16px">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">FIN-001</td>
+              <td class="assumption-text">Annual revenue run rate: $344M <em>(see reconciliation flag above)</em></td>
+              <td class="value-cell">$344,000,000</td>
+              <td class="basis-cell">Stated across Executive Command and Revenue Management files. Does not directly reconcile with 8M pax × per-pax economics — likely a partial-network or demo figure. FLAG FOR REBUILD.</td>
+              <td class="risk-text">Revenue model needs full rebuild with real route-level economics before use in planning</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">12, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-002</td>
+              <td class="assumption-text">Revenue per Available Seat Mile (RASM): $0.138</td>
+              <td class="value-cell">$0.138 / ASM</td>
+              <td class="basis-cell">Spirit: ~$0.117, Southwest: ~$0.145, Delta domestic: ~$0.175. Premium LCC target of $0.138 is plausible</td>
+              <td class="risk-text">Each $0.001 change in RASM = ~$30M annual revenue (at 30B ASM scale)</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-003</td>
+              <td class="assumption-text">Cost per Available Seat Mile (CASM): $0.121</td>
+              <td class="value-cell">$0.121 / ASM</td>
+              <td class="basis-cell">Spirit: ~$0.088 (ultra-low cost), Southwest: ~$0.128, Delta: ~$0.145. $0.121 is reasonable for efficient narrowbody operations</td>
+              <td class="risk-text">Every $0.001 increase in CASM = ~$30M annual cost increase</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-004</td>
+              <td class="assumption-text">EBITDA margin: 18.3%</td>
+              <td class="value-cell">18.3%</td>
+              <td class="basis-cell">Derived from RASM-CASM spread; industry range for efficient carriers is 12–22%</td>
+              <td class="risk-text">Margin compression below 10% signals structural cost issue</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-005</td>
+              <td class="assumption-text">Revenue on a sample day: $1,247,890</td>
+              <td class="value-cell">$1,247,890</td>
+              <td class="basis-cell">$344M annual ÷ 365 days ≈ $942K/day; the $1.25M figure represents an above-average day with high ancillary capture</td>
+              <td class="risk-text">Simulation value only — daily variance of ±30% is normal in airline operations</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">06, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-006</td>
+              <td class="assumption-text">Ancillary revenue per passenger: $58.20</td>
+              <td class="value-cell">$58.20 / pax</td>
+              <td class="basis-cell">Industry leaders: Ryanair ~$25, Spirit ~$71, Frontier ~$68. $58.20 is realistic for a digital-first carrier with strong upsell engine</td>
+              <td class="risk-text">Ancillary shortfall of $10/pax = $80M annual revenue gap</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-007</td>
+              <td class="assumption-text">Ancillary revenue mix: Baggage 37.6%, Upgrades 35.8%, Insurance 9.8%, Priority 7.9%, Lounge 4.8%, Other 4.0%</td>
+              <td class="value-cell">As listed</td>
+              <td class="basis-cell">Modeled on Spirit/Frontier ancillary mix adjusted for premium positioning (higher upgrade share)</td>
+              <td class="risk-text">Different mix changes product investment priorities</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-008</td>
+              <td class="assumption-text">Fuel cost assumption embedded in CASM at ~35% of total CASM</td>
+              <td class="value-cell">~$0.042 / ASM</td>
+              <td class="basis-cell">Jet-A at ~$2.80/gallon (2026 est.); A320neo burns ~5.5 kg/km; fuel hedging at 40%</td>
+              <td class="risk-text">Unhedged fuel spike of +20% adds ~$12M annual cost (at assumed scale)</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">BFA, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-009</td>
+              <td class="assumption-text">Annual cloud infrastructure cost: $1.49M</td>
+              <td class="value-cell">$1,488,000 / yr</td>
+              <td class="basis-cell">Modeled on AWS pricing for EKS, Aurora, MSK, Snowflake at projected scale</td>
+              <td class="risk-text">Actual costs vary ±40% based on traffic patterns and optimization effort</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FIN-010</td>
+              <td class="assumption-text">Cloud cost as percentage of revenue: 0.52%</td>
+              <td class="value-cell">0.52%</td>
+              <td class="basis-cell">Industry benchmark 0.4–0.8% for digital-native travel companies</td>
+              <td class="risk-text">If revenue is lower than modeled, this ratio increases</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TS</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 5 — OPERATIONAL ASSUMPTIONS
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s5">
+      <div class="section-header">
+        <span class="section-num">SECTION 05</span>
+        <h2 class="section-title">Operational Assumptions</h2>
+        <span class="section-count">9 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">OPS-001</td>
+              <td class="assumption-text">On-Time Performance (OTP): 77.8% current, target 85%</td>
+              <td class="value-cell">77.8% / 85%</td>
+              <td class="basis-cell">May 2026 modeled as below-target due to DFW convective weather season</td>
+              <td class="risk-text">Airlines regularly trade between 75–92% OTP; DFW is notoriously weather-affected</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">06, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-002</td>
+              <td class="assumption-text">Number of active flights at any one time: 18</td>
+              <td class="value-cell">18 in-flight</td>
+              <td class="basis-cell">25 aircraft × 97.1% availability = 24.3 available; minus ground/maintenance time = ~18 simultaneously airborne</td>
+              <td class="risk-text">Realistic for mid-day peak; off-peak would be lower</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">06, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-003</td>
+              <td class="assumption-text">Route network: 14 routes</td>
+              <td class="value-cell">14 routes</td>
+              <td class="basis-cell">DFW hub-and-spoke with 10 destinations; MIA-DEN and MIA-CUN cross-hubs</td>
+              <td class="risk-text">Route economics not fully modeled per route — aggregate only</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">10, 09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-004</td>
+              <td class="assumption-text">Average aircraft turn time: 45 minutes (A320), 50 minutes (A321)</td>
+              <td class="value-cell">45 / 50 min</td>
+              <td class="basis-cell">Southwest averages 45 min; AERA target with digital check-in and biometric boarding</td>
+              <td class="risk-text">Each 10-min turn time increase = ~0.5 fewer rotations/day per aircraft</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">05, 06</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-005</td>
+              <td class="assumption-text">IROPS frequency: ~3 delays + 1 diversion on any given day</td>
+              <td class="value-cell">~4 events/day</td>
+              <td class="basis-cell">Based on 77.8% OTP across 18 active flights = ~4 non-on-time events/day</td>
+              <td class="risk-text">Higher IROPS frequency drives up compensation costs and customer satisfaction risk</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">06, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-006</td>
+              <td class="assumption-text">Passenger disruption recovery cost per event: average $284</td>
+              <td class="value-cell">$284 / event</td>
+              <td class="basis-cell">Modeled on DOT compensation requirements + industry average compensation (hotel/rebooking/voucher)</td>
+              <td class="risk-text">If IROPS rate is higher, total recovery cost scales linearly</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">06, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-007</td>
+              <td class="assumption-text">Biometric check-in available at DFW and MIA from launch</td>
+              <td class="value-cell">Available at 2 hubs</td>
+              <td class="basis-cell">Assumes airport authority agreements and biometric vendor (Vision-Box) integration complete</td>
+              <td class="risk-text">If biometric partnerships delayed, airport experience falls back to traditional check-in</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">05</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-008</td>
+              <td class="assumption-text">Average security wait time at DFW Terminal E: 8–22 minutes depending on lane</td>
+              <td class="value-cell">8–22 min</td>
+              <td class="basis-cell">TSA public data for DFW; varies significantly by time of day</td>
+              <td class="risk-text">Passenger journey timing assumptions break if wait times are materially different</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">05</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-009</td>
+              <td class="assumption-text">Baggage tracking: real-time RFID throughout DFW and MIA</td>
+              <td class="value-cell">Real-time RFID</td>
+              <td class="basis-cell">Assumes IATA Resolution 753 compliance and RFID tag deployment at key airports</td>
+              <td class="risk-text">Without RFID, baggage tracking degrades to milestone-only (check-in, loaded, carousel)</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">05</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 6 — CREW & COMPLIANCE
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s6">
+      <div class="section-header">
+        <span class="section-num">SECTION 06</span>
+        <h2 class="section-title">Crew &amp; Compliance Assumptions</h2>
+        <span class="section-count">7 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">CRW-001</td>
+              <td class="assumption-text">Total crew headcount: 187 (pilots + flight attendants)</td>
+              <td class="value-cell">187 crew</td>
+              <td class="basis-cell">Ratio: ~6–8 crew per aircraft for narrowbody operations (25 × 7.5 avg = 187)</td>
+              <td class="risk-text">Under-staffing triggers FAR 117 violations; over-staffing increases CASM</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-002</td>
+              <td class="assumption-text">Crew composition: ~72 pilots (36 Captains, 36 FOs) + 115 flight attendants</td>
+              <td class="value-cell">72 + 115</td>
+              <td class="basis-cell">FAA requires min 2 pilots + 3 FAs for A320 (150 seats); reserve ratio ~25%</td>
+              <td class="risk-text">Exact numbers depend on scheduling efficiency and part-time/full-time mix</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-003</td>
+              <td class="assumption-text">All crew operations comply with FAR Part 117 (pilot rest rules)</td>
+              <td class="value-cell">100% compliance</td>
+              <td class="basis-cell">Non-negotiable regulatory requirement; 100% compliance assumed</td>
+              <td class="risk-text">Any violation = grounding risk + FAA enforcement action</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-004</td>
+              <td class="assumption-text">Average pilot cost per block hour: $340</td>
+              <td class="value-cell">$340 / block hr</td>
+              <td class="basis-cell">Industry range $280–$450 depending on seniority/contract; $340 is mid-market</td>
+              <td class="risk-text">If pilot shortage worsens, cost per block hour could increase 20–40%</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">BFA, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-005</td>
+              <td class="assumption-text">Fatigue Risk Management System (FRMS) implemented and active</td>
+              <td class="value-cell">Active FRMS</td>
+              <td class="basis-cell">FAA FRMS Advisory Circular AC 117-3 guidance followed</td>
+              <td class="risk-text">Without active FRMS, fatigue-related incidents increase; regulatory exposure</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-006</td>
+              <td class="assumption-text">Hotel and ground transport costs for crew layovers: $8,420/month sample</td>
+              <td class="value-cell">~$8,420 / mo</td>
+              <td class="basis-cell">3 active layover locations × avg 4 crew/night × $140/room average</td>
+              <td class="risk-text">Scales with network expansion; international routes significantly increase hotel costs</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-007</td>
+              <td class="assumption-text">Training completion rate: 98%</td>
+              <td class="value-cell">98%</td>
+              <td class="basis-cell">Industry benchmark; assumes strong LMS and training scheduling</td>
+              <td class="risk-text">Below 95% creates airworthiness compliance risk for specific route authorities</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 7 — MAINTENANCE & ENGINEERING
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s7">
+      <div class="section-header">
+        <span class="section-num">SECTION 07</span>
+        <h2 class="section-title">Maintenance &amp; Engineering Assumptions</h2>
+        <span class="section-count">7 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">MNT-001</td>
+              <td class="assumption-text">Maintenance cost per cycle: $284</td>
+              <td class="value-cell">$284 / cycle</td>
+              <td class="basis-cell">Industry range $220–$380/cycle; $284 consistent with young A320neo fleet</td>
+              <td class="risk-text">Older aircraft or higher-utilization operations increase this 15–30%</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MNT-002</td>
+              <td class="assumption-text">EASA/FAA Part 145 maintenance certification assumed granted</td>
+              <td class="value-cell">Certified</td>
+              <td class="basis-cell">Regulatory requirement for commercial operations; assumed in place at launch</td>
+              <td class="risk-text">Without certification, airline cannot legally operate</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MNT-003</td>
+              <td class="assumption-text">Predictive maintenance AI confidence levels: 68–94%</td>
+              <td class="value-cell">68–94% range</td>
+              <td class="basis-cell">Early-stage ML models; confidence improves with more operational data over time</td>
+              <td class="risk-text">Lower confidence = more false positives (unnecessary maintenance) or false negatives (missed faults)</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">08</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MNT-004</td>
+              <td class="assumption-text">C-Check interval: approximately every 18–24 months</td>
+              <td class="value-cell">~20 months</td>
+              <td class="basis-cell">A320neo maintenance manual guidance; actual interval determined by flight cycles and hours</td>
+              <td class="risk-text">Shorter intervals increase costs; longer intervals require AD-by-AD justification</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">08</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MNT-005</td>
+              <td class="assumption-text">MRO partner: ST Aerospace / Lufthansa Technik (assumed for heavy maintenance)</td>
+              <td class="value-cell">External MRO</td>
+              <td class="basis-cell">Consistent with airline outsourcing heavy maintenance; DFW has strong MRO ecosystem</td>
+              <td class="risk-text">In-house C-Check capability would require $50M+ hangar investment</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">08, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MNT-006</td>
+              <td class="assumption-text">Parts inventory on hand: $4.2M</td>
+              <td class="value-cell">$4,200,000</td>
+              <td class="basis-cell">Estimated for 25 aircraft based on critical spares list (approx. 10% of annual maintenance budget)</td>
+              <td class="risk-text">Under-stocking AOG parts increases aircraft-on-ground time and recovery costs</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">08</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MNT-007</td>
+              <td class="assumption-text">Engine type: CFM LEAP-1A (A320neo/A321neo)</td>
+              <td class="value-cell">LEAP-1A</td>
+              <td class="basis-cell">Standard engine for A320neo family; alternative is Pratt &amp; Whitney GTF</td>
+              <td class="risk-text">Engine type affects fuel burn, maintenance program, and MRO partner selection</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">08</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 8 — REVENUE MANAGEMENT
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s8">
+      <div class="section-header">
+        <span class="section-num">SECTION 08</span>
+        <h2 class="section-title">Revenue Management Assumptions</h2>
+        <span class="section-count">7 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">REV-001</td>
+              <td class="assumption-text">Number of fare classes per flight: 11 (J, C, D, Y, B, M, K, H, Q, V, L)</td>
+              <td class="value-cell">11 fare classes</td>
+              <td class="basis-cell">Industry standard for hybrid carrier; LCCs use fewer, network carriers use more</td>
+              <td class="risk-text">More complexity = more optimization opportunity but also more management overhead</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REV-002</td>
+              <td class="assumption-text">AI pricing engine makes ~4,847 price changes per day</td>
+              <td class="value-cell">4,847 changes/day</td>
+              <td class="basis-cell">Modeled on Spirit/Frontier digital pricing cadence; real-time competitor tracking</td>
+              <td class="risk-text">Higher frequency requires faster compute; lower frequency means missed revenue opportunities</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REV-003</td>
+              <td class="assumption-text">Demand forecast accuracy implied: ~85%</td>
+              <td class="value-cell">~85%</td>
+              <td class="basis-cell">Industry benchmark for modern ML-based forecasting vs traditional regression models</td>
+              <td class="risk-text">Poor forecasting accuracy leads to systematic over/under-pricing</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REV-004</td>
+              <td class="assumption-text">Competitor monitoring covers: Spirit, Southwest, United, Delta, American</td>
+              <td class="value-cell">5 competitors</td>
+              <td class="basis-cell">Key DFW competitors; actual competitive set varies by route</td>
+              <td class="risk-text">Missing a key competitor (e.g. Frontier on specific routes) leaves pricing gap</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REV-005</td>
+              <td class="assumption-text">Break-even load factor implied: ~68%</td>
+              <td class="value-cell">~68% LF</td>
+              <td class="basis-cell">Derived from CASM $0.121 ÷ yield $0.178 ≈ 68% LF needed to break even</td>
+              <td class="risk-text">Above-average industry break-even; efficient operations assumption</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REV-006</td>
+              <td class="assumption-text">Cargo revenue: 8% of total revenue</td>
+              <td class="value-cell">8% of revenue</td>
+              <td class="basis-cell">Narrowbody belly cargo; typical for A320neo operations on routes like DFW-MIA</td>
+              <td class="risk-text">A321neo belly capacity on longer routes supports higher cargo share</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REV-007</td>
+              <td class="assumption-text">Corporate revenue: 5% of total revenue</td>
+              <td class="value-cell">5% of revenue</td>
+              <td class="basis-cell">Early-stage corporate program; industry leaders reach 15–25% corporate share</td>
+              <td class="risk-text">Growing corporate program requires dedicated sales infrastructure</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 9 — TECHNOLOGY & ARCHITECTURE
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s9">
+      <div class="section-header">
+        <span class="section-num">SECTION 09</span>
+        <h2 class="section-title">Technology &amp; Architecture Assumptions</h2>
+        <span class="section-count">10 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">TEC-001</td>
+              <td class="assumption-text">All platform components are cloud-native on AWS from Day 1</td>
+              <td class="value-cell">AWS greenfield</td>
+              <td class="basis-cell">Enables fastest time-to-market; avoids data center capital expenditure</td>
+              <td class="risk-text">AWS outages affect all systems simultaneously; multi-region mitigates but does not eliminate</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TA, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-002</td>
+              <td class="assumption-text">Microservices architecture from launch (not monolith-first)</td>
+              <td class="value-cell">Microservices</td>
+              <td class="basis-cell">Enables team autonomy and independent scaling; assumes sufficient engineering maturity</td>
+              <td class="risk-text">Premature microservices add complexity; requires strong platform engineering capability</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">TA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-003</td>
+              <td class="assumption-text">Apache Kafka (MSK) as enterprise event bus from Day 1</td>
+              <td class="value-cell">Kafka / MSK</td>
+              <td class="basis-cell">Enables real-time data propagation across all domains</td>
+              <td class="risk-text">Kafka operational complexity requires dedicated platform engineering expertise</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TA, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-004</td>
+              <td class="assumption-text">API uptime SLO for booking API: 99.97%</td>
+              <td class="value-cell">99.97% uptime</td>
+              <td class="basis-cell">~2.6 hours downtime/year; requires active-passive multi-AZ deployment minimum</td>
+              <td class="risk-text">Each hour of booking API downtime = ~$52K lost revenue (at $1.25M/day rate)</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">TA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-005</td>
+              <td class="assumption-text">AERA AI powered by Claude 3.5 Sonnet as primary LLM</td>
+              <td class="value-cell">Claude 3.5 Sonnet</td>
+              <td class="basis-cell">Best reasoning + safety characteristics for customer-facing airline assistant use cases</td>
+              <td class="risk-text">API cost scales with usage; at 8M pax/year, LLM costs could be significant</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TS, 04</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-006</td>
+              <td class="assumption-text">Mobile app built in React Native (cross-platform) not native Swift/Kotlin</td>
+              <td class="value-cell">React Native</td>
+              <td class="basis-cell">Faster development, code sharing with web; trade-off is some performance overhead</td>
+              <td class="risk-text">For complex animations (e.g. boarding pass) native may be preferred; mitigable with Reanimated</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">TS, 03</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-007</td>
+              <td class="assumption-text">Developer team size: implied 40–60 engineers across all domains</td>
+              <td class="value-cell">~50 engineers</td>
+              <td class="basis-cell">Estimated from team structure in BFA: 7 domains × ~6–8 engineers per team</td>
+              <td class="risk-text">Smaller team means longer delivery timelines; larger team adds coordination cost</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-008</td>
+              <td class="assumption-text">Payment processing via Stripe + Adyen (dual-processor)</td>
+              <td class="value-cell">Stripe + Adyen</td>
+              <td class="basis-cell">Dual processor for redundancy and geographic coverage; PCI DSS Level 1 compliance assumed</td>
+              <td class="risk-text">Single processor creates payment outage risk during processor incidents</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TA, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-009</td>
+              <td class="assumption-text">Auth0 used for all identity management including crew and operations users</td>
+              <td class="value-cell">Auth0</td>
+              <td class="basis-cell">Simplifies SSO across all platforms; one identity provider for all personas</td>
+              <td class="risk-text">Auth0 outage affects all logins; mitigated with fallback session tokens</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">TA, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-010</td>
+              <td class="assumption-text">Real-time flight tracking uses simulated data (no live ADS-B feed in prototype)</td>
+              <td class="value-cell">Simulated</td>
+              <td class="basis-cell">Platform demonstration; production would integrate with FlightAware/Flightradar24 or FAA SWIM</td>
+              <td class="risk-text">Live integration required before operational deployment</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">06, 13</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 10 — MARKET & COMPETITIVE
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s10">
+      <div class="section-header">
+        <span class="section-num">SECTION 10</span>
+        <h2 class="section-title">Market &amp; Competitive Assumptions</h2>
+        <span class="section-count">7 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">MKT-001</td>
+              <td class="assumption-text">Total addressable market at DFW hub: ~100M passengers/year</td>
+              <td class="value-cell">~100M pax/yr</td>
+              <td class="basis-cell">DFW handles ~75M passengers/year (2025); catchment area supports additional demand</td>
+              <td class="risk-text">Market growth assumptions affect network expansion projections</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">10, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-002</td>
+              <td class="assumption-text">AERA market share at DFW: ~8% (8M of ~100M)</td>
+              <td class="value-cell">8% market share</td>
+              <td class="basis-cell">Plausible for a new entrant with strong digital product after 2–3 years of operations</td>
+              <td class="risk-text">Market share could be lower if incumbents respond aggressively on price</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">10, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-003</td>
+              <td class="assumption-text">Primary competitors: American Airlines, Southwest, Spirit, Frontier, United at DFW</td>
+              <td class="value-cell">5 competitors</td>
+              <td class="basis-cell">AA has ~85% of DFW slots; competition is highly asymmetric</td>
+              <td class="risk-text">AA slot dominance at DFW is a structural barrier; AERA likely concentrates on underserved routes</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09, 10</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-004</td>
+              <td class="assumption-text">DFW-CUN route profitability (24.3% margin) is highest in network</td>
+              <td class="value-cell">24.3% margin</td>
+              <td class="basis-cell">Leisure + premium mix + limited competition; consistent with industry Cancun route economics</td>
+              <td class="risk-text">Competition entry (Viva Aerobus, Aeromexico expansion) could erode this margin</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">09</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-005</td>
+              <td class="assumption-text">Digital-first booking channel mix: Web 42%, App 38%, OTA 15%, Agent 5%</td>
+              <td class="value-cell">As shown</td>
+              <td class="basis-cell">Premium digital positioning supports higher direct booking vs industry avg (30–35% direct)</td>
+              <td class="risk-text">Higher OTA share increases distribution cost by ~$8–12/ticket</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">01, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-006</td>
+              <td class="assumption-text">Customer acquisition cost (CAC) not explicitly modeled</td>
+              <td class="value-cell">Not modeled</td>
+              <td class="basis-cell">Significant gap in the platform financial model; CAC for airline passengers can range $15–150 depending on channel</td>
+              <td class="risk-text">Without CAC model, CLV calculations are incomplete and marketing ROI cannot be validated</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">11, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-007</td>
+              <td class="assumption-text">International routes (DFW-LHR) planned for 2027</td>
+              <td class="value-cell">2027 plan</td>
+              <td class="basis-cell">Requires DOT foreign carrier permit, bilateral agreements, ETOPS certification, slot acquisition at LHR</td>
+              <td class="risk-text">LHR slot acquisition alone could take 2–5 years; timeline may be significantly optimistic</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 11 — REGULATORY & COMPLIANCE
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s11">
+      <div class="section-header">
+        <span class="section-num">SECTION 11</span>
+        <h2 class="section-title">Regulatory &amp; Compliance Assumptions</h2>
+        <span class="section-count">6 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">REG-001</td>
+              <td class="assumption-text">FAA Air Carrier Operating Certificate (Part 121) assumed granted</td>
+              <td class="value-cell">Granted</td>
+              <td class="basis-cell">Required for commercial passenger operations; takes 12–18 months minimum to obtain</td>
+              <td class="risk-text">Without certificate, no commercial operations are possible</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">All ops files</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-002</td>
+              <td class="assumption-text">All crew hold valid ATP certificates and applicable type ratings</td>
+              <td class="value-cell">Valid certs</td>
+              <td class="basis-cell">Required by regulation; tracked in crew management system</td>
+              <td class="risk-text">Lapsed certifications ground individual crew members; fleet-wide issue is catastrophic</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">07</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-003</td>
+              <td class="assumption-text">GDPR and CCPA compliance for passenger data</td>
+              <td class="value-cell">Compliant</td>
+              <td class="basis-cell">EU passengers on international routes require GDPR compliance; CCPA for California residents</td>
+              <td class="risk-text">Non-compliance fines up to 4% of global annual revenue (GDPR)</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">TA, BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-004</td>
+              <td class="assumption-text">PCI DSS Level 1 compliance for payment processing</td>
+              <td class="value-cell">Level 1</td>
+              <td class="basis-cell">Required for &gt;6M card transactions/year; annual audit required</td>
+              <td class="risk-text">Breach could result in card network fines, remediation costs, and reputational damage</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">TA, TS</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-005</td>
+              <td class="assumption-text">DOT consumer protection rules (14 CFR 250, 259) compliance</td>
+              <td class="value-cell">Compliant</td>
+              <td class="basis-cell">Refund within 7 days, tarmac delay rules, denied boarding compensation</td>
+              <td class="risk-text">DOT enforcement actions average $300K–$2M per violation investigation</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">BFA</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-006</td>
+              <td class="assumption-text">Airport operating agreements at DFW, MIA, DEN, CUN assumed in place</td>
+              <td class="value-cell">All 4 hubs</td>
+              <td class="basis-cell">Gate leases, handling agreements, slot rights — assumed secured through negotiation</td>
+              <td class="risk-text">Without gate access at a hub, that market is inaccessible</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">05, 10</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 12 — SIMULATION & DEMONSTRATION
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s12">
+      <div class="section-header">
+        <span class="section-num">SECTION 12</span>
+        <h2 class="section-title">Simulation &amp; Demonstration Assumptions</h2>
+        <span class="section-count">7 assumptions</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Assumption</th>
+              <th>Value Used</th>
+              <th>Basis / Rationale</th>
+              <th>Risk if Wrong</th>
+              <th>Risk Level</th>
+              <th>Source File(s)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">SIM-001</td>
+              <td class="assumption-text">All data displayed across 16 platform files is simulated, not live</td>
+              <td class="value-cell">Simulated data</td>
+              <td class="basis-cell">Platform is a demonstration/prototype; production would connect to live systems</td>
+              <td class="risk-text">All metrics, flight data, passenger names, and financial figures are illustrative only</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">All files</td>
+            </tr>
+            <tr>
+              <td class="id-cell">SIM-002</td>
+              <td class="assumption-text">AI responses (AERA AI, OCC Copilot, Executive AI) are scripted/keyword-matched</td>
+              <td class="value-cell">Scripted JS</td>
+              <td class="basis-cell">Uses JavaScript keyword matching + pre-written responses; not a live LLM connection</td>
+              <td class="risk-text">Production requires live API integration with Claude/OpenAI; latency and cost implications</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">04, 06, 12</td>
+            </tr>
+            <tr>
+              <td class="id-cell">SIM-003</td>
+              <td class="assumption-text">Flight map aircraft positions are CSS-animated, not ADS-B live</td>
+              <td class="value-cell">CSS animated</td>
+              <td class="basis-cell">Real-time ADS-B would require FlightAware/Flightradar24 API or FAA SWIM integration</td>
+              <td class="risk-text">Visual only; no navigation or operational decision can be based on simulated positions</td>
+              <td><span class="badge badge-high">HIGH</span></td>
+              <td class="sources-cell">06, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">SIM-004</td>
+              <td class="assumption-text">Passenger names (Alex Johnson, etc.) are fictional</td>
+              <td class="value-cell">Fictional PII</td>
+              <td class="basis-cell">GDPR-compliant demonstration data; no real personally identifiable information used</td>
+              <td class="risk-text">N/A — demonstration only</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">02, 04, 11</td>
+            </tr>
+            <tr>
+              <td class="id-cell">SIM-005</td>
+              <td class="assumption-text">Financial figures update via JavaScript intervals (not live database)</td>
+              <td class="value-cell">JS intervals</td>
+              <td class="basis-cell">Simulates real-time data refresh; production requires WebSocket + live data pipeline</td>
+              <td class="risk-text">Refresh intervals (5–10 seconds) may not match actual business transaction frequency</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">06, 12, 13</td>
+            </tr>
+            <tr>
+              <td class="id-cell">SIM-006</td>
+              <td class="assumption-text">All 16 HTML files are self-contained single-page applications</td>
+              <td class="value-cell">Single HTML files</td>
+              <td class="basis-cell">Enables easy demonstration without backend infrastructure</td>
+              <td class="risk-text">Production architecture would split each into proper frontend + API backend</td>
+              <td><span class="badge badge-medium">MEDIUM</span></td>
+              <td class="sources-cell">All files</td>
+            </tr>
+            <tr>
+              <td class="id-cell">SIM-007</td>
+              <td class="assumption-text">Cross-platform navigation assumes all 16 files are in the same directory</td>
+              <td class="value-cell">Same directory</td>
+              <td class="basis-cell">Relative links between files require co-location</td>
+              <td class="risk-text">If files are hosted on different domains/paths, inter-file navigation breaks</td>
+              <td><span class="badge badge-low">LOW</span></td>
+              <td class="sources-cell">All files</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 13 — RISK SUMMARY
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s13">
+      <div class="section-header">
+        <span class="section-num">SECTION 13</span>
+        <h2 class="section-title">Assumption Risk Summary</h2>
+      </div>
+
+      <div class="risk-summary-grid">
+        <!-- Bar chart card -->
+        <div class="risk-card">
+          <h4>Distribution by Risk Level</h4>
+          <div class="risk-bar-row">
+            <span class="risk-bar-label" style="color:#BE123C">HIGH</span>
+            <div class="risk-bar-track">
+              <div class="risk-bar-fill high" id="bar-high" style="width:0%">—</div>
+            </div>
+            <span class="risk-bar-count" id="cnt-high" style="color:#BE123C">—</span>
+          </div>
+          <div class="risk-bar-row">
+            <span class="risk-bar-label" style="color:#92400E">MEDIUM</span>
+            <div class="risk-bar-track">
+              <div class="risk-bar-fill medium" id="bar-med" style="width:0%">—</div>
+            </div>
+            <span class="risk-bar-count" id="cnt-med" style="color:#B45309">—</span>
+          </div>
+          <div class="risk-bar-row">
+            <span class="risk-bar-label" style="color:#166534">LOW</span>
+            <div class="risk-bar-track">
+              <div class="risk-bar-fill low" id="bar-low" style="width:0%">—</div>
+            </div>
+            <span class="risk-bar-count" id="cnt-low" style="color:#166534">—</span>
+          </div>
+
+          <div style="margin-top:24px">
+            <table style="font-size:12.5px">
+              <thead>
+                <tr>
+                  <th>Risk Level</th>
+                  <th>Count</th>
+                  <th>Key Themes</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="badge badge-high">HIGH</span></td>
+                  <td id="s13-high" class="value-cell">—</td>
+                  <td class="basis-cell">Revenue model, regulatory approvals, fleet economics, live data integration</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-medium">MEDIUM</span></td>
+                  <td id="s13-med" class="value-cell">—</td>
+                  <td class="basis-cell">Competitive response, technology choices, market share, crew costs</td>
+                </tr>
+                <tr>
+                  <td><span class="badge badge-low">LOW</span></td>
+                  <td id="s13-low" class="value-cell">—</td>
+                  <td class="basis-cell">Cosmetic/identity, simulation values, demonstration data</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Donut chart card -->
+        <div class="risk-card">
+          <h4>Risk Composition (Donut Chart)</h4>
+          <div class="donut-wrap">
+            <svg id="donut-chart" width="200" height="200" viewBox="0 0 200 200">
+              <circle cx="100" cy="100" r="70" fill="none" stroke="#E2E8F0" stroke-width="30"/>
+              <!-- segments drawn by JS -->
+              <g id="donut-segments"></g>
+              <text x="100" y="96" text-anchor="middle" font-family="Inter" font-size="12" fill="#64748B">Total</text>
+              <text id="donut-total-text" x="100" y="113" text-anchor="middle" font-family="JetBrains Mono" font-size="20" font-weight="800" fill="#0F172A">—</text>
+            </svg>
+            <div class="donut-legend">
+              <div class="legend-item"><span class="legend-dot" style="background:#EF4444"></span>HIGH</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#F59E0B"></span>MEDIUM</div>
+              <div class="legend-item"><span class="legend-dot" style="background:#22C55E"></span>LOW</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 5 Highest-Risk Assumptions -->
+      <h3 style="font-size:14px; font-weight:700; color:var(--primary); margin-bottom:16px; text-transform:uppercase; letter-spacing:0.06em;">Top 5 Highest-Risk Assumptions</h3>
+      <div class="top-risks">
+        <div class="top-risk-item">
+          <div class="top-risk-num">1</div>
+          <div class="top-risk-body">
+            <div class="top-risk-id">FIN-001 — Financial</div>
+            <div class="top-risk-title">Revenue model internal consistency</div>
+            <div class="top-risk-desc">The stated $344M annual revenue figure does not arithmetically reconcile with 8M passengers × per-pax economics. All downstream financial projections and investment cases are based on an unvalidated revenue model. This is the single most critical assumption to resolve before the platform is used for any planning or investment purpose.</div>
+          </div>
+        </div>
+        <div class="top-risk-item">
+          <div class="top-risk-num">2</div>
+          <div class="top-risk-body">
+            <div class="top-risk-id">MKT-003 — Market</div>
+            <div class="top-risk-title">American Airlines slot dominance at DFW constrains growth</div>
+            <div class="top-risk-desc">AA controls ~85% of DFW slots. AERA's ability to reach 8M pax/year at DFW depends on accessing underserved routes and gates that AA has not prioritized. This structural barrier is not explicitly addressed in the network planning assumptions.</div>
+          </div>
+        </div>
+        <div class="top-risk-item">
+          <div class="top-risk-num">3</div>
+          <div class="top-risk-body">
+            <div class="top-risk-id">REG-001 — Regulatory</div>
+            <div class="top-risk-title">FAA Part 121 Operating Certificate — timeline and status</div>
+            <div class="top-risk-desc">Obtaining an FAA Air Carrier Operating Certificate takes a minimum of 12–18 months and requires demonstrating financial fitness, managerial competence, and operational readiness. The entire platform assumes this has been granted. The certificate process status is unknown and must be validated immediately.</div>
+          </div>
+        </div>
+        <div class="top-risk-item">
+          <div class="top-risk-num">4</div>
+          <div class="top-risk-body">
+            <div class="top-risk-id">TEC-002 — Technology</div>
+            <div class="top-risk-title">Microservices from Day 1 requires significant engineering maturity</div>
+            <div class="top-risk-desc">The platform assumes a full microservices architecture from launch across 7+ domains. This requires a strong platform engineering capability (service mesh, distributed tracing, API gateway, centralized logging). Most startups that attempt this prematurely incur 30–60% timeline overruns. A modular monolith approach should be evaluated as an alternative.</div>
+          </div>
+        </div>
+        <div class="top-risk-item">
+          <div class="top-risk-num">5</div>
+          <div class="top-risk-body">
+            <div class="top-risk-id">MKT-006 — Market</div>
+            <div class="top-risk-title">Customer acquisition cost (CAC) not modeled — significant gap</div>
+            <div class="top-risk-desc">No CAC assumption exists anywhere in the 16-file platform. For an airline starting from zero brand recognition, CAC can range from $15 (organic/referral) to $150+ (paid search/OTA). Without this, the Customer 360 lifetime value calculations are directionally unreliable and the marketing budget cannot be sized.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════════════════════════════════════
+         SECTION 14 — VALIDATION REQUIRED
+    ═══════════════════════════════════════════════════════════ -->
+    <section class="section" id="s14">
+      <div class="section-header">
+        <span class="section-num">SECTION 14</span>
+        <h2 class="section-title">Validation Required Before Production</h2>
+      </div>
+
+      <p style="font-size:13px; color:var(--text-muted); margin-bottom:20px; line-height:1.6;">The following assumptions carry HIGH risk and must be validated with real data, legal confirmation, or feasibility study before the platform is used for investment, regulatory filing, or operational deployment purposes.</p>
+
+      <div class="table-wrap">
+        <table class="next-steps-table">
+          <thead>
+            <tr>
+              <th>Assumption ID</th>
+              <th>Assumption Summary</th>
+              <th>Validation Method</th>
+              <th>Owner</th>
+              <th>Target Timeline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="id-cell">FIN-001</td>
+              <td class="assumption-text">Revenue run rate ($344M) reconciliation</td>
+              <td class="basis-cell">Full route-level P&amp;L model with real stage lengths, fares, and seasonal demand</td>
+              <td style="font-weight:600; white-space:nowrap">CFO / Revenue Mgmt</td>
+              <td class="value-cell" style="white-space:nowrap">Q3 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-001</td>
+              <td class="assumption-text">FAA Part 121 certificate status and timeline</td>
+              <td class="basis-cell">FAA Part 121 application status review; engage aviation counsel</td>
+              <td style="font-weight:600; white-space:nowrap">VP Compliance</td>
+              <td class="value-cell" style="white-space:nowrap">Immediate</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-006</td>
+              <td class="assumption-text">Customer acquisition cost not modeled</td>
+              <td class="basis-cell">CAC study by channel (paid search, OTA, direct, referral)</td>
+              <td style="font-weight:600; white-space:nowrap">CMO</td>
+              <td class="value-cell" style="white-space:nowrap">Q3 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-002</td>
+              <td class="assumption-text">Microservices architecture from Day 1</td>
+              <td class="basis-cell">Engineering capability assessment; evaluate modular monolith as alternative</td>
+              <td style="font-weight:600; white-space:nowrap">CTO</td>
+              <td class="value-cell" style="white-space:nowrap">Q2 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">FLT-009</td>
+              <td class="assumption-text">All aircraft on operating leases</td>
+              <td class="basis-cell">LOI with aircraft lessors (AerCap, Air Lease Corp); term sheet review</td>
+              <td style="font-weight:600; white-space:nowrap">CFO</td>
+              <td class="value-cell" style="white-space:nowrap">Q3 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">OPS-007</td>
+              <td class="assumption-text">Biometric check-in at DFW and MIA from launch</td>
+              <td class="basis-cell">Airport authority biometric agreement status review; Vision-Box contract review</td>
+              <td style="font-weight:600; white-space:nowrap">VP Airports</td>
+              <td class="value-cell" style="white-space:nowrap">Q3 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">MKT-007</td>
+              <td class="assumption-text">DFW-LHR route planned for 2027</td>
+              <td class="basis-cell">LHR slot acquisition feasibility study; DOT foreign carrier permit timeline</td>
+              <td style="font-weight:600; white-space:nowrap">VP Network Planning</td>
+              <td class="value-cell" style="white-space:nowrap">Q4 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">REG-006</td>
+              <td class="assumption-text">Airport operating agreements at all 4 hubs</td>
+              <td class="basis-cell">Legal review of executed agreements or LOIs for each hub airport</td>
+              <td style="font-weight:600; white-space:nowrap">VP Legal / Airports</td>
+              <td class="value-cell" style="white-space:nowrap">Q2 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">CRW-001</td>
+              <td class="assumption-text">Crew headcount of 187 sufficient for operations</td>
+              <td class="basis-cell">Full crew rostering simulation using actual schedule + FAR 117 constraints</td>
+              <td style="font-weight:600; white-space:nowrap">VP Flight Operations</td>
+              <td class="value-cell" style="white-space:nowrap">Q3 2026</td>
+            </tr>
+            <tr>
+              <td class="id-cell">TEC-010</td>
+              <td class="assumption-text">Simulated flight tracking (no live ADS-B)</td>
+              <td class="basis-cell">FlightAware or FAA SWIM API integration proof of concept</td>
+              <td style="font-weight:600; white-space:nowrap">CTO / Engineering</td>
+              <td class="value-cell" style="white-space:nowrap">Q3 2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ── FOOTER ── -->
+    <div class="doc-footer">
+      <div>
+        <strong>AERA AIR Platform Assumptions Register</strong> &bull; Version 1.0 &bull; May 2026 &bull; DRAFT FOR REVIEW
+      </div>
+      <div style="display:flex;gap:24px;flex-wrap:wrap">
+        <a href="BFA-business-functional-architecture.html" style="color:var(--accent);text-decoration:none;font-size:12px">Business Functional Architecture</a>
+        <a href="TA-technical-architecture.html" style="color:var(--accent);text-decoration:none;font-size:12px">Technical Architecture</a>
+        <a href="TS-technology-stack.html" style="color:var(--accent);text-decoration:none;font-size:12px">Technology Stack</a>
+      </div>
+      <div>
+        All data and figures in the AERA AIR platform are simulated for demonstration purposes.
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<script>
+// ── Count assumptions and drive all dynamic elements ──────────────────
+(function() {
+  const badges = document.querySelectorAll('.badge');
+  let high = 0, med = 0, low = 0;
+
+  badges.forEach(b => {
+    const t = b.textContent.trim().toUpperCase();
+    if (t === 'HIGH')   high++;
+    else if (t === 'MEDIUM') med++;
+    else if (t === 'LOW')  low++;
+  });
+
+  const total = high + med + low;
+
+  // Header stats
+  document.getElementById('total-count').textContent = total;
+  document.getElementById('high-count').textContent  = high;
+  document.getElementById('med-count').textContent   = med;
+
+  // Section 13 table
+  document.getElementById('s13-high').textContent = high;
+  document.getElementById('s13-med').textContent  = med;
+  document.getElementById('s13-low').textContent  = low;
+  document.getElementById('cnt-high').textContent = high;
+  document.getElementById('cnt-med').textContent  = med;
+  document.getElementById('cnt-low').textContent  = low;
+
+  // Bar chart widths
+  const maxCount = Math.max(high, med, low);
+  document.getElementById('bar-high').style.width = (high / maxCount * 90) + '%';
+  document.getElementById('bar-med').style.width  = (med  / maxCount * 90) + '%';
+  document.getElementById('bar-low').style.width  = (low  / maxCount * 90) + '%';
+  document.getElementById('bar-high').textContent = high;
+  document.getElementById('bar-med').textContent  = med;
+  document.getElementById('bar-low').textContent  = low;
+
+  // Donut chart
+  document.getElementById('donut-total-text').textContent = total;
+  const cx = 100, cy = 100, r = 70, strokeW = 30;
+  const circumference = 2 * Math.PI * r;
+  const data = [
+    { count: high, color: '#EF4444' },
+    { count: med,  color: '#F59E0B' },
+    { count: low,  color: '#22C55E' }
+  ];
+  const g = document.getElementById('donut-segments');
+  let offset = -0.25 * circumference; // start at top
+
+  data.forEach(d => {
+    if (d.count === 0) return;
+    const fraction = d.count / total;
+    const dashLen  = fraction * circumference;
+    const circle   = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', cx);
+    circle.setAttribute('cy', cy);
+    circle.setAttribute('r', r);
+    circle.setAttribute('fill', 'none');
+    circle.setAttribute('stroke', d.color);
+    circle.setAttribute('stroke-width', strokeW);
+    circle.setAttribute('stroke-dasharray', dashLen + ' ' + (circumference - dashLen));
+    circle.setAttribute('stroke-dashoffset', -offset);
+    circle.setAttribute('transform', 'rotate(-90 ' + cx + ' ' + cy + ')');
+    g.appendChild(circle);
+    offset += dashLen;
+  });
+
+  // TOC active highlight on scroll
+  const sections = document.querySelectorAll('section[id], div[id="s-header"]');
+  const tocLinks = document.querySelectorAll('.toc-item');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const id = '#' + entry.target.id;
+        tocLinks.forEach(l => {
+          l.classList.toggle('active', l.getAttribute('href') === id);
+        });
+      }
+    });
+  }, { threshold: 0.25 });
+
+  sections.forEach(s => observer.observe(s));
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Crew Management System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root {
+    --primary: #002B5B;
+    --secondary: #0077B6;
+    --accent: #00D4FF;
+    --success: #00C853;
+    --warning: #FFAB00;
+    --error: #FF5252;
+    --bg: #0F172A;
+    --bg2: #1E293B;
+    --bg3: #243044;
+    --card: rgba(255,255,255,0.06);
+    --card-border: rgba(255,255,255,0.08);
+    --text: #F1F5F9;
+    --text-muted: #94A3B8;
+    --text-dim: #64748B;
+    --sidebar-w: 220px;
+    --header-h: 70px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    font-size: 13px;
+  }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: #0A1628;
+    border-right: 1px solid rgba(0,212,255,0.1);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+    transition: width 0.25s ease;
+    overflow: hidden;
+  }
+  #sidebar.collapsed { width: 52px; }
+  .sidebar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    min-height: var(--header-h);
+  }
+  .logo-mark {
+    width: 28px; height: 28px; flex-shrink: 0;
+    background: linear-gradient(135deg, #0077B6, #00D4FF);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 12px; color: #fff;
+  }
+  .logo-text { font-size: 13px; font-weight: 700; color: #fff; white-space: nowrap; letter-spacing: 0.05em; }
+  .logo-sub { font-size: 9px; color: var(--text-muted); white-space: nowrap; }
+  .sidebar-toggle {
+    position: absolute; top: 20px; right: -12px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--bg2); border: 1px solid rgba(255,255,255,0.1);
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted); font-size: 10px; z-index: 101;
+    transition: all 0.2s;
+  }
+  .sidebar-toggle:hover { background: var(--secondary); color: #fff; }
+  .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 0; }
+  .nav-section { padding: 8px 14px 4px; font-size: 9px; font-weight: 600; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+  #sidebar.collapsed .nav-section { opacity: 0; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 14px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 2px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    font-size: 12px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .nav-item.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,212,255,0.06); }
+  .nav-num { font-size: 10px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; min-width: 20px; }
+  .nav-label { flex: 1; }
+
+  /* MAIN */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    transition: margin-left 0.25s ease;
+    min-height: 100vh;
+  }
+  #main.expanded { margin-left: 52px; }
+
+  /* HEADER */
+  header {
+    height: var(--header-h);
+    background: #0A1628;
+    border-bottom: 1px solid rgba(0,212,255,0.1);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 20px;
+    position: sticky; top: 0; z-index: 50;
+    flex-wrap: wrap;
+  }
+  .header-title { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: 0.05em; }
+  .header-date { font-size: 11px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+  .header-stats {
+    display: flex; gap: 16px; margin-left: auto;
+    align-items: center;
+  }
+  .hstat { text-align: center; }
+  .hstat-val { font-size: 16px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .hstat-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .header-divider { width: 1px; height: 30px; background: rgba(255,255,255,0.08); }
+  .user-chip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 20px;
+    padding: 4px 12px 4px 6px;
+  }
+  .user-avatar {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: linear-gradient(135deg, #0077B6, #00D4FF);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; color: #fff;
+  }
+  .user-name { font-size: 12px; font-weight: 500; }
+  .user-role { font-size: 10px; color: var(--text-muted); }
+  .compliance-badge {
+    display: flex; align-items: center; gap: 6px;
+    background: rgba(0,200,83,0.12);
+    border: 1px solid rgba(0,200,83,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px; font-weight: 600; color: var(--success);
+  }
+
+  /* PAGE */
+  .page { padding: 24px; display: flex; flex-direction: column; gap: 24px; }
+
+  /* SECTION TABS */
+  .section-tabs {
+    display: flex; gap: 0;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .stab {
+    flex: 1; padding: 10px 6px;
+    background: none; border: none; cursor: pointer;
+    color: var(--text-muted);
+    font-size: 11px; font-weight: 500;
+    border-right: 1px solid var(--card-border);
+    transition: all 0.15s;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .stab:last-child { border-right: none; }
+  .stab:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+  .stab.active { background: rgba(0,119,182,0.2); color: var(--accent); }
+  .stab-icon { font-size: 16px; }
+  .stab-num { font-size: 9px; color: var(--text-dim); font-family: 'JetBrains Mono', monospace; }
+
+  /* SECTION PANELS */
+  .section-panel { display: none; flex-direction: column; gap: 16px; }
+  .section-panel.active { display: flex; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,0.02);
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .card-subtitle { font-size: 11px; color: var(--text-muted); margin-left: auto; }
+  .card-body { padding: 16px 18px; }
+
+  /* TABLE */
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th {
+    padding: 8px 10px;
+    font-size: 10px; font-weight: 600; color: var(--text-dim);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    text-align: left;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer; user-select: none;
+    white-space: nowrap;
+  }
+  .data-table th:hover { color: var(--text-muted); }
+  .data-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    vertical-align: middle;
+  }
+  .data-table tr:hover td { background: rgba(255,255,255,0.03); }
+  .data-table tr { cursor: pointer; }
+
+  /* BADGES */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 2px 8px; border-radius: 4px;
+    font-size: 10px; font-weight: 600; letter-spacing: 0.03em;
+  }
+  .badge-blue { background: rgba(0,119,182,0.2); color: #60B4FF; }
+  .badge-green { background: rgba(0,200,83,0.15); color: #4ADE80; }
+  .badge-amber { background: rgba(255,171,0,0.15); color: #FFAB00; }
+  .badge-red { background: rgba(255,82,82,0.15); color: #FF7A7A; }
+  .badge-gray { background: rgba(255,255,255,0.06); color: var(--text-muted); }
+  .badge-purple { background: rgba(139,92,246,0.15); color: #A78BFA; }
+  .badge-teal { background: rgba(0,212,255,0.1); color: var(--accent); }
+
+  /* FATIGUE BAR */
+  .fatigue-bar { width: 60px; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .fatigue-fill { height: 100%; border-radius: 3px; }
+
+  /* CALENDAR */
+  .cal-grid { width: 100%; border-collapse: collapse; }
+  .cal-grid th {
+    padding: 8px 4px; font-size: 10px; color: var(--text-muted);
+    text-align: center; font-weight: 500;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+  }
+  .cal-grid th:first-child { text-align: left; padding-left: 8px; }
+  .cal-grid td { padding: 3px; text-align: center; vertical-align: middle; }
+  .cal-grid td:first-child { text-align: left; padding-left: 8px; font-size: 11px; white-space: nowrap; }
+  .cal-cell {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; min-width: 58px; height: 26px;
+    border-radius: 5px; font-size: 10px; font-weight: 500;
+    cursor: pointer; transition: all 0.15s;
+    border: 1px solid transparent;
+  }
+  .cal-cell:hover { filter: brightness(1.2); border-color: rgba(255,255,255,0.2); }
+  .cal-flight { background: rgba(0,119,182,0.25); color: #60B4FF; }
+  .cal-off { background: rgba(255,255,255,0.04); color: var(--text-dim); }
+  .cal-reserve { background: rgba(0,200,83,0.12); color: #4ADE80; }
+  .cal-training { background: rgba(139,92,246,0.15); color: #A78BFA; }
+  .cal-hotel { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+  .cal-today { outline: 1px solid rgba(0,212,255,0.5); }
+
+  /* MESSAGING */
+  .msg-tabs { display: flex; gap: 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+  .msg-tab {
+    padding: 10px 16px; background: none; border: none;
+    cursor: pointer; color: var(--text-muted); font-size: 12px;
+    border-bottom: 2px solid transparent; transition: all 0.15s;
+  }
+  .msg-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .msg-panel { display: none; padding: 16px; flex-direction: column; gap: 12px; }
+  .msg-panel.active { display: flex; }
+  .brief-card {
+    background: rgba(0,119,182,0.08); border: 1px solid rgba(0,119,182,0.2);
+    border-left: 3px solid var(--secondary); border-radius: 8px;
+    padding: 12px 14px;
+  }
+  .brief-flight { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+  .brief-crew { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; }
+  .brief-body { font-size: 12px; color: var(--text); line-height: 1.6; }
+  .chat-msg { display: flex; gap: 10px; }
+  .chat-avatar { width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; }
+  .chat-content { flex: 1; }
+  .chat-sender { font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+  .chat-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .chat-time { font-size: 10px; color: var(--text-dim); margin-top: 3px; }
+  .alert-item {
+    display: flex; gap: 10px; align-items: flex-start;
+    padding: 10px 14px; border-radius: 8px;
+  }
+  .alert-red { background: rgba(255,82,82,0.1); border: 1px solid rgba(255,82,82,0.2); }
+  .alert-amber { background: rgba(255,171,0,0.1); border: 1px solid rgba(255,171,0,0.2); }
+  .alert-green { background: rgba(0,200,83,0.1); border: 1px solid rgba(0,200,83,0.2); }
+
+  /* CERT TABLE */
+  .cert-icon { font-size: 14px; text-align: center; }
+  .cert-ok { color: var(--success); }
+  .cert-no { color: var(--text-dim); }
+  .cert-warn { color: var(--warning); }
+
+  /* HOTEL */
+  .hotel-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .hotel-card {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px; padding: 14px;
+  }
+  .hotel-name { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .hotel-loc { font-size: 10px; color: var(--text-muted); margin-bottom: 8px; }
+  .hotel-detail { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; margin-bottom: 4px; }
+
+  /* QUICK ACTIONS */
+  .action-btn {
+    display: flex; align-items: center; gap: 10px;
+    width: 100%; padding: 11px 14px;
+    background: rgba(0,119,182,0.12); border: 1px solid rgba(0,119,182,0.25);
+    border-radius: 8px; cursor: pointer; color: var(--text);
+    font-size: 12px; font-weight: 500;
+    transition: all 0.15s; text-align: left;
+    font-family: 'Inter', sans-serif;
+  }
+  .action-btn:hover { background: rgba(0,119,182,0.22); border-color: rgba(0,119,182,0.4); }
+  .reserve-chip {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 8px;
+  }
+  .reserve-airport { font-size: 13px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .reserve-count { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: #1A2740; border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 14px; padding: 24px;
+    width: 520px; max-width: 90vw; max-height: 85vh; overflow-y: auto;
+    position: relative;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; width: 28px; height: 28px;
+    cursor: pointer; color: var(--text-muted); font-size: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Inter', sans-serif;
+  }
+  .modal-close:hover { background: rgba(255,82,82,0.2); color: var(--error); }
+  .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .modal-sub { font-size: 12px; color: var(--text-muted); margin-bottom: 20px; }
+  .profile-row { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .profile-avatar {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: linear-gradient(135deg, #0077B6, #00D4FF);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .profile-stat { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 8px 12px; text-align: center; flex: 1; }
+  .profile-stat-val { font-size: 16px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+  .profile-stat-label { font-size: 9px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .detail-row { display: flex; flex-direction: column; gap: 2px; }
+  .detail-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.07em; }
+  .detail-val { font-size: 12px; color: var(--text); }
+
+  /* FIND CREW */
+  .search-input {
+    width: 100%; padding: 10px 14px;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; color: var(--text); font-size: 13px;
+    outline: none; margin-bottom: 12px;
+    font-family: 'Inter', sans-serif;
+  }
+  .search-input:focus { border-color: var(--secondary); }
+  .search-result {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 12px; border-radius: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+    margin-bottom: 8px; cursor: pointer;
+  }
+  .search-result:hover { background: rgba(0,119,182,0.1); border-color: rgba(0,119,182,0.3); }
+
+  /* FRMS */
+  .gauge-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+
+  /* BUDGET */
+  .budget-bar-bg { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; margin: 6px 0; }
+  .budget-bar-fill { height: 100%; border-radius: 3px; }
+
+  /* LAYOUT */
+  .content-with-sidebar { display: grid; grid-template-columns: 1fr 230px; gap: 20px; align-items: start; }
+  .filter-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .filter-select {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px; color: var(--text); font-size: 11px; padding: 5px 10px;
+    cursor: pointer; outline: none; font-family: 'Inter', sans-serif;
+  }
+  .filter-select option { background: #1A2740; }
+  .filter-label { font-size: 11px; color: var(--text-muted); }
+  .warn-banner {
+    background: rgba(255,171,0,0.08); border: 1px solid rgba(255,171,0,0.2);
+    border-left: 3px solid var(--warning); border-radius: 8px;
+    padding: 10px 14px; font-size: 12px; color: #FFCA44;
+  }
+  .role-label { font-size: 10px; color: var(--text-dim); display: block; }
+  .table-wrap { overflow-x: auto; }
+  .table-wrap .data-table th,
+  .table-wrap .data-table td { white-space: nowrap; }
+
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 2px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-mark">AA</div>
+    <div>
+      <div class="logo-text">AERA AIR</div>
+      <div class="logo-sub">Operations Suite</div>
+    </div>
+  </div>
+  <button class="sidebar-toggle" onclick="toggleSidebar()" title="Toggle sidebar">&#9664;</button>
+  <div class="sidebar-nav">
+    <div class="nav-section">Customer</div>
+    <a href="01-customer-experience.html" class="nav-item"><span class="nav-num">01</span><span class="nav-label">Customer Experience</span></a>
+    <a href="02-customer-portal.html" class="nav-item"><span class="nav-num">02</span><span class="nav-label">Customer Portal</span></a>
+    <a href="03-mobile-app.html" class="nav-item"><span class="nav-num">03</span><span class="nav-label">Mobile App</span></a>
+    <a href="04-aera-ai.html" class="nav-item"><span class="nav-num">04</span><span class="nav-label">AERA AI</span></a>
+    <div class="nav-section">Airport &amp; Ops</div>
+    <a href="05-digital-airport.html" class="nav-item"><span class="nav-num">05</span><span class="nav-label">Digital Airport</span></a>
+    <a href="06-operations-control.html" class="nav-item"><span class="nav-num">06</span><span class="nav-label">Operations Control</span></a>
+    <a href="07-crew-management.html" class="nav-item active"><span class="nav-num">07</span><span class="nav-label">Crew Management</span></a>
+    <a href="08-maintenance.html" class="nav-item"><span class="nav-num">08</span><span class="nav-label">Maintenance</span></a>
+    <div class="nav-section">Commercial</div>
+    <a href="09-revenue-management.html" class="nav-item"><span class="nav-num">09</span><span class="nav-label">Revenue Management</span></a>
+    <a href="10-network-planning.html" class="nav-item"><span class="nav-num">10</span><span class="nav-label">Network Planning</span></a>
+    <a href="11-customer-360.html" class="nav-item"><span class="nav-num">11</span><span class="nav-label">Customer 360</span></a>
+    <div class="nav-section">Executive</div>
+    <a href="12-executive-command.html" class="nav-item"><span class="nav-num">12</span><span class="nav-label">Executive Command</span></a>
+    <a href="13-digital-twin.html" class="nav-item"><span class="nav-num">13</span><span class="nav-label">Digital Twin</span></a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+  <!-- HEADER -->
+  <header>
+    <div>
+      <div class="header-title">AERA AIR &#8212; CREW MANAGEMENT SYSTEM</div>
+      <div class="header-date">MAY 30, 2026 &nbsp;|&nbsp; CURRENT DAY VIEW</div>
+    </div>
+    <div class="header-stats">
+      <div class="hstat"><div class="hstat-val">187</div><div class="hstat-label">Total Crew</div></div>
+      <div class="header-divider"></div>
+      <div class="hstat"><div class="hstat-val" style="color:#60B4FF;">89</div><div class="hstat-label">On Duty</div></div>
+      <div class="header-divider"></div>
+      <div class="hstat"><div class="hstat-val" style="color:#4ADE80;">24</div><div class="hstat-label">Reserve</div></div>
+      <div class="header-divider"></div>
+      <div class="hstat"><div class="hstat-val" style="color:var(--text-muted);">74</div><div class="hstat-label">Off Duty</div></div>
+      <div class="header-divider"></div>
+      <div class="compliance-badge">&#10003; FAR 117 COMPLIANT</div>
+      <div class="header-divider"></div>
+      <div class="user-chip">
+        <div class="user-avatar">JM</div>
+        <div>
+          <div class="user-name">Jennifer Malik</div>
+          <div class="user-role">Crew Operations Manager</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- PAGE -->
+  <div class="page">
+
+    <!-- SECTION TABS -->
+    <div class="section-tabs">
+      <button class="stab active" onclick="showSection('roster',this)"><span class="stab-icon">&#128203;</span>Roster<span class="stab-num">S1</span></button>
+      <button class="stab" onclick="showSection('schedule',this)"><span class="stab-icon">&#128197;</span>Schedule<span class="stab-num">S2</span></button>
+      <button class="stab" onclick="showSection('duty',this)"><span class="stab-icon">&#9201;</span>Duty Monitor<span class="stab-num">S3</span></button>
+      <button class="stab" onclick="showSection('fatigue',this)"><span class="stab-icon">&#129504;</span>Fatigue FRMS<span class="stab-num">S4</span></button>
+      <button class="stab" onclick="showSection('comms',this)"><span class="stab-icon">&#128172;</span>Comms Hub<span class="stab-num">S5</span></button>
+      <button class="stab" onclick="showSection('certs',this)"><span class="stab-icon">&#127946;</span>Training &amp; Certs<span class="stab-num">S6</span></button>
+      <button class="stab" onclick="showSection('hotel',this)"><span class="stab-icon">&#127968;</span>Hotel &amp; Ground<span class="stab-num">S7</span></button>
+    </div>
+
+    <!-- S1: ROSTER -->
+    <div id="panel-roster" class="section-panel active">
+      <div class="content-with-sidebar">
+        <div>
+          <div class="card">
+            <div class="card-header">
+              <span style="font-size:16px;">&#128203;</span>
+              <span class="card-title">Today's Active Crew Roster</span>
+              <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <div class="filter-bar">
+                  <select class="filter-select" onchange="filterRoster(this.value)">
+                    <option value="all">All Crew</option>
+                    <option value="flying">Flying</option>
+                    <option value="reserve">Reserve</option>
+                    <option value="rest">Hotel Rest</option>
+                  </select>
+                  <select class="filter-select" onchange="filterRole(this.value)">
+                    <option value="all">All Roles</option>
+                    <option value="Captain">Captain</option>
+                    <option value="First Officer">First Officer</option>
+                    <option value="Flight Attendant">Flight Attendant</option>
+                  </select>
+                </div>
+                <span class="card-subtitle">May 30, 2026 &nbsp;|&nbsp; 20 on duty</span>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table" id="roster-table">
+                <thead>
+                  <tr>
+                    <th onclick="sortTable('roster-table',0)">#</th>
+                    <th onclick="sortTable('roster-table',1)">Name &#8597;</th>
+                    <th onclick="sortTable('roster-table',2)">Role</th>
+                    <th onclick="sortTable('roster-table',3)">Cert</th>
+                    <th onclick="sortTable('roster-table',4)">Base</th>
+                    <th onclick="sortTable('roster-table',5)">Location</th>
+                    <th onclick="sortTable('roster-table',6)">Assignment</th>
+                    <th onclick="sortTable('roster-table',7)">Dept</th>
+                    <th onclick="sortTable('roster-table',8)">Arr</th>
+                    <th onclick="sortTable('roster-table',9)">Duty Hrs &#8597;</th>
+                    <th onclick="sortTable('roster-table',10)">Fatigue</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="roster-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT SIDEBAR -->
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Quick Actions</span></div>
+            <div class="card-body" style="display:flex;flex-direction:column;gap:8px;">
+              <button class="action-btn" onclick="openFindCrew()">&#128269; Find Available Crew</button>
+              <button class="action-btn" onclick="alert('Swap request module opened.')">&#8646; Process Swap Request</button>
+              <button class="action-btn" onclick="alert('Generating crew manifest PDF...')">&#128196; Generate Crew Manifest</button>
+              <button class="action-btn" onclick="alert('Compliance report generating...')">&#9989; Compliance Report</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Reserve Availability</span></div>
+            <div class="card-body">
+              <div class="reserve-chip">
+                <div class="reserve-airport">MIA</div>
+                <div class="reserve-count">3 available &nbsp;<span class="badge badge-blue">2 Capt</span> <span class="badge badge-gray">1 FO</span></div>
+              </div>
+              <div class="reserve-chip">
+                <div class="reserve-airport">DFW</div>
+                <div class="reserve-count">6 available &nbsp;<span class="badge badge-blue">3 Capt</span> <span class="badge badge-gray">2 FO</span> <span class="badge badge-teal">1 FA</span></div>
+              </div>
+              <div class="reserve-chip" style="margin-bottom:0;">
+                <div class="reserve-airport">DEN</div>
+                <div class="reserve-count">1 available &nbsp;<span class="badge badge-blue">1 Capt</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Duty Time Summary</span></div>
+            <div class="card-body" style="font-size:11px;display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text-muted);">Avg duty hours</span>
+                <span style="font-weight:600;font-family:'JetBrains Mono',monospace;">5.8h</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text-muted);">Near limit (&gt;8h)</span>
+                <span style="font-weight:600;color:var(--warning);">2 crew</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text-muted);">At risk (&gt;9h)</span>
+                <span style="font-weight:600;color:var(--error);">1 crew</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="color:var(--text-muted);">FAR 117 max</span>
+                <span style="font-weight:600;color:var(--text-dim);">14h</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S2: SCHEDULE CALENDAR -->
+    <div id="panel-schedule" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#128197;</span>
+          <span class="card-title">7-Day Crew Schedule &mdash; May 27 &ndash; Jun 2, 2026</span>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <span class="badge badge-blue">&#9632; Flight</span>
+            <span class="badge badge-gray">&#9632; Off</span>
+            <span class="badge badge-green">&#9632; Reserve</span>
+            <span class="badge badge-purple">&#9632; Training</span>
+            <span style="background:rgba(255,255,255,0.07);color:var(--text-muted);" class="badge">&#9632; Hotel</span>
+          </div>
+        </div>
+        <div class="table-wrap" style="padding:12px 8px;">
+          <table class="cal-grid" id="cal-table">
+            <thead>
+              <tr>
+                <th>Crew Member</th>
+                <th>May 27 <span style="color:var(--text-dim);font-size:9px;">Wed</span></th>
+                <th>May 28 <span style="color:var(--text-dim);font-size:9px;">Thu</span></th>
+                <th>May 29 <span style="color:var(--text-dim);font-size:9px;">Fri</span></th>
+                <th style="color:var(--accent);">May 30 <span style="color:rgba(0,212,255,0.6);font-size:9px;">Sat &#9679;</span></th>
+                <th>May 31 <span style="color:var(--text-dim);font-size:9px;">Sun</span></th>
+                <th>Jun 1 <span style="color:var(--text-dim);font-size:9px;">Mon</span></th>
+                <th>Jun 2 <span style="color:var(--text-dim);font-size:9px;">Tue</span></th>
+              </tr>
+            </thead>
+            <tbody id="cal-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- S3: DUTY TIME -->
+    <div id="panel-duty" class="section-panel">
+      <div class="warn-banner">&#9888;&nbsp; 2 crew members will exceed 10 hours by end of current pairing &mdash; review tomorrow's assignments immediately</div>
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#9201;</span>
+          <span class="card-title">FAR 117 Duty Time Compliance &mdash; Representative Active Crew</span>
+          <span class="card-subtitle">Max duty: 14h &nbsp;|&nbsp; Minimum rest required: 10h</span>
+        </div>
+        <div class="card-body">
+          <div class="gauge-row" id="gauge-row"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#128202;</span>
+          <span class="card-title">Duty Pairing Overview &mdash; All 20 Active Crew</span>
+          <span class="card-subtitle">Bar color: green &lt;8h &middot; amber 8-9h &middot; red &gt;9h</span>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;gap:16px;margin-bottom:10px;font-size:11px;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#0077B6;display:inline-block;"></span>Normal (&lt;8h)</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#FFAB00;display:inline-block;"></span>Watch (8-9h)</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#FF5252;display:inline-block;"></span>Alert (&gt;9h)</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;border:1px dashed rgba(255,82,82,0.6);display:inline-block;"></span>FAR 117 Max (14h)</span>
+          </div>
+          <div style="position:relative;width:100%;height:260px;">
+            <canvas id="dutyChart" role="img" aria-label="Bar chart of duty hours for 20 active crew members relative to the 14h FAR 117 maximum. Two crew exceed 8 hours, one exceeds 9 hours.">Duty hours per crew member ranging from 0h to 9.4h, with the FAR 117 maximum limit at 14h.</canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S4: FATIGUE FRMS -->
+    <div id="panel-fatigue" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#129504;</span>
+          <span class="card-title">FRMS &mdash; Fatigue Risk Management System</span>
+          <span class="card-subtitle">WOCL = Window of Circadian Low &nbsp;|&nbsp; Score range: 0 (no risk) &rarr; 10 (extreme)</span>
+        </div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:24px;" id="frms-cards"></div>
+          <div style="display:flex;gap:16px;margin-bottom:10px;font-size:11px;flex-wrap:wrap;">
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#0077B6;display:inline-block;"></span>Captains (avg)</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#FF5252;border:1px dashed #FF5252;display:inline-block;"></span>First Officers (avg)</span>
+            <span style="display:flex;align-items:center;gap:4px;"><span style="width:10px;height:10px;border-radius:2px;background:#FFAB00;display:inline-block;"></span>Flight Attendants (avg)</span>
+          </div>
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;">Predicted fatigue trajectory &mdash; next 72 hours by crew category</div>
+          <div style="position:relative;width:100%;height:260px;">
+            <canvas id="fatigueChart" role="img" aria-label="Line chart showing predicted WOCL fatigue scores for Captains, First Officers, and Flight Attendants over the next 72 hours. First Officers show the highest fatigue risk peaking around 7.4 at the 12-hour mark.">Fatigue score predictions over 72 hours. First Officers peak at 7.4 (high risk). Captains and Flight Attendants remain in low-to-medium range.</canvas>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">WOCL Risk Classification</span></div>
+        <div class="card-body" style="display:flex;gap:24px;font-size:12px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:2px;background:#00C853;"></div><span><strong>0&ndash;3 LOW</strong> &mdash; Normal operations, no action required</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:2px;background:#FFAB00;"></div><span><strong>3&ndash;6 MEDIUM</strong> &mdash; Monitor, crew briefing required</span></div>
+          <div style="display:flex;align-items:center;gap:8px;"><div style="width:12px;height:12px;border-radius:2px;background:#FF5252;"></div><span><strong>6&ndash;10 HIGH</strong> &mdash; Mandatory fatigue countermeasures, ops review</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S5: COMMS HUB -->
+    <div id="panel-comms" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#128172;</span>
+          <span class="card-title">Crew Communications Hub</span>
+          <span class="card-subtitle">Real-time &mdash; ACARS integrated</span>
+        </div>
+        <div class="msg-tabs">
+          <button class="msg-tab active" onclick="showMsgTab('briefings',this)">&#9992; Flight Briefings</button>
+          <button class="msg-tab" onclick="showMsgTab('messages',this)">&#128172; Crew Messages</button>
+          <button class="msg-tab" onclick="showMsgTab('alerts',this)">&#128680; Alerts &amp; Notifications</button>
+        </div>
+
+        <div id="msg-briefings" class="msg-panel active">
+          <div class="brief-card">
+            <div class="brief-flight">AA001 DFW &rarr; MIA &nbsp;<span class="badge badge-blue">AIRBORNE</span></div>
+            <div class="brief-crew">Crew: Rodriguez (PIC) &bull; Kim (FO) &bull; Chen (FA1) &bull; Davis (FA2) &bull; Lopez (FA3)</div>
+            <div class="brief-body">Weather clear DFW-MIA, expect smooth ride, light chop FL280-FL320 possible. Pax load <strong>156/162 (96.3%)</strong>. NOTAM: MIA RWY 9/27 closed, using RWY 12/30. Catering: standard service, 3 special meals (rows 14C, 22A, 31F). Fuel: 42,800 lbs. ATIS MIA: VIS 10SM, CLR, Winds 140/12 kts. ETA on schedule.</div>
+          </div>
+          <div class="brief-card">
+            <div class="brief-flight">AA003 DFW &rarr; LAX &nbsp;<span class="badge badge-amber">DELAYED +23 MIN</span></div>
+            <div class="brief-crew">Crew: Park (PIC) &bull; Adams (FO) &bull; Torres (FA1) &bull; Nguyen (FA2) &bull; Clark (FA3)</div>
+            <div class="brief-body">ATC ground delay DFW +23 minutes expected, gate hold G14. LAX VMC, VIS 10+SM, calm winds. Full load <strong>164/164 (100%)</strong>. Pre-departure check complete. Catering delayed per gate hold &mdash; cabin manager coordinate with catering unit K-14. Fuel: 51,200 lbs. Route: BOBBE7 departure, ZOOMR transition. Departure crews standing by.</div>
+          </div>
+          <div class="brief-card">
+            <div class="brief-flight">AA201 MIA &rarr; DFW &nbsp;<span class="badge badge-green">BOARDING</span></div>
+            <div class="brief-crew">Crew: Thompson (PIC) &bull; Williams (FO) &bull; Martinez (FA1) &bull; Jackson (FA2) &bull; Brown (FA3)</div>
+            <div class="brief-body">Outbound pax load <strong>148/162 (91.4%)</strong>. Priority: 12 premium pax rows 1-4. Weather en route: CB cells forecast DFW corridor 14:00&ndash;18:00 CST, deviation likely &mdash; coordinate with dispatch. Fuel uplift: 41,600 lbs + 2,400 lbs contingency. <span style="color:var(--warning);">NOTE: FO Williams approaching duty limit &mdash; see ops alert.</span> Crew briefing complete at gate J-18.</div>
+          </div>
+        </div>
+
+        <div id="msg-messages" class="msg-panel">
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:rgba(0,119,182,0.3);color:#60B4FF;">SK</div>
+            <div class="chat-content">
+              <div class="chat-sender" style="color:#60B4FF;">FO Sarah Kim &nbsp;<span class="badge badge-blue">AA001 Crew</span></div>
+              <div class="chat-text">N812AA &mdash; coffee maker in galley 1 not working, heating element issue. Write-up needed before next turn. Galley 2 unit operational, compensating for full service. MEL ref: 25-31-01.</div>
+              <div class="chat-time">20 min ago &nbsp;&bull;&nbsp; Via ACARS relay</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:rgba(255,171,0,0.2);color:#FFAB00;">AM</div>
+            <div class="chat-content">
+              <div class="chat-sender" style="color:#FFAB00;">FA Ana Martinez &nbsp;<span class="badge badge-amber">AA201 Crew</span></div>
+              <div class="chat-text">Requesting seat swap for galley B14 back position &mdash; have a mobility concern pax in that row needing accessible aisle. Coordinating with ground ops, may need seat reassignment before boarding completes. Gate agent notified.</div>
+              <div class="chat-time">1 hr ago &nbsp;&bull;&nbsp; Via CrewApp</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:rgba(0,200,83,0.2);color:#4ADE80;">DX</div>
+            <div class="chat-content">
+              <div class="chat-sender" style="color:#4ADE80;">Dispatch &mdash; Ops Center</div>
+              <div class="chat-text">Weather update: DFW CB cells expected 14:00&ndash;18:00 CST. All DFW-originating flights may experience 15&ndash;30 min delay window. Monitoring radar. SIGMET Alpha-6 issued. Crews on AA201, AA404 coordinate with ATC for updated routing via ACARS.</div>
+              <div class="chat-time">2 hrs ago &nbsp;&bull;&nbsp; Broadcast to all DFW crew</div>
+            </div>
+          </div>
+          <div class="chat-msg">
+            <div class="chat-avatar" style="background:rgba(139,92,246,0.2);color:#A78BFA;">JM</div>
+            <div class="chat-content">
+              <div class="chat-sender" style="color:#A78BFA;">Crew Ops &mdash; Jennifer Malik</div>
+              <div class="chat-text">FO Williams: duty time flag issued for tomorrow's pairing AA506 departure 05:45. Please confirm rest period achieved by 19:30 tonight. Reply via CrewApp or contact Crew Scheduling ext. 4201. Non-response by 17:00 will trigger reserve activation.</div>
+              <div class="chat-time">3 hrs ago &nbsp;&bull;&nbsp; Direct message</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="msg-alerts" class="msg-panel">
+          <div class="alert-item alert-red">
+            <div style="font-size:18px;color:var(--error);margin-top:1px;">&#128308;</div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--error);margin-bottom:3px;">DUTY LIMIT WARNING &mdash; FO Marcus Williams</div>
+              <div style="font-size:12px;color:var(--text-muted);">Currently at 9.4h / 14h max duty. Approaching operational ceiling. Assigned AA201 MIA&rarr;DFW &mdash; projected end of duty: 11.7h. Flag for tomorrow 05:45 departure. Action required by 18:00 CST.</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">&#128336; Triggered 45 min ago &nbsp;&bull;&nbsp; FRMS severity: HIGH &nbsp;&bull;&nbsp; Crew code: MIA-FO-WLM</div>
+            </div>
+          </div>
+          <div class="alert-item alert-amber">
+            <div style="font-size:18px;color:var(--warning);margin-top:1px;">&#128992;</div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--warning);margin-bottom:3px;">AIRCRAFT SWAP &mdash; N808AA Maintenance Pull</div>
+              <div style="font-size:12px;color:var(--text-muted);">N808AA removed from service 13:30 for unscheduled hydraulic inspection. AA404 DFW&rarr;DEN affected. Crew reassignment to N814AA required. Qualification check: Park (A321 rated &#10003;), Wilson (A320 only &mdash; verify before reassignment).</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">&#128336; 1.5 hrs ago &nbsp;&bull;&nbsp; Maintenance ref: MX-2026-5841 &nbsp;&bull;&nbsp; Est. return to service: 16:30</div>
+            </div>
+          </div>
+          <div class="alert-item alert-green">
+            <div style="font-size:18px;color:var(--success);margin-top:1px;">&#128994;</div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--success);margin-bottom:3px;">RESERVE AVAILABLE &mdash; Capt. Kevin M. Richards</div>
+              <div style="font-size:12px;color:var(--text-muted);">KMR available at MIA for immediate activation. A320/A321 rated, ETOPS qualified, CAT III current. Rest period complete 11:00. Ready for contact 11:15. Call: (305) 555-0182. Crew code: MIA-RSV-CAP-02.</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">&#128336; Updated 30 min ago &nbsp;&bull;&nbsp; 28-day reserve schedule active through Jun 25</div>
+            </div>
+          </div>
+          <div class="alert-item alert-amber">
+            <div style="font-size:18px;color:var(--warning);margin-top:1px;">&#128992;</div>
+            <div>
+              <div style="font-size:12px;font-weight:600;color:var(--warning);margin-bottom:3px;">CERTIFICATION EXPIRY &mdash; Capt. David Park</div>
+              <div style="font-size:12px;color:var(--text-muted);">Medical certificate expiring in 28 days (Jun 27, 2026). Schedule medical examination immediately. Operations cannot continue beyond expiry without valid first-class medical. Contact crew medical coordinator ext. 4219.</div>
+              <div style="font-size:10px;color:var(--text-dim);margin-top:4px;">&#128336; System generated 09:00 today &nbsp;&bull;&nbsp; 30-day advance notice protocol active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- S6: CERTS -->
+    <div id="panel-certs" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#127946;</span>
+          <span class="card-title">Training &amp; Certifications Status</span>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center;">
+            <span class="filter-label">Filter expiry:</span>
+            <select class="filter-select" onchange="filterCerts(this.value)">
+              <option value="all">Show All</option>
+              <option value="30">Expiring &le;30 days</option>
+              <option value="60">Expiring &le;60 days</option>
+              <option value="90">Expiring &le;90 days</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="cert-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th style="text-align:center;">A320 Type</th>
+                <th style="text-align:center;">A321 Type</th>
+                <th style="text-align:center;">CAT III</th>
+                <th style="text-align:center;">ETOPS</th>
+                <th style="text-align:center;">Emergency</th>
+                <th style="text-align:center;">Medical</th>
+                <th onclick="sortTable('cert-table',8)">Next Expiry &#8597;</th>
+              </tr>
+            </thead>
+            <tbody id="cert-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- S7: HOTEL -->
+    <div id="panel-hotel" class="section-panel">
+      <div class="card">
+        <div class="card-header">
+          <span style="font-size:16px;">&#127968;</span>
+          <span class="card-title">Active Layovers &amp; Hotel Management</span>
+          <span class="card-subtitle">Monthly budget: $8,420 / $12,000 spent (70.2%)</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px;">
+              <span style="color:var(--text-muted);">May hotel spend (YTD this month)</span>
+              <span style="font-weight:600;color:var(--warning);">$8,420 / $12,000 (70.2%)</span>
+            </div>
+            <div class="budget-bar-bg"><div class="budget-bar-fill" style="width:70.2%;background:var(--warning);"></div></div>
+          </div>
+          <div class="hotel-grid">
+            <div class="hotel-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div><div class="hotel-name">Hyatt Regency Miami</div><div class="hotel-loc">&#9992; MIA Layover &nbsp;<span class="badge badge-blue">6 Crew</span></div></div>
+                <div class="badge badge-blue">ACTIVE</div>
+              </div>
+              <div style="border-top:1px solid rgba(255,255,255,0.05);margin:10px 0;padding-top:10px;">
+                <div class="hotel-detail"><span>Check-in</span><span style="color:var(--text);">11:00 today</span></div>
+                <div class="hotel-detail"><span>Check-out</span><span style="color:var(--text);">06:00 tomorrow</span></div>
+                <div class="hotel-detail"><span>Rate/night</span><span style="color:var(--text);">$189 &times; 6 rooms</span></div>
+                <div class="hotel-detail"><span>Room types</span><span style="color:var(--text);">4 king + 2 double</span></div>
+                <div class="hotel-detail"><span>Transport</span><span style="color:var(--success);">Van 19:30 &#10003;</span></div>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);">Conf: HYR-20265-4421</div>
+            </div>
+            <div class="hotel-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div><div class="hotel-name">Marriott Denver Tech</div><div class="hotel-loc">&#9992; DEN Layover &nbsp;<span class="badge badge-blue">4 Crew</span></div></div>
+                <div class="badge badge-gray">CHECKED IN</div>
+              </div>
+              <div style="border-top:1px solid rgba(255,255,255,0.05);margin:10px 0;padding-top:10px;">
+                <div class="hotel-detail"><span>Check-in</span><span style="color:var(--text);">09:30 today</span></div>
+                <div class="hotel-detail"><span>Check-out</span><span style="color:var(--text);">14:00 today</span></div>
+                <div class="hotel-detail"><span>Rate/night</span><span style="color:var(--text);">$165 &times; 4 rooms</span></div>
+                <div class="hotel-detail"><span>Room types</span><span style="color:var(--text);">2 king + 2 double</span></div>
+                <div class="hotel-detail"><span>Transport</span><span style="color:var(--success);">Van 08:45 &#10003; Done</span></div>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);">Conf: MAR-20265-8812</div>
+            </div>
+            <div class="hotel-card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+                <div><div class="hotel-name">Live Aqua Beach Resort</div><div class="hotel-loc">&#9992; CUN Layover &nbsp;<span class="badge badge-blue">3 Crew</span></div></div>
+                <div class="badge badge-purple">2-NIGHT</div>
+              </div>
+              <div style="border-top:1px solid rgba(255,255,255,0.05);margin:10px 0;padding-top:10px;">
+                <div class="hotel-detail"><span>Check-in</span><span style="color:var(--text);">12:00 today</span></div>
+                <div class="hotel-detail"><span>Check-out</span><span style="color:var(--text);">Jun 1, 11:00</span></div>
+                <div class="hotel-detail"><span>Rate/night</span><span style="color:var(--text);">$245 &times; 3 rooms</span></div>
+                <div class="hotel-detail"><span>Room types</span><span style="color:var(--text);">2 king + 1 double</span></div>
+                <div class="hotel-detail"><span>Transport</span><span style="color:var(--amber);">En route &#8594;</span></div>
+              </div>
+              <div style="font-size:10px;color:var(--text-dim);">Conf: LAQ-20265-3307</div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;">
+            <div class="card-title" style="margin-bottom:12px;">Ground Transport Schedule &mdash; Today</div>
+            <table class="data-table">
+              <thead>
+                <tr><th>Van</th><th>Pickup Time</th><th>From</th><th>Destination</th><th>Crew</th><th>Status</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><span class="badge badge-blue">VAN-01</span></td><td style="font-family:'JetBrains Mono',monospace;">08:45</td><td>DEN Marriott Lobby</td><td>DEN Airport Terminal B</td><td>4 crew</td><td><span class="badge badge-green">&#10003; Completed</span></td></tr>
+                <tr><td><span class="badge badge-blue">VAN-02</span></td><td style="font-family:'JetBrains Mono',monospace;">11:00</td><td>MIA Airport Arrivals</td><td>Hyatt Regency MIA</td><td>6 crew</td><td><span class="badge badge-green">&#10003; Completed</span></td></tr>
+                <tr><td><span class="badge badge-blue">VAN-03</span></td><td style="font-family:'JetBrains Mono',monospace;">12:30</td><td>CUN Airport</td><td>Live Aqua Beach Resort</td><td>3 crew</td><td><span class="badge badge-amber">En Route</span></td></tr>
+                <tr><td><span class="badge badge-blue">VAN-04</span></td><td style="font-family:'JetBrains Mono',monospace;">19:30</td><td>Hyatt Regency MIA</td><td>MIA Airport Terminal J</td><td>6 crew</td><td><span class="badge badge-gray">&#128336; Scheduled</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /page -->
+</div><!-- /main -->
+
+<!-- CREW DETAIL MODAL -->
+<div class="modal-overlay" id="crew-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('crew-modal')">&#10005;</button>
+    <div id="crew-modal-content"></div>
+  </div>
+</div>
+
+<!-- CALENDAR MODAL -->
+<div class="modal-overlay" id="cal-modal">
+  <div class="modal" style="width:420px;">
+    <button class="modal-close" onclick="closeModal('cal-modal')">&#10005;</button>
+    <div id="cal-modal-content"></div>
+  </div>
+</div>
+
+<!-- FIND CREW MODAL -->
+<div class="modal-overlay" id="find-crew-modal">
+  <div class="modal" style="width:500px;">
+    <button class="modal-close" onclick="closeModal('find-crew-modal')">&#10005;</button>
+    <div class="modal-title">&#128269; Find Available Crew</div>
+    <div class="modal-sub">Search reserve and off-duty crew by base, role, or certification</div>
+    <input type="text" class="search-input" placeholder="Search name, base, employee ID..." oninput="searchCrew(this.value)" id="crew-search-input">
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <select class="filter-select" style="flex:1;" onchange="filterFindRole(this.value)">
+        <option value="all">All Roles</option>
+        <option value="Captain">Captain</option>
+        <option value="First Officer">First Officer</option>
+        <option value="Flight Attendant">Flight Attendant</option>
+      </select>
+      <select class="filter-select" style="flex:1;">
+        <option>All Bases</option>
+        <option>DFW</option><option>MIA</option><option>DEN</option><option>LAX</option>
+      </select>
+      <select class="filter-select" style="flex:1;">
+        <option>Any Cert</option>
+        <option>A320</option><option>A321</option><option>ETOPS</option><option>CAT III</option>
+      </select>
+    </div>
+    <div id="crew-search-results"></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════ DATA ═══════════════
+
+const crewData = [
+  {id:1,name:'Capt. James Rodriguez',role:'Captain',cert:'A320',base:'DFW',location:'Airborne',assignment:'AA001 DFW→MIA',dept:'06:30',arr:'10:15',duty:4.5,fatigue:'LOW',status:'flying',initials:'JR',color:'#0077B6'},
+  {id:2,name:'FO Sarah Kim',role:'First Officer',cert:'A320',base:'DFW',location:'Airborne',assignment:'AA001 DFW→MIA',dept:'06:30',arr:'10:15',duty:4.5,fatigue:'LOW',status:'flying',initials:'SK',color:'#0077B6'},
+  {id:3,name:'FA Maria Chen',role:'Flight Attendant',cert:'—',base:'DFW',location:'Airborne',assignment:'AA001 DFW→MIA',dept:'06:30',arr:'10:15',duty:4.5,fatigue:'LOW',status:'flying',initials:'MC',color:'#0077B6'},
+  {id:4,name:'Capt. David Park',role:'Captain',cert:'A320+A321',base:'DFW',location:'Airborne',assignment:'AA003 DFW→LAX',dept:'08:00',arr:'09:45',duty:6.2,fatigue:'MED',status:'flying-delayed',initials:'DP',color:'#B45309'},
+  {id:5,name:'FO Tom Wilson',role:'First Officer',cert:'A320',base:'MIA',location:'Ground',assignment:'AA101 MIA→DFW',dept:'09:30',arr:'13:00',duty:2.1,fatigue:'LOW',status:'rest',initials:'TW',color:'#475569'},
+  {id:6,name:'FA Ana Martinez',role:'Flight Attendant',cert:'—',base:'MIA',location:'Airborne',assignment:'AA201 MIA→DFW',dept:'07:45',arr:'11:20',duty:8.9,fatigue:'MED',status:'flying',initials:'AM',color:'#D97706'},
+  {id:7,name:'FO Marcus Williams',role:'First Officer',cert:'A320',base:'MIA',location:'Airborne',assignment:'AA201 MIA→DFW',dept:'07:45',arr:'11:20',duty:9.4,fatigue:'HIGH',status:'flying',initials:'MW',color:'#DC2626'},
+  {id:8,name:'Capt. Lisa Thompson',role:'Captain',cert:'A320+A321',base:'MIA',location:'Airborne',assignment:'AA201 MIA→DFW',dept:'07:45',arr:'11:20',duty:8.5,fatigue:'MED',status:'flying',initials:'LT',color:'#D97706'},
+  {id:9,name:'FA James Davis',role:'Flight Attendant',cert:'—',base:'DFW',location:'Airborne',assignment:'AA001 DFW→MIA',dept:'06:30',arr:'10:15',duty:4.5,fatigue:'LOW',status:'flying',initials:'JD',color:'#0077B6'},
+  {id:10,name:'FA Elena Lopez',role:'Flight Attendant',cert:'—',base:'DFW',location:'Airborne',assignment:'AA001 DFW→MIA',dept:'06:30',arr:'10:15',duty:4.5,fatigue:'LOW',status:'flying',initials:'EL',color:'#0077B6'},
+  {id:11,name:'Capt. Robert Lee',role:'Captain',cert:'A320',base:'DEN',location:'Ground',assignment:'AA404 DFW→DEN',dept:'14:30',arr:'16:45',duty:1.2,fatigue:'LOW',status:'reserve',initials:'RL',color:'#059669'},
+  {id:12,name:'FO Jennifer Adams',role:'First Officer',cert:'A320+A321',base:'DFW',location:'Airborne',assignment:'AA003 DFW→LAX',dept:'08:00',arr:'09:45',duty:6.2,fatigue:'MED',status:'flying-delayed',initials:'JA',color:'#B45309'},
+  {id:13,name:'FA Miguel Torres',role:'Flight Attendant',cert:'—',base:'DFW',location:'Airborne',assignment:'AA003 DFW→LAX',dept:'08:00',arr:'09:45',duty:6.2,fatigue:'MED',status:'flying-delayed',initials:'MT',color:'#B45309'},
+  {id:14,name:'FA Linh Nguyen',role:'Flight Attendant',cert:'—',base:'LAX',location:'Airborne',assignment:'AA003 DFW→LAX',dept:'08:00',arr:'09:45',duty:6.2,fatigue:'MED',status:'flying-delayed',initials:'LN',color:'#B45309'},
+  {id:15,name:'Capt. Tyrone Jackson',role:'Captain',cert:'A320+A321',base:'DFW',location:'Ground',assignment:'AA404 DFW→DEN',dept:'14:30',arr:'16:45',duty:3.5,fatigue:'LOW',status:'reserve',initials:'TJ',color:'#059669'},
+  {id:16,name:'FO Amy Chen',role:'First Officer',cert:'A320',base:'DEN',location:'Hotel',assignment:'DEN Layover',dept:'—',arr:'—',duty:0,fatigue:'LOW',status:'rest',initials:'AC',color:'#475569'},
+  {id:17,name:'FA Priya Sharma',role:'Flight Attendant',cert:'—',base:'MIA',location:'Hotel',assignment:'MIA Layover',dept:'—',arr:'—',duty:2.2,fatigue:'LOW',status:'rest',initials:'PS',color:'#475569'},
+  {id:18,name:'Capt. Carlos Rivera',role:'Captain',cert:'A320+A321',base:'MIA',location:'Ground',assignment:'Reserve MIA-CAP-01',dept:'—',arr:'—',duty:0,fatigue:'LOW',status:'reserve',initials:'CR',color:'#059669'},
+  {id:19,name:'FA Jackson Brown',role:'Flight Attendant',cert:'—',base:'MIA',location:'Airborne',assignment:'AA201 MIA→DFW',dept:'07:45',arr:'11:20',duty:8.5,fatigue:'MED',status:'flying',initials:'JB',color:'#D97706'},
+  {id:20,name:'FO Diana Patel',role:'First Officer',cert:'A320',base:'DFW',location:'Ground',assignment:'Reserve DFW-FO-02',dept:'—',arr:'—',duty:0,fatigue:'LOW',status:'reserve',initials:'DP',color:'#059669'}
+];
+
+const calData = [
+  {name:'Capt. Rodriguez',schedule:['AA001','AA001','OFF','AA001','AA301','OFF','TRN']},
+  {name:'FO Kim',schedule:['AA001','OFF','AA002','AA001','AA301','RSV','OFF']},
+  {name:'FA Chen',schedule:['AA001','AA001','OFF','AA001','AA301','OFF','OFF']},
+  {name:'Capt. Park',schedule:['TRN','AA003','AA003','AA003','OFF','OFF','AA003']},
+  {name:'FO Wilson',schedule:['OFF','RSV','AA101','AA101','AA101','OFF','RSV']},
+  {name:'FA Martinez',schedule:['AA201','AA201','AA201','AA201','OFF','RSV','AA205']},
+  {name:'FO Williams',schedule:['AA201','AA201','AA201','AA201','OFF','OFF','AA205']},
+  {name:'Capt. Thompson',schedule:['OFF','OFF','AA201','AA201','AA201','TRN','OFF']},
+  {name:'FA Davis',schedule:['AA001','AA001','OFF','AA001','AA301','OFF','RSV']},
+  {name:'FA Lopez',schedule:['AA001','AA001','OFF','AA001','AA301','RSV','OFF']},
+  {name:'Capt. Lee',schedule:['RSV','RSV','RSV','AA404','AA404','OFF','OFF']},
+  {name:'FO Adams',schedule:['OFF','AA003','AA003','AA003','RSV','OFF','AA003']},
+  {name:'FA Torres',schedule:['OFF','AA003','AA003','AA003','OFF','TRN','OFF']},
+  {name:'FA Nguyen',schedule:['RSV','AA003','AA003','AA003','OFF','OFF','RSV']},
+  {name:'Capt. Jackson',schedule:['TRN','TRN','RSV','AA404','AA404','OFF','OFF']}
+];
+
+const certData = [
+  {name:'Capt. Rodriguez',role:'Captain',a320:true,a321:true,cat3:true,etops:true,emrg:true,med:true,medWarn:false,expires:'Dec 2026',expDays:215},
+  {name:'FO Kim',role:'First Officer',a320:true,a321:false,cat3:true,etops:true,emrg:true,med:true,medWarn:false,expires:'Mar 2027',expDays:305},
+  {name:'Capt. Park',role:'Captain',a320:true,a321:true,cat3:true,etops:true,emrg:true,med:false,medWarn:true,expires:'Jun 2026',expDays:28},
+  {name:'FA Chen',role:'Flight Attendant',a320:true,a321:false,cat3:false,etops:false,emrg:true,med:true,medWarn:false,expires:'Jan 2027',expDays:246},
+  {name:'FO Williams',role:'First Officer',a320:true,a321:false,cat3:true,etops:true,emrg:true,med:true,medWarn:false,expires:'Sep 2026',expDays:123},
+  {name:'FA Martinez',role:'Flight Attendant',a320:true,a321:false,cat3:false,etops:false,emrg:true,med:true,medWarn:false,expires:'Aug 2026',expDays:62},
+  {name:'Capt. Thompson',role:'Captain',a320:true,a321:true,cat3:true,etops:true,emrg:true,med:true,medWarn:false,expires:'Nov 2026',expDays:185},
+  {name:'FO Adams',role:'First Officer',a320:true,a321:true,cat3:false,etops:true,emrg:true,med:true,medWarn:false,expires:'Jul 2026',expDays:61},
+  {name:'Capt. Lee',role:'Captain',a320:true,a321:false,cat3:true,etops:false,emrg:true,med:true,medWarn:false,expires:'Feb 2027',expDays:275},
+  {name:'FA Lopez',role:'Flight Attendant',a320:true,a321:false,cat3:false,etops:false,emrg:true,med:true,medWarn:false,expires:'Apr 2027',expDays:336}
+];
+
+const reservePool = [
+  {name:'Capt. Kevin Richards',role:'Captain',base:'MIA',cert:'A320+A321',initials:'KR',color:'#059669',id:'KMR-001'},
+  {name:'Capt. Sandra Ellis',role:'Captain',base:'MIA',cert:'A320',initials:'SE',color:'#059669',id:'SEL-002'},
+  {name:'FO Daniel Cruz',role:'First Officer',base:'MIA',cert:'A320',initials:'DC',color:'#0077B6',id:'DCR-003'},
+  {name:'Capt. Ray Foster',role:'Captain',base:'DFW',cert:'A320+A321',initials:'RF',color:'#059669',id:'RFO-004'},
+  {name:'Capt. Helen Nguyen',role:'Captain',base:'DFW',cert:'A320',initials:'HN',color:'#059669',id:'HNG-005'},
+  {name:'Capt. Brian Scott',role:'Captain',base:'DFW',cert:'A320+A321',initials:'BS',color:'#059669',id:'BSC-006'},
+  {name:'FO Maria Ortiz',role:'First Officer',base:'DFW',cert:'A320',initials:'MO',color:'#0077B6',id:'MOR-007'},
+  {name:'FO Alex Kim',role:'First Officer',base:'DFW',cert:'A320+A321',initials:'AK',color:'#0077B6',id:'AKI-008'},
+  {name:'FA Tara Jensen',role:'Flight Attendant',base:'DFW',cert:'—',initials:'TJ',color:'#7C3AED',id:'TJE-009'},
+  {name:'Capt. Victor Osei',role:'Captain',base:'DEN',cert:'A320',initials:'VO',color:'#059669',id:'VOS-010'}
+];
+
+// ═══════════════ SECTION TABS ═══════════════
+function showSection(id, el) {
+  document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.stab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'duty') { setTimeout(() => { initDutyChart(); }, 50); }
+  if (id === 'fatigue') { setTimeout(() => { initFatigueChart(); }, 50); }
+}
+
+// ═══════════════ SIDEBAR ═══════════════
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const mn = document.getElementById('main');
+  const btn = document.querySelector('.sidebar-toggle');
+  sb.classList.toggle('collapsed');
+  mn.classList.toggle('expanded');
+  btn.innerHTML = sb.classList.contains('collapsed') ? '&#9654;' : '&#9664;';
+}
+
+// ═══════════════ ROSTER ═══════════════
+function dutyColor(h) {
+  if (h >= 9) return '#FF5252';
+  if (h >= 8) return '#FFAB00';
+  return '#00C853';
+}
+
+function statusBadge(s) {
+  if (s === 'flying') return '<span class="badge badge-blue">&#9992; Flying</span>';
+  if (s === 'flying-delayed') return '<span class="badge badge-amber">&#9992; Flying (DELAYED)</span>';
+  if (s === 'reserve') return '<span class="badge badge-green">&#10003; Reserve</span>';
+  if (s === 'rest') return '<span class="badge badge-gray">&#127968; Hotel Rest</span>';
+  return '<span class="badge badge-gray">Off</span>';
+}
+
+function fatigueBadge(f, duty) {
+  if (duty >= 9 || f === 'HIGH') return '<span class="badge badge-red">&#9888; HIGH</span>';
+  if (f === 'MED' || duty >= 8) return '<span class="badge badge-amber">MED</span>';
+  return '<span class="badge badge-green">LOW</span>';
+}
+
+function renderRoster(data) {
+  const tbody = document.getElementById('roster-body');
+  tbody.innerHTML = '';
+  data.forEach((c, i) => {
+    const dc = dutyColor(c.duty);
+    const pct = c.duty > 0 ? Math.min((c.duty / 14) * 100, 100) : 0;
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-status', c.status);
+    tr.setAttribute('data-role', c.role);
+    tr.innerHTML = `
+      <td style="color:var(--text-dim);font-family:'JetBrains Mono',monospace;font-size:11px;">${i+1}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div style="width:28px;height:28px;border-radius:50%;background:${c.color}22;border:1px solid ${c.color}55;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:${c.color};flex-shrink:0;">${c.initials}</div>
+          <div>
+            <div style="font-size:12px;font-weight:600;">${c.name}</div>
+            <div style="font-size:10px;color:var(--text-dim);">ID: AC-${String(1000+c.id).padStart(4,'0')}</div>
+          </div>
+        </div>
+      </td>
+      <td><span style="font-size:10px;color:var(--text-dim);">${c.role}</span></td>
+      <td><span style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text-muted);">${c.cert}</span></td>
+      <td><span class="badge badge-teal">${c.base}</span></td>
+      <td style="font-size:11px;color:var(--text-muted);">${c.location}</td>
+      <td style="font-size:11px;font-weight:500;">${c.assignment}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${c.dept}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;">${c.arr}</td>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="fatigue-bar"><div class="fatigue-fill" style="width:${pct.toFixed(1)}%;background:${dc};"></div></div>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:${dc};">${c.duty > 0 ? c.duty.toFixed(1)+'h' : '—'}</span>
+        </div>
+      </td>
+      <td>${fatigueBadge(c.fatigue, c.duty)}</td>
+      <td>${statusBadge(c.status)}</td>
+    `;
+    tr.onclick = () => openCrewModal(c);
+    tbody.appendChild(tr);
+  });
+}
+
+function filterRoster(val) {
+  document.querySelectorAll('#roster-body tr').forEach(r => {
+    const s = r.getAttribute('data-status') || '';
+    if (val === 'all') { r.style.display = ''; return; }
+    r.style.display = (
+      (val === 'flying' && (s === 'flying' || s === 'flying-delayed')) ||
+      (val === 'reserve' && s === 'reserve') ||
+      (val === 'rest' && s === 'rest')
+    ) ? '' : 'none';
+  });
+}
+
+function filterRole(val) {
+  document.querySelectorAll('#roster-body tr').forEach(r => {
+    const role = r.getAttribute('data-role') || '';
+    r.style.display = (val === 'all' || role === val) ? '' : 'none';
+  });
+}
+
+// ═══════════════ TABLE SORT ═══════════════
+let sortDir = {};
+function sortTable(tableId, colIdx) {
+  const table = document.getElementById(tableId);
+  const tbody = table.querySelector('tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+  const asc = !sortDir[tableId + colIdx];
+  sortDir[tableId + colIdx] = asc;
+  rows.sort((a, b) => {
+    const av = a.cells[colIdx] ? a.cells[colIdx].innerText.trim() : '';
+    const bv = b.cells[colIdx] ? b.cells[colIdx].innerText.trim() : '';
+    const an = parseFloat(av);
+    const bn = parseFloat(bv);
+    if (!isNaN(an) && !isNaN(bn)) return asc ? an - bn : bn - an;
+    return asc ? av.localeCompare(bv) : bv.localeCompare(av);
+  });
+  rows.forEach(r => tbody.appendChild(r));
+}
+
+// ═══════════════ CALENDAR ═══════════════
+function cellClass(val) {
+  if (!val || val === 'OFF') return 'cal-cell cal-off';
+  if (val === 'RSV') return 'cal-cell cal-reserve';
+  if (val === 'TRN') return 'cal-cell cal-training';
+  if (val === 'HTL') return 'cal-cell cal-hotel';
+  return 'cal-cell cal-flight';
+}
+
+function renderCalendar() {
+  const days = ['May 27','May 28','May 29','May 30','May 31','Jun 1','Jun 2'];
+  const tbody = document.getElementById('cal-body');
+  tbody.innerHTML = '';
+  calData.forEach(crew => {
+    const tr = document.createElement('tr');
+    let cells = `<td style="font-size:11px;color:var(--text);">${crew.name}</td>`;
+    crew.schedule.forEach((s, i) => {
+      const today = i === 3;
+      const cls = cellClass(s) + (today ? ' cal-today' : '');
+      cells += `<td><div class="${cls}" onclick="openCalModal('${crew.name}','${days[i]}','${s}')">${s || 'OFF'}</div></td>`;
+    });
+    tr.innerHTML = cells;
+    tbody.appendChild(tr);
+  });
+}
+
+// ═══════════════ DUTY GAUGES ═══════════════
+const gaugeData = [
+  {name:'Capt. Rodriguez',duty:4.5,max:14,rest:9.5,risk:'LOW',color:'#00C853'},
+  {name:'Capt. Park',duty:6.2,max:14,rest:7.8,risk:'WATCH',color:'#FFAB00'},
+  {name:'FA Chen',duty:4.5,max:14,rest:9.5,risk:'LOW',color:'#00C853'},
+  {name:'FA Martinez',duty:8.9,max:14,rest:5.1,risk:'AMBER',color:'#FFAB00'},
+  {name:'FO Williams',duty:9.4,max:14,rest:4.6,risk:'HIGH',color:'#FF5252'}
+];
+
+function buildGauge(d) {
+  const pct = d.duty / d.max;
+  const r = 36; const cx = 48; const cy = 48;
+  const circ = 2 * Math.PI * r;
+  const dash = (pct * circ).toFixed(2);
+  const gap = (circ - pct * circ).toFixed(2);
+  const lastName = d.name.split(' ').pop();
+  return `
+    <div style="background:${d.color}12;border-radius:12px;padding:14px;border:1px solid ${d.color}22;text-align:center;">
+      <svg width="96" height="96" viewBox="0 0 96 96" role="img" aria-label="Duty gauge: ${d.name} ${d.duty}h of ${d.max}h max">
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="7"/>
+        <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${d.color}" stroke-width="7"
+          stroke-dasharray="${dash} ${gap}"
+          stroke-dashoffset="${(circ/4).toFixed(2)}"
+          stroke-linecap="round"/>
+        <text x="${cx}" y="${cy-5}" text-anchor="middle" fill="${d.color}" font-family="JetBrains Mono,monospace" font-size="13" font-weight="700">${d.duty.toFixed(1)}h</text>
+        <text x="${cx}" y="${cy+11}" text-anchor="middle" fill="rgba(255,255,255,0.35)" font-size="9">/ ${d.max}h max</text>
+      </svg>
+      <div style="font-size:11px;font-weight:700;color:${d.color};">${d.risk}</div>
+      <div style="font-size:12px;font-weight:600;margin-top:2px;">${lastName}</div>
+      <div style="font-size:10px;color:var(--text-muted);margin-top:2px;">Rest: <span style="color:${d.color};">${d.rest.toFixed(1)}h avail</span></div>
+    </div>
+  `;
+}
+
+function renderGauges() {
+  const row = document.getElementById('gauge-row');
+  if (row) row.innerHTML = gaugeData.map(buildGauge).join('');
+}
+
+// ═══════════════ FRMS CARDS ═══════════════
+const frmsData = [
+  {name:'Capt. Rodriguez',wocl:2.1,level:'LOW',color:'#00C853',note:'Good pre-duty rest. Low circadian risk.'},
+  {name:'FO Williams',wocl:6.8,level:'HIGH',color:'#FF5252',note:'Early departure + late previous duty period.'},
+  {name:'FA Martinez',wocl:4.9,level:'MED',color:'#FFAB00',note:'Cumulative fatigue, 3-day pairing.'},
+  {name:'Capt. Park',wocl:3.8,level:'MED',color:'#FFAB00',note:'Disrupted circadian from transcon.'},
+  {name:'FO Kim',wocl:1.8,level:'LOW',color:'#00C853',note:'Well-rested, afternoon sector.'}
+];
+
+function renderFRMS() {
+  const el = document.getElementById('frms-cards');
+  if (!el) return;
+  el.innerHTML = frmsData.map(f => {
+    const lastName = f.name.split(' ').pop();
+    return `
+      <div style="background:${f.color}0D;border:1px solid ${f.color}22;border-radius:12px;padding:14px;text-align:center;">
+        <div style="font-size:28px;font-weight:700;color:${f.color};font-family:'JetBrains Mono',monospace;">${f.wocl.toFixed(1)}</div>
+        <div style="font-size:9px;font-weight:600;color:${f.color};margin-bottom:6px;letter-spacing:0.08em;">WOCL SCORE</div>
+        <div style="font-size:11px;font-weight:600;margin-bottom:4px;">${lastName}</div>
+        <div style="font-size:10px;color:var(--text-muted);line-height:1.4;margin-bottom:8px;">${f.note}</div>
+        <span class="badge ${f.level === 'LOW' ? 'badge-green' : f.level === 'MED' ? 'badge-amber' : 'badge-red'}">${f.level}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// ═══════════════ CERTIFICATIONS ═══════════════
+function certIcon(ok, warn) {
+  if (warn) return '<span class="cert-icon cert-warn" title="Expiring soon">&#9888;</span>';
+  if (ok) return '<span class="cert-icon cert-ok">&#10003;</span>';
+  return '<span class="cert-icon cert-no">&mdash;</span>';
+}
+
+function renderCerts(data) {
+  const tbody = document.getElementById('cert-body');
+  tbody.innerHTML = '';
+  data.forEach(c => {
+    const expColor = c.expDays <= 30 ? '#FF5252' : c.expDays <= 60 ? '#FFAB00' : 'var(--text-muted)';
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-expdays', c.expDays);
+    tr.innerHTML = `
+      <td style="font-weight:600;font-size:12px;">${c.name}</td>
+      <td style="font-size:11px;color:var(--text-muted);">${c.role}</td>
+      <td style="text-align:center;">${certIcon(c.a320,false)}<div style="font-size:9px;color:var(--text-dim);">Current</div></td>
+      <td style="text-align:center;">${c.a321 ? certIcon(true,false)+'<div style="font-size:9px;color:var(--text-dim);">Current</div>' : '<span class="cert-icon cert-no">&mdash;</span><div style="font-size:9px;color:var(--text-dim);">Not Rated</div>'}</td>
+      <td style="text-align:center;">${certIcon(c.cat3,false)}</td>
+      <td style="text-align:center;">${certIcon(c.etops,false)}</td>
+      <td style="text-align:center;">${certIcon(c.emrg,false)}</td>
+      <td style="text-align:center;">${certIcon(c.med,c.medWarn)}</td>
+      <td>
+        <span style="font-size:11px;font-weight:600;color:${expColor};">${c.expires}</span>
+        ${c.expDays <= 90 ? '<br><span style="font-size:9px;color:'+expColor+';">'+c.expDays+' days</span>' : ''}
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function filterCerts(days) {
+  document.querySelectorAll('#cert-body tr').forEach(r => {
+    const d = parseInt(r.getAttribute('data-expdays') || '999');
+    r.style.display = (days === 'all' || d <= parseInt(days)) ? '' : 'none';
+  });
+}
+
+// ═══════════════ MESSAGING ═══════════════
+function showMsgTab(id, el) {
+  document.querySelectorAll('.msg-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.msg-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('msg-' + id).classList.add('active');
+  el.classList.add('active');
+}
+
+// ═══════════════ MODALS ═══════════════
+function openCrewModal(c) {
+  const dc = dutyColor(c.duty);
+  const fatigueColor = c.duty >= 9 || c.fatigue === 'HIGH' ? '#FF5252' : c.fatigue === 'MED' || c.duty >= 8 ? '#FFAB00' : '#00C853';
+  const pct = c.duty > 0 ? Math.min((c.duty / 14) * 100, 100) : 0;
+  document.getElementById('crew-modal-content').innerHTML = `
+    <div class="profile-row">
+      <div class="profile-avatar">${c.initials}</div>
+      <div style="flex:1;">
+        <div class="modal-title">${c.name}</div>
+        <div class="modal-sub">${c.role} &nbsp;&bull;&nbsp; Base: ${c.base} &nbsp;&bull;&nbsp; Employee: AC-${String(1000+c.id).padStart(4,'0')}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;">
+      <div class="profile-stat"><div class="profile-stat-val" style="color:${dc};">${c.duty > 0 ? c.duty.toFixed(1)+'h' : '—'}</div><div class="profile-stat-label">Duty Hours</div></div>
+      <div class="profile-stat"><div class="profile-stat-val" style="font-size:13px;">${c.location}</div><div class="profile-stat-label">Location</div></div>
+      <div class="profile-stat"><div class="profile-stat-val" style="color:${fatigueColor};font-size:14px;">${c.duty >= 9 || c.fatigue === 'HIGH' ? 'HIGH' : c.fatigue === 'MED' || c.duty >= 8 ? 'MED' : 'LOW'}</div><div class="profile-stat-label">Fatigue Level</div></div>
+    </div>
+    <div class="detail-grid" style="margin-bottom:20px;">
+      <div class="detail-row"><div class="detail-label">Assignment</div><div class="detail-val">${c.assignment}</div></div>
+      <div class="detail-row"><div class="detail-label">Certification</div><div class="detail-val">${c.cert}</div></div>
+      <div class="detail-row"><div class="detail-label">Departure</div><div class="detail-val">${c.dept}</div></div>
+      <div class="detail-row"><div class="detail-label">Arrival</div><div class="detail-val">${c.arr}</div></div>
+      <div class="detail-row"><div class="detail-label">Status</div><div class="detail-val">${c.status.replace(/-/g,' ').toUpperCase()}</div></div>
+      <div class="detail-row"><div class="detail-label">Seniority</div><div class="detail-val">${14 + c.id} years</div></div>
+    </div>
+    <div style="background:rgba(255,255,255,0.03);border-radius:8px;padding:12px;margin-bottom:16px;">
+      <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px;font-weight:600;letter-spacing:0.06em;">DUTY TIME PROGRESS (FAR 117)</div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="flex:1;background:rgba(255,255,255,0.06);border-radius:4px;height:8px;overflow:hidden;">
+          <div style="width:${pct.toFixed(1)}%;height:100%;background:${dc};border-radius:4px;"></div>
+        </div>
+        <span style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${dc};white-space:nowrap;">${c.duty > 0 ? c.duty.toFixed(1) : '0.0'}h / 14h</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:var(--text-dim);margin-top:4px;"><span>0h</span><span>7h mid</span><span>14h FAR max</span></div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="action-btn" style="flex:1;justify-content:center;" onclick="closeModal('crew-modal');alert('Swap request initiated for ${c.name.replace(/'/g,"\\'")}')">&#8646; Initiate Swap</button>
+      <button class="action-btn" style="flex:1;justify-content:center;" onclick="alert('Message sent to ${c.name.replace(/'/g,"\\'")}')">&#128172; Send Message</button>
+    </div>
+  `;
+  document.getElementById('crew-modal').classList.add('open');
+}
+
+function openCalModal(crew, day, assignment) {
+  const typeMap = {'OFF':'Off Duty','RSV':'Reserve Standby','TRN':'Simulator Training','HTL':'Hotel Layover'};
+  const label = typeMap[assignment] || (assignment + ' — Flight Pairing');
+  const isOff = assignment === 'OFF';
+  const isRsv = assignment === 'RSV';
+  const isTrn = assignment === 'TRN';
+  const icon = isOff ? '&#128708;' : isRsv ? '&#9989;' : isTrn ? '&#127946;' : '&#9992;';
+  document.getElementById('cal-modal-content').innerHTML = `
+    <div class="modal-title">${crew}</div>
+    <div class="modal-sub">${day}, 2026</div>
+    <div style="text-align:center;padding:20px 0;">
+      <div style="font-size:36px;margin-bottom:10px;">${icon}</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px;">${label}</div>
+      <span class="${isOff ? 'badge badge-gray' : isRsv ? 'badge badge-green' : isTrn ? 'badge badge-purple' : 'badge badge-blue'}" style="font-size:11px;padding:4px 12px;">${label.toUpperCase()}</span>
+    </div>
+    ${!isOff && !isRsv && !isTrn ? `
+    <div class="detail-grid" style="margin-top:16px;">
+      <div class="detail-row"><div class="detail-label">Flight Number</div><div class="detail-val">${assignment}</div></div>
+      <div class="detail-row"><div class="detail-label">Aircraft</div><div class="detail-val">A320-200</div></div>
+      <div class="detail-row"><div class="detail-label">Report Time</div><div class="detail-val">06:00 local</div></div>
+      <div class="detail-row"><div class="detail-label">Est. Duration</div><div class="detail-val">~3h 45m</div></div>
+    </div>` : ''}
+    ${isTrn ? `<div style="margin-top:16px;font-size:12px;color:var(--text-muted);line-height:1.6;">Recurrent simulator training &mdash; DFW Training Center, Bay 3. Session 08:00&ndash;14:00. Type: A320 Emergency Procedures &amp; Abnormal Checklist review. Instructor: Capt. M. Forsythe.</div>` : ''}
+    ${isRsv ? `<div style="margin-top:16px;font-size:12px;color:var(--text-muted);line-height:1.6;">Reserve duty period &mdash; available for activation within 1-hour call-out window. Must remain within 30 minutes of base airport. Standby phone required on. Uncalled reserve releases at 23:59.</div>` : ''}
+    ${isOff ? `<div style="margin-top:16px;font-size:12px;color:var(--text-muted);line-height:1.6;">Off duty day &mdash; mandatory rest in compliance with FAR 117. No crew member contact requirements. Rest period guaranteed by collective agreement.</div>` : ''}
+  `;
+  document.getElementById('cal-modal').classList.add('open');
+}
+
+function openFindCrew() {
+  renderSearchResults(reservePool);
+  document.getElementById('find-crew-modal').classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+});
+
+let findRoleFilter = 'all';
+function filterFindRole(val) { findRoleFilter = val; searchCrew(document.getElementById('crew-search-input').value); }
+
+function searchCrew(q) {
+  const filtered = reservePool.filter(c =>
+    (findRoleFilter === 'all' || c.role === findRoleFilter) &&
+    (c.name.toLowerCase().includes(q.toLowerCase()) || c.base.includes(q.toUpperCase()) || c.id.toLowerCase().includes(q.toLowerCase()))
+  );
+  renderSearchResults(filtered);
+}
+
+function renderSearchResults(data) {
+  const el = document.getElementById('crew-search-results');
+  if (!el) return;
+  if (data.length === 0) { el.innerHTML = '<div style="text-align:center;color:var(--text-muted);padding:20px;">No crew found matching criteria</div>'; return; }
+  el.innerHTML = data.map(c => `
+    <div class="search-result" onclick="alert('Activating ${c.name.replace(/'/g,"\\'")}...')">
+      <div style="width:36px;height:36px;border-radius:50%;background:${c.color}22;border:1px solid ${c.color}44;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:${c.color};flex-shrink:0;">${c.initials}</div>
+      <div style="flex:1;">
+        <div style="font-size:12px;font-weight:600;">${c.name}</div>
+        <div style="font-size:10px;color:var(--text-muted);">${c.role} &bull; Base: ${c.base} &bull; Cert: ${c.cert} &bull; ID: ${c.id}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;">
+        <span class="badge badge-green">Available</span>
+        <span style="font-size:10px;color:var(--text-dim);">Rest complete</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ═══════════════ CHARTS ═══════════════
+let dutyChartInst = null;
+let fatigueChartInst = null;
+
+function initDutyChart() {
+  const ctx = document.getElementById('dutyChart');
+  if (!ctx || dutyChartInst) return;
+  const names = crewData.map(c => c.name.replace('Capt. ','Cpt.').replace('First Officer','FO').replace('Flight Attendant','FA').split(' ').pop());
+  const duties = crewData.map(c => c.duty);
+  const colors = duties.map(d => d >= 9 ? '#FF5252' : d >= 8 ? '#FFAB00' : '#0077B6');
+  dutyChartInst = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: names,
+      datasets: [{
+        label: 'Duty hours',
+        data: duties,
+        backgroundColor: colors,
+        borderRadius: 4,
+        borderSkipped: false
+      }, {
+        label: 'FAR 117 Max (14h)',
+        data: names.map(() => 14),
+        type: 'line',
+        borderColor: 'rgba(255,82,82,0.5)',
+        borderWidth: 1.5,
+        borderDash: [5, 5],
+        pointRadius: 0,
+        fill: false,
+        tension: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.parsed.y.toFixed(1) + 'h' } }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#94A3B8', font: { size: 10 }, maxRotation: 45, autoSkip: false },
+          grid: { color: 'rgba(255,255,255,0.04)' }
+        },
+        y: {
+          min: 0, max: 15,
+          ticks: { color: '#94A3B8', font: { size: 10 }, callback: v => v + 'h' },
+          grid: { color: 'rgba(255,255,255,0.05)' }
+        }
+      }
+    }
+  });
+}
+
+function initFatigueChart() {
+  const ctx = document.getElementById('fatigueChart');
+  if (!ctx || fatigueChartInst) return;
+  const labels = [];
+  for (let h = 0; h <= 72; h += 6) labels.push(h === 0 ? 'Now' : '+' + h + 'h');
+  fatigueChartInst = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Captains (avg)', data: [4.5,4.8,5.1,4.3,3.8,3.2,3.0,3.5,4.2,4.8,5.1,4.6,4.1], borderColor: '#0077B6', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#0077B6', tension: 0.4, fill: false, borderDash: [] },
+        { label: 'First Officers (avg)', data: [6.8,7.1,7.4,6.5,5.2,4.1,3.8,4.4,5.3,6.2,6.8,6.1,5.5], borderColor: '#FF5252', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#FF5252', tension: 0.4, fill: false, borderDash: [5,3] },
+        { label: 'Flight Attendants (avg)', data: [4.9,5.2,5.5,4.8,4.2,3.6,3.3,3.9,4.7,5.3,5.6,5.0,4.4], borderColor: '#FFAB00', borderWidth: 2, pointRadius: 3, pointBackgroundColor: '#FFAB00', tension: 0.4, fill: false, borderDash: [2,4] }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.parsed.y.toFixed(1) } }
+      },
+      scales: {
+        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: {
+          min: 0, max: 10,
+          ticks: { color: '#94A3B8', font: { size: 10 } },
+          grid: { color: 'rgba(255,255,255,0.05)' },
+          title: { display: true, text: 'WOCL Score', color: '#64748B', font: { size: 10 } }
+        }
+      }
+    }
+  });
+}
+
+// ═══════════════ INIT ═══════════════
+document.addEventListener('DOMContentLoaded', () => {
+  renderRoster(crewData);
+  renderCalendar();
+  renderGauges();
+  renderFRMS();
+  renderCerts(certData);
+  setTimeout(initDutyChart, 150);
+});
+</script>
+</body>
+</html>

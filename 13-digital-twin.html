@@ -1,0 +1,1450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AERA AIR — Digital Twin & Scenario Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --primary:#002B5B;--secondary:#0077B6;--accent:#00D4FF;
+  --success:#00C853;--warning:#FFAB00;--error:#FF5252;
+  --bg:#0F172A;--card:rgba(0,212,255,0.05);
+  --border:rgba(0,212,255,0.15);--text:#E2E8F0;--muted:#64748B;
+  --sidebar:180px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;overflow-x:hidden;}
+/* ─── SIDEBAR ─── */
+.sidebar{
+  position:fixed;left:0;top:0;width:var(--sidebar);height:100vh;
+  background:rgba(0,20,50,0.97);border-right:1px solid var(--border);
+  z-index:100;overflow-y:auto;padding:16px 0;
+}
+.sidebar-logo{padding:0 16px 16px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.sidebar-logo span{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:2px;}
+.sidebar-logo div{font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:2px;}
+.nav-item{
+  display:block;padding:7px 16px;font-size:10px;color:var(--muted);
+  text-decoration:none;letter-spacing:0.5px;transition:all 0.2s;
+  border-left:2px solid transparent;white-space:nowrap;overflow:hidden;
+}
+.nav-item:hover{color:var(--accent);background:rgba(0,212,255,0.05);border-left-color:var(--accent);}
+.nav-item.active{color:var(--accent);background:rgba(0,212,255,0.1);border-left-color:var(--accent);font-weight:700;}
+.nav-num{font-family:'JetBrains Mono',monospace;font-size:9px;margin-right:4px;opacity:0.6;}
+/* ─── MAIN ─── */
+.main{margin-left:var(--sidebar);min-height:100vh;padding:0 0 60px;}
+/* ─── HEADER ─── */
+.header{
+  background:linear-gradient(135deg,rgba(0,43,91,0.95) 0%,rgba(0,119,182,0.3) 100%);
+  border-bottom:1px solid var(--border);padding:20px 32px;
+  position:sticky;top:0;z-index:50;backdrop-filter:blur(20px);
+}
+.header-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+.header-brand{display:flex;flex-direction:column;}
+.header-brand h1{font-size:22px;font-weight:900;letter-spacing:2px;color:#fff;}
+.header-brand h1 span{color:var(--accent);}
+.header-brand p{font-size:11px;color:var(--muted);font-family:'JetBrains Mono',monospace;margin-top:2px;}
+.header-controls{display:flex;align-items:center;gap:20px;flex-wrap:wrap;}
+.live-badge{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(0,200,83,0.1);border:1px solid rgba(0,200,83,0.3);
+  padding:6px 14px;border-radius:20px;font-size:11px;font-weight:600;color:var(--success);
+}
+.pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--success);animation:pulse 1.5s infinite;}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(0,200,83,0.4);}50%{opacity:0.8;box-shadow:0 0 0 6px rgba(0,200,83,0);}}
+.sim-toggle{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(0,212,255,0.05);border:1px solid var(--border);
+  padding:8px 16px;border-radius:8px;cursor:pointer;transition:all 0.3s;
+}
+.sim-toggle:hover{border-color:var(--accent);}
+.toggle-label{font-size:11px;font-weight:700;letter-spacing:1px;}
+.toggle-switch{
+  width:36px;height:18px;background:var(--muted);border-radius:9px;
+  position:relative;transition:all 0.3s;cursor:pointer;
+}
+.toggle-switch::after{
+  content:'';position:absolute;left:2px;top:2px;width:14px;height:14px;
+  border-radius:50%;background:#fff;transition:all 0.3s;
+}
+.toggle-switch.on{background:var(--warning);}
+.toggle-switch.on::after{left:20px;}
+.sync-counter{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);}
+/* ─── SECTIONS ─── */
+.section{padding:24px 32px;}
+.section-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;}
+.section-title{font-size:16px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;}
+.section-line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.section-badge{
+  font-size:9px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:1px;
+  background:rgba(0,212,255,0.1);border:1px solid var(--border);color:var(--accent);
+}
+/* ─── TWIN GRID ─── */
+.twin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.twin-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px;position:relative;overflow:hidden;transition:border-color 0.3s;
+}
+.twin-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--accent),transparent);
+  opacity:0.5;
+}
+.twin-card:hover{border-color:rgba(0,212,255,0.4);}
+.twin-card-title{
+  font-size:10px;font-weight:700;letter-spacing:2px;color:var(--accent);
+  text-transform:uppercase;margin-bottom:12px;display:flex;align-items:center;gap:6px;
+}
+.twin-card-title .dot{width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite;}
+/* ─── AIRCRAFT GRID ─── */
+.aircraft-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.ac-card{
+  background:rgba(0,0,0,0.3);border:1px solid rgba(255,255,255,0.06);
+  border-radius:6px;padding:7px;font-size:9px;transition:all 0.3s;cursor:default;
+}
+.ac-card:hover{border-color:var(--accent);background:rgba(0,212,255,0.05);}
+.ac-tail{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:10px;color:#fff;}
+.ac-type{color:var(--muted);font-size:8px;}
+.ac-status{
+  display:inline-block;font-size:7px;font-weight:700;padding:1px 5px;
+  border-radius:3px;margin:3px 0;letter-spacing:0.5px;
+}
+.ac-status.flying{background:rgba(0,200,83,0.2);color:var(--success);border:1px solid rgba(0,200,83,0.3);}
+.ac-status.ground{background:rgba(0,119,182,0.2);color:var(--secondary);border:1px solid rgba(0,119,182,0.3);}
+.ac-status.maint{background:rgba(255,171,0,0.2);color:var(--warning);border:1px solid rgba(255,171,0,0.3);}
+.ac-status.aog{background:rgba(255,82,82,0.2);color:var(--error);border:1px solid rgba(255,82,82,0.3);}
+.ac-route{color:var(--muted);font-size:8px;font-family:'JetBrains Mono',monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.health-bar{margin-top:4px;height:3px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;}
+.health-fill{height:100%;border-radius:2px;transition:width 1s ease;}
+.health-fill.high{background:linear-gradient(90deg,var(--success),#69f0ae);}
+.health-fill.med{background:linear-gradient(90deg,var(--warning),#ffd740);}
+.health-fill.low{background:linear-gradient(90deg,var(--error),#ff8a80);}
+.health-pct{font-size:8px;color:var(--muted);margin-top:2px;font-family:'JetBrains Mono',monospace;}
+/* ─── STATS ─── */
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid rgba(255,255,255,0.04);}
+.stat-row:last-child{border-bottom:none;}
+.stat-label{font-size:10px;color:var(--muted);}
+.stat-val{font-size:11px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.stat-val.green{color:var(--success);}
+.stat-val.amber{color:var(--warning);}
+.stat-val.red{color:var(--error);}
+.stat-val.cyan{color:var(--accent);}
+/* ─── DONUT WRAPPER ─── */
+.chart-wrap{position:relative;height:120px;margin:10px 0;}
+.donut-center{
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  text-align:center;pointer-events:none;
+}
+.donut-center .big{font-size:18px;font-weight:800;color:#fff;}
+.donut-center .small{font-size:9px;color:var(--muted);}
+/* ─── WEATHER MAP ─── */
+.weather-map{width:100%;height:160px;position:relative;}
+.weather-map svg{width:100%;height:100%;}
+/* ─── REVENUE TICKER ─── */
+.revenue-ticker{
+  font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;
+  color:var(--success);text-shadow:0 0 20px rgba(0,200,83,0.5);
+  margin:8px 0;
+}
+/* ─── SCENARIO SIMULATOR ─── */
+.sim-section{
+  background:rgba(0,212,255,0.02);border:1px solid var(--border);
+  border-radius:16px;margin:0 32px 24px;padding:24px;
+}
+.sim-section-title{
+  font-size:14px;font-weight:900;letter-spacing:2px;color:var(--accent);
+  text-transform:uppercase;margin-bottom:20px;display:flex;align-items:center;gap:10px;
+}
+.sim-layout{display:grid;grid-template-columns:300px 1fr 1fr;gap:20px;align-items:start;}
+/* ─── SCENARIO CARDS ─── */
+.scenario-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.scenario-card{
+  background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.08);
+  border-radius:8px;padding:10px;cursor:pointer;transition:all 0.25s;text-align:center;
+}
+.scenario-card:hover{
+  border-color:var(--accent);background:rgba(0,212,255,0.08);
+  transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,212,255,0.15);
+}
+.scenario-card.active{
+  border-color:var(--accent);background:rgba(0,212,255,0.12);
+  box-shadow:0 0 20px rgba(0,212,255,0.2);
+}
+.scenario-icon{font-size:20px;display:block;margin-bottom:4px;}
+.scenario-name{font-size:9px;font-weight:600;color:var(--text);line-height:1.3;}
+/* ─── CONFIG PANEL ─── */
+.config-panel{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;padding:18px;}
+.config-title{font-size:13px;font-weight:700;color:#fff;margin-bottom:14px;}
+.config-desc{font-size:10px;color:var(--muted);margin-bottom:16px;line-height:1.6;}
+.config-label{font-size:10px;font-weight:600;color:var(--accent);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase;}
+.severity-slider-wrap{margin-bottom:16px;}
+.severity-slider{width:100%;appearance:none;height:4px;border-radius:2px;outline:none;cursor:pointer;
+  background:linear-gradient(90deg,var(--success),var(--warning),var(--error));}
+.severity-slider::-webkit-slider-thumb{appearance:none;width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;cursor:pointer;}
+.severity-labels{display:flex;justify-content:space-between;font-size:8px;color:var(--muted);margin-top:4px;}
+.dur-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:14px;}
+.dur-btn{
+  background:rgba(0,0,0,0.4);border:1px solid rgba(255,255,255,0.1);
+  border-radius:4px;padding:5px 2px;font-size:9px;font-weight:600;color:var(--muted);
+  cursor:pointer;transition:all 0.2s;text-align:center;
+}
+.dur-btn:hover,.dur-btn.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.1);}
+.config-select{
+  width:100%;background:rgba(0,0,0,0.5);border:1px solid var(--border);
+  color:var(--text);padding:7px 10px;border-radius:6px;font-size:10px;
+  font-family:'Inter',sans-serif;outline:none;margin-bottom:12px;
+}
+.config-select:focus{border-color:var(--accent);}
+.check-group{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;}
+.check-item{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);cursor:pointer;}
+.check-item input{accent-color:var(--accent);}
+.run-btn{
+  width:100%;padding:14px;border:none;border-radius:8px;cursor:pointer;
+  background:linear-gradient(135deg,var(--secondary),var(--accent));
+  color:#fff;font-size:13px;font-weight:800;letter-spacing:2px;
+  transition:all 0.3s;position:relative;overflow:hidden;
+}
+.run-btn:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,212,255,0.4);}
+.run-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+.run-btn::after{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+  transition:left 0.5s;
+}
+.run-btn:hover::after{left:100%;}
+/* ─── RESULTS PANEL ─── */
+.results-panel{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:10px;padding:18px;min-height:400px;}
+.results-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  height:300px;color:var(--muted);text-align:center;gap:12px;
+}
+.results-empty .big-icon{font-size:48px;opacity:0.3;}
+.progress-bar-wrap{margin:20px 0;}
+.progress-bar{
+  height:6px;background:rgba(255,255,255,0.05);border-radius:3px;overflow:hidden;margin-bottom:6px;
+}
+.progress-fill{
+  height:100%;width:0%;border-radius:3px;
+  background:linear-gradient(90deg,var(--secondary),var(--accent));
+  transition:width 0.1s linear;
+}
+.progress-label{font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.result-title{font-size:13px;font-weight:800;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.impact-block{margin-bottom:14px;}
+.impact-block-title{
+  font-size:9px;font-weight:700;letter-spacing:1.5px;color:var(--accent);
+  text-transform:uppercase;padding:4px 8px;background:rgba(0,212,255,0.08);
+  border-radius:4px;margin-bottom:8px;
+}
+.impact-row{display:flex;justify-content:space-between;padding:3px 0;font-size:10px;border-bottom:1px solid rgba(255,255,255,0.04);}
+.impact-row:last-child{border-bottom:none;}
+.impact-key{color:var(--muted);}
+.impact-val{font-family:'JetBrains Mono',monospace;font-weight:600;}
+.impact-val.neg{color:var(--error);}
+.impact-val.pos{color:var(--success);}
+.impact-val.warn{color:var(--warning);}
+.impact-val.neutral{color:var(--accent);}
+.recovery-list{padding:0;list-style:none;}
+.recovery-list li{
+  font-size:10px;color:var(--text);padding:4px 0;
+  display:flex;align-items:flex-start;gap:6px;border-bottom:1px solid rgba(255,255,255,0.04);
+}
+.recovery-list li::before{content:counter(item);counter-increment:item;
+  background:var(--accent);color:#000;font-size:8px;font-weight:700;
+  width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.recovery-list{counter-reset:item;}
+.risk-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px;}
+.risk-item{background:rgba(0,0,0,0.3);border-radius:6px;padding:8px;}
+.risk-label{font-size:8px;color:var(--muted);margin-bottom:4px;}
+.risk-score{font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.risk-bar{height:3px;border-radius:2px;margin-top:4px;background:rgba(255,255,255,0.1);}
+.risk-fill{height:100%;border-radius:2px;}
+.recovery-chart-wrap{margin-top:16px;height:150px;position:relative;}
+/* ─── SYNC BAR ─── */
+.sync-bar{
+  position:fixed;bottom:0;left:var(--sidebar);right:0;
+  background:rgba(0,10,25,0.97);border-top:1px solid var(--border);
+  padding:10px 32px;display:flex;align-items:center;gap:20px;
+  flex-wrap:wrap;z-index:50;backdrop-filter:blur(10px);
+}
+.sync-source{font-size:9px;display:flex;align-items:center;gap:4px;}
+.sync-source span{color:var(--success);}
+.sync-metric{font-size:9px;color:var(--muted);font-family:'JetBrains Mono',monospace;}
+.sync-metric strong{color:var(--accent);}
+.sync-btns{margin-left:auto;display:flex;gap:8px;}
+.sync-btn{
+  font-size:10px;font-weight:600;padding:6px 14px;border-radius:6px;cursor:pointer;
+  border:1px solid var(--border);background:rgba(0,212,255,0.05);color:var(--accent);
+  transition:all 0.2s;letter-spacing:0.5px;
+}
+.sync-btn:hover{background:rgba(0,212,255,0.15);border-color:var(--accent);}
+/* ─── TOAST ─── */
+.toast{
+  position:fixed;top:80px;right:24px;z-index:200;
+  background:rgba(0,200,83,0.15);border:1px solid var(--success);
+  border-radius:8px;padding:12px 18px;font-size:11px;font-weight:600;color:var(--success);
+  transform:translateX(120%);transition:transform 0.3s;box-shadow:0 8px 30px rgba(0,200,83,0.2);
+}
+.toast.show{transform:translateX(0);}
+/* ─── SIM MODE HEADER OVERLAY ─── */
+.header.sim-active{
+  background:linear-gradient(135deg,rgba(50,30,0,0.95) 0%,rgba(100,60,0,0.5) 100%);
+  border-bottom-color:rgba(255,171,0,0.3);
+}
+.sim-active-badge{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(255,171,0,0.1);border:1px solid rgba(255,171,0,0.4);
+  padding:6px 14px;border-radius:20px;font-size:11px;font-weight:700;color:var(--warning);
+}
+.amber-pulse{width:8px;height:8px;border-radius:50%;background:var(--warning);animation:pulse-amber 1s infinite;}
+@keyframes pulse-amber{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,171,0,0.5);}50%{opacity:0.7;box-shadow:0 0 0 6px rgba(255,171,0,0);}}
+/* ─── CREW / FATIGUE INDICATORS ─── */
+.fatigue-bar{display:flex;gap:4px;margin-top:6px;}
+.fatigue-dot{width:8px;height:8px;border-radius:50%;}
+.fatigue-dot.ok{background:var(--success);}
+.fatigue-dot.warn{background:var(--warning);}
+/* ─── WIND BARBS ─── */
+.wind-label{font-size:7px;fill:rgba(255,255,255,0.6);}
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+/* ─── RESPONSIVE ─── */
+@media(max-width:1200px){
+  .twin-grid{grid-template-columns:repeat(2,1fr);}
+  .sim-layout{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+  <div class="sidebar-logo">
+    <span>AERA AIR</span>
+    <div>PLATFORM SUITE</div>
+  </div>
+  <a href="01-customer-experience.html" class="nav-item"><span class="nav-num">01</span>Customer Exp.</a>
+  <a href="02-customer-portal.html" class="nav-item"><span class="nav-num">02</span>Customer Portal</a>
+  <a href="03-mobile-app.html" class="nav-item"><span class="nav-num">03</span>Mobile App</a>
+  <a href="04-aera-ai.html" class="nav-item"><span class="nav-num">04</span>AERA AI</a>
+  <a href="05-digital-airport.html" class="nav-item"><span class="nav-num">05</span>Digital Airport</a>
+  <a href="06-operations-control.html" class="nav-item"><span class="nav-num">06</span>Ops Control</a>
+  <a href="07-crew-management.html" class="nav-item"><span class="nav-num">07</span>Crew Mgmt</a>
+  <a href="08-maintenance.html" class="nav-item"><span class="nav-num">08</span>Maintenance</a>
+  <a href="09-revenue-management.html" class="nav-item"><span class="nav-num">09</span>Revenue Mgmt</a>
+  <a href="10-network-planning.html" class="nav-item"><span class="nav-num">10</span>Network Planning</a>
+  <a href="11-customer-360.html" class="nav-item"><span class="nav-num">11</span>Customer 360</a>
+  <a href="12-executive-command.html" class="nav-item"><span class="nav-num">12</span>Executive Cmd</a>
+  <a href="13-digital-twin.html" class="nav-item active"><span class="nav-num">13</span>Digital Twin</a>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast">Report exported successfully</div>
+
+<!-- MAIN -->
+<div class="main">
+
+<!-- HEADER -->
+<header class="header" id="mainHeader">
+  <div class="header-top">
+    <div class="header-brand">
+      <h1>AERA AIR — <span>DIGITAL TWIN</span> COMMAND</h1>
+      <p>Real-Time Airline Simulation Engine v4.2 &nbsp;|&nbsp; Monte Carlo Engine &nbsp;|&nbsp; AI Recovery Planner</p>
+    </div>
+    <div class="header-controls">
+      <div class="live-badge" id="liveBadge">
+        <div class="pulse-dot" id="pulseDot"></div>
+        <span id="liveLabel">TWIN SYNCHRONIZED — LIVE</span>
+      </div>
+      <div class="sim-toggle" onclick="toggleSimMode()" id="simToggle">
+        <span class="toggle-label" id="toggleLabel" style="color:var(--muted)">SIMULATION MODE: OFF</span>
+        <div class="toggle-switch" id="toggleSwitch"></div>
+      </div>
+      <div class="sync-counter">Last sync: <span id="syncTime">--:--:--</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- SECTION 1: LIVE AIRLINE STATE -->
+<div class="section">
+  <div class="section-header">
+    <div class="section-title" style="color:var(--accent)">Live Airline State</div>
+    <div class="section-line"></div>
+    <div class="section-badge">DIGITAL TWIN VIEW</div>
+  </div>
+  <div class="twin-grid">
+
+    <!-- AIRCRAFT TWIN -->
+    <div class="twin-card" style="grid-column:1/-1;">
+      <div class="twin-card-title"><div class="dot"></div>Aircraft Twin — Fleet Health Monitor</div>
+      <div class="aircraft-grid" id="aircraftGrid"></div>
+    </div>
+
+    <!-- PASSENGER TWIN -->
+    <div class="twin-card">
+      <div class="twin-card-title"><div class="dot"></div>Passenger Twin</div>
+      <div class="chart-wrap" style="height:130px;">
+        <canvas id="passengerChart"></canvas>
+        <div class="donut-center">
+          <div class="big">8,247</div>
+          <div class="small">Total Today</div>
+        </div>
+      </div>
+      <div class="stat-row"><span class="stat-label">Checked In</span><span class="stat-val cyan">3,891</span></div>
+      <div class="stat-row"><span class="stat-label">Airborne</span><span class="stat-val green">2,847</span></div>
+      <div class="stat-row"><span class="stat-label">Arrived</span><span class="stat-val" style="color:var(--muted)">1,354</span></div>
+      <div class="stat-row"><span class="stat-label">Disrupted</span><span class="stat-val amber">155</span></div>
+      <div class="stat-row" style="margin-top:8px;"><span class="stat-label">Satisfaction Score</span><span class="stat-val green" id="satScore">4.4 / 5.0</span></div>
+    </div>
+
+    <!-- CREW TWIN -->
+    <div class="twin-card">
+      <div class="twin-card-title"><div class="dot"></div>Crew Twin</div>
+      <div class="stat-row"><span class="stat-label">Crew On Duty</span><span class="stat-val cyan">89</span></div>
+      <div class="stat-row"><span class="stat-label">Pilots Active</span><span class="stat-val green">36</span></div>
+      <div class="stat-row"><span class="stat-label">Flight Attendants</span><span class="stat-val green">53</span></div>
+      <div class="stat-row"><span class="stat-label">Reserve Available</span><span class="stat-val cyan">12</span></div>
+      <div class="stat-row"><span class="stat-label">Duty Compliance</span><span class="stat-val green">100%</span></div>
+      <div style="margin-top:10px;">
+        <div class="stat-label" style="margin-bottom:6px;">Fatigue Risk Assessment</div>
+        <div class="fatigue-bar">
+          <div class="fatigue-dot ok"></div><div class="fatigue-dot ok"></div>
+          <div class="fatigue-dot ok"></div><div class="fatigue-dot ok"></div>
+          <div class="fatigue-dot ok"></div><div class="fatigue-dot ok"></div>
+          <div class="fatigue-dot ok"></div><div class="fatigue-dot ok"></div>
+          <div class="fatigue-dot warn"></div><div class="fatigue-dot warn"></div>
+          <div class="fatigue-dot warn"></div>
+        </div>
+        <div style="font-size:9px;color:var(--warning);margin-top:5px;">3 crew members — elevated fatigue</div>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="stat-label" style="margin-bottom:4px;">Crew Utilization</div>
+        <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;">
+          <div style="width:87%;height:100%;background:linear-gradient(90deg,var(--success),var(--accent));border-radius:2px;"></div>
+        </div>
+        <div style="font-size:9px;color:var(--muted);margin-top:3px;">87% — Optimal</div>
+      </div>
+    </div>
+
+    <!-- REVENUE TWIN -->
+    <div class="twin-card">
+      <div class="twin-card-title"><div class="dot"></div>Revenue Twin</div>
+      <div class="revenue-ticker" id="revTicker">$1,247,890</div>
+      <div style="font-size:9px;color:var(--muted);margin-bottom:10px;">Today's Total Revenue (Live)</div>
+      <div class="stat-row"><span class="stat-label">Revenue / Seat Mile</span><span class="stat-val green">$0.142</span></div>
+      <div class="stat-row"><span class="stat-label">Yield Per Seat</span><span class="stat-val cyan">$142</span></div>
+      <div class="stat-row"><span class="stat-label">Ancillary Attach</span><span class="stat-val green">67%</span></div>
+      <div class="stat-row"><span class="stat-label">Corporate Bookings</span><span class="stat-val cyan">234</span></div>
+      <div class="stat-row"><span class="stat-label">Upgrade Revenue</span><span class="stat-val green">$18,420</span></div>
+      <div class="stat-row"><span class="stat-label">Avg Load Factor</span><span class="stat-val green">84.2%</span></div>
+    </div>
+
+    <!-- WEATHER TWIN -->
+    <div class="twin-card">
+      <div class="twin-card-title"><div class="dot"></div>Weather Twin — Network Overlay</div>
+      <div class="weather-map">
+        <svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" style="background:rgba(0,0,0,0.3);border-radius:6px;">
+          <!-- US outline simplified -->
+          <path d="M40,60 L80,50 L120,45 L160,48 L200,50 L240,48 L280,50 L320,55 L360,60
+                   L370,80 L375,110 L365,140 L340,160 L310,170 L290,180 L270,175
+                   L240,185 L210,190 L180,185 L150,180 L120,175 L90,165 L60,150
+                   L45,130 L35,100 Z"
+                fill="rgba(0,119,182,0.08)" stroke="rgba(0,212,255,0.3)" stroke-width="1"/>
+          <!-- Florida -->
+          <path d="M290,180 L300,195 L295,210 L285,210 L280,195 L285,185Z"
+                fill="rgba(0,119,182,0.08)" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+          <!-- Gulf coast curve -->
+          <path d="M240,185 L260,188 L280,190 L290,180" fill="none" stroke="rgba(0,212,255,0.2)" stroke-width="1"/>
+          <!-- Storm cell DFW -->
+          <circle cx="195" cy="130" r="22" fill="rgba(255,82,82,0.15)" stroke="rgba(255,82,82,0.5)" stroke-width="1.5">
+            <animate attributeName="r" values="20;26;20" dur="2s" repeatCount="indefinite"/>
+            <animate attributeName="opacity" values="0.6;1;0.6" dur="2s" repeatCount="indefinite"/>
+          </circle>
+          <text x="195" y="133" text-anchor="middle" fill="#FF5252" font-size="7" font-family="Inter" font-weight="700">DFW STORM</text>
+          <!-- Advisory MIA -->
+          <circle cx="310" cy="175" r="14" fill="rgba(255,171,0,0.12)" stroke="rgba(255,171,0,0.4)" stroke-width="1">
+            <animate attributeName="r" values="12;16;12" dur="3s" repeatCount="indefinite"/>
+          </circle>
+          <text x="310" y="178" text-anchor="middle" fill="#FFAB00" font-size="6" font-family="Inter" font-weight="700">MIA ADVY</text>
+          <!-- Airports -->
+          <circle cx="195" cy="130" r="3" fill="#FF5252"/>
+          <text x="195" y="122" text-anchor="middle" class="wind-label" font-family="Inter" fill="rgba(255,255,255,0.7)" font-size="7">DFW</text>
+          <circle cx="310" cy="175" r="3" fill="#FFAB00"/>
+          <text x="310" y="167" text-anchor="middle" class="wind-label" font-family="Inter" fill="rgba(255,255,255,0.7)" font-size="7">MIA</text>
+          <circle cx="165" cy="90" r="3" fill="var(--success)"/>
+          <text x="165" y="83" text-anchor="middle" class="wind-label" font-family="Inter" fill="rgba(255,255,255,0.7)" font-size="7">DEN</text>
+          <circle cx="100" cy="140" r="3" fill="var(--success)"/>
+          <text x="100" y="133" text-anchor="middle" class="wind-label" font-family="Inter" fill="rgba(255,255,255,0.7)" font-size="7">LAX</text>
+          <circle cx="340" cy="90" r="3" fill="var(--success)"/>
+          <text x="340" y="83" text-anchor="middle" class="wind-label" font-family="Inter" fill="rgba(255,255,255,0.7)" font-size="7">JFK</text>
+          <!-- CUN (Caribbean, off map hint) -->
+          <circle cx="260" cy="205" r="3" fill="var(--success)"/>
+          <text x="260" y="215" text-anchor="middle" class="wind-label" font-family="Inter" fill="rgba(255,255,255,0.5)" font-size="6">CUN</text>
+          <!-- Wind barbs DFW -->
+          <line x1="195" y1="130" x2="205" y2="118" stroke="rgba(255,82,82,0.7)" stroke-width="1.5"/>
+          <line x1="205" y1="118" x2="200" y2="118" stroke="rgba(255,82,82,0.7)" stroke-width="1"/>
+          <line x1="205" y1="118" x2="203" y2="121" stroke="rgba(255,82,82,0.7)" stroke-width="1"/>
+          <!-- Wind barbs DEN -->
+          <line x1="165" y1="90" x2="173" y2="80" stroke="rgba(0,212,255,0.5)" stroke-width="1"/>
+          <line x1="173" y1="80" x2="169" y2="80" stroke="rgba(0,212,255,0.5)" stroke-width="1"/>
+          <!-- Legend -->
+          <rect x="5" y="190" width="8" height="8" rx="2" fill="rgba(255,82,82,0.3)" stroke="rgba(255,82,82,0.6)" stroke-width="1"/>
+          <text x="16" y="197" fill="rgba(255,255,255,0.5)" font-size="6" font-family="Inter">Severe</text>
+          <rect x="55" y="190" width="8" height="8" rx="2" fill="rgba(255,171,0,0.3)" stroke="rgba(255,171,0,0.6)" stroke-width="1"/>
+          <text x="66" y="197" fill="rgba(255,255,255,0.5)" font-size="6" font-family="Inter">Advisory</text>
+          <rect x="115" y="190" width="8" height="8" rx="2" fill="rgba(0,200,83,0.3)" stroke="rgba(0,200,83,0.6)" stroke-width="1"/>
+          <text x="126" y="197" fill="rgba(255,255,255,0.5)" font-size="6" font-family="Inter">Clear</text>
+        </svg>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:6px;flex-wrap:wrap;">
+        <span style="font-size:9px;color:var(--error);">● DFW: CB Cells 34kt</span>
+        <span style="font-size:9px;color:var(--warning);">● MIA: SIGMET Active</span>
+        <span style="font-size:9px;color:var(--success);">● DEN/LAX/JFK: VFR</span>
+      </div>
+    </div>
+
+    <!-- OPS TWIN -->
+    <div class="twin-card">
+      <div class="twin-card-title"><div class="dot"></div>Operations Twin</div>
+      <div class="stat-row"><span class="stat-label">On-Time Flights</span><span class="stat-val green">14</span></div>
+      <div class="stat-row"><span class="stat-label">Delayed</span><span class="stat-val amber">3</span></div>
+      <div class="stat-row"><span class="stat-label">Diverted</span><span class="stat-val amber">1</span></div>
+      <div class="stat-row"><span class="stat-label">Cancelled</span><span class="stat-val green">0</span></div>
+      <div class="stat-row"><span class="stat-label">Gate Conflicts</span><span class="stat-val amber">1 ⚠</span></div>
+      <div class="stat-row"><span class="stat-label">Catering Status</span><span class="stat-val green">On Track</span></div>
+      <div class="stat-row"><span class="stat-label">Fuel Status</span><span class="stat-val green">Normal</span></div>
+      <div style="margin-top:10px;">
+        <div style="font-size:9px;color:var(--muted);margin-bottom:4px;">OTP Performance</div>
+        <div style="height:4px;background:rgba(255,255,255,0.1);border-radius:2px;">
+          <div style="width:78%;height:100%;background:linear-gradient(90deg,var(--warning),var(--success));border-radius:2px;"></div>
+        </div>
+        <div style="font-size:9px;color:var(--success);margin-top:3px;">78% — Target: 82%</div>
+      </div>
+      <div style="margin-top:8px;background:rgba(255,171,0,0.08);border:1px solid rgba(255,171,0,0.2);border-radius:6px;padding:8px;">
+        <div style="font-size:9px;color:var(--warning);font-weight:700;">ACTIVE ALERT</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:2px;">DFW STORM — 23 flights at risk. Monitoring.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 2: SCENARIO SIMULATOR -->
+<div class="sim-section">
+  <div class="sim-section-title">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 1L10 6H15L11 9.5L12.5 14.5L8 11.5L3.5 14.5L5 9.5L1 6H6L8 1Z" fill="var(--accent)" opacity="0.8"/>
+    </svg>
+    Scenario Simulator — What-If Analysis Engine
+    <span id="simStatusBadge" style="font-size:9px;padding:3px 8px;background:rgba(100,116,139,0.2);border:1px solid var(--muted);border-radius:4px;color:var(--muted);font-weight:600;">STANDBY</span>
+  </div>
+
+  <div class="sim-layout">
+
+    <!-- LEFT: Scenario Grid -->
+    <div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:10px;letter-spacing:1px;">SELECT SCENARIO</div>
+      <div class="scenario-grid" id="scenarioGrid"></div>
+    </div>
+
+    <!-- CENTER: Config -->
+    <div class="config-panel" id="configPanel">
+      <div id="configEmpty" style="text-align:center;padding:40px 20px;color:var(--muted);">
+        <div style="font-size:32px;opacity:0.3;margin-bottom:10px;">⚙</div>
+        <div style="font-size:11px;">Select a scenario to configure simulation parameters</div>
+      </div>
+      <div id="configForm" style="display:none;">
+        <div class="config-title" id="cfgTitle">DFW Airport Closure</div>
+        <div class="config-desc" id="cfgDesc">Simulate a complete or partial airport closure at Dallas-Fort Worth International Airport, affecting departures, arrivals, and connection flows.</div>
+        <div class="config-label">Severity</div>
+        <div class="severity-slider-wrap">
+          <input type="range" min="1" max="4" value="2" class="severity-slider" id="severitySlider">
+          <div class="severity-labels">
+            <span>MINOR</span><span>MODERATE</span><span>SEVERE</span><span>CATASTROPHIC</span>
+          </div>
+        </div>
+        <div class="config-label">Duration</div>
+        <div class="dur-grid" id="durGrid">
+          <div class="dur-btn" onclick="selectDur(this,'1hr')">1hr</div>
+          <div class="dur-btn" onclick="selectDur(this,'2hr')">2hr</div>
+          <div class="dur-btn active" onclick="selectDur(this,'4hr')">4hr</div>
+          <div class="dur-btn" onclick="selectDur(this,'8hr')">8hr</div>
+          <div class="dur-btn" onclick="selectDur(this,'12hr')">12hr</div>
+          <div class="dur-btn" onclick="selectDur(this,'24hr')">24hr</div>
+        </div>
+        <div class="config-label">Time of Onset</div>
+        <select class="config-select" id="onsetSelect">
+          <option>Current (Now)</option>
+          <option>+1 Hour</option>
+          <option>+2 Hours</option>
+          <option>Tomorrow 06:00</option>
+          <option>Tomorrow Peak (10:00)</option>
+        </select>
+        <div class="config-label">Affected Area</div>
+        <div class="check-group">
+          <label class="check-item"><input type="checkbox" checked> DFW Hub</label>
+          <label class="check-item"><input type="checkbox"> MIA Hub</label>
+          <label class="check-item"><input type="checkbox"> DEN Hub</label>
+          <label class="check-item"><input type="checkbox"> All Network</label>
+        </div>
+        <button class="run-btn" id="runBtn" onclick="runSimulation()">⚡ RUN SIMULATION</button>
+      </div>
+    </div>
+
+    <!-- RIGHT: Results -->
+    <div class="results-panel" id="resultsPanel">
+      <div class="results-empty" id="resultsEmpty">
+        <div class="big-icon">🔮</div>
+        <div style="font-size:12px;font-weight:600;color:var(--muted);">Awaiting Simulation</div>
+        <div style="font-size:10px;">Configure parameters and run simulation to see AI-generated impact analysis</div>
+      </div>
+      <div id="resultsContent" style="display:none;overflow-y:auto;max-height:600px;"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- SECTION 3: SYNC BAR -->
+<div class="sync-bar">
+  <div class="sync-source">Flight Ops <span>✓</span></div>
+  <div class="sync-source">Revenue <span>✓</span></div>
+  <div class="sync-source">Crew System <span>✓</span></div>
+  <div class="sync-source">Maintenance <span>✓</span></div>
+  <div class="sync-source">Weather API <span>✓</span></div>
+  <div class="sync-source">Customer DB <span>✓</span></div>
+  <div class="sync-metric">Latency: <strong>1.2ms</strong></div>
+  <div class="sync-metric">Freshness: <strong>99.8%</strong></div>
+  <div class="sync-metric">Twin Accuracy: <strong>99.4%</strong></div>
+  <div class="sync-btns">
+    <button class="sync-btn" onclick="exportReport()">↓ EXPORT SIMULATION REPORT</button>
+    <button class="sync-btn" onclick="shareBoard()">⤴ SHARE WITH BOARD</button>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ─── AIRCRAFT DATA ───
+const fleet = [
+  {tail:'N801AA',type:'A320',status:'flying',route:'DFW→MIA',health:96},
+  {tail:'N802AA',type:'A320',status:'flying',route:'MIA→DFW',health:92},
+  {tail:'N803AA',type:'A320',status:'ground',route:'DFW',health:98},
+  {tail:'N804AA',type:'A320',status:'maint',route:'DFW MRO',health:84},
+  {tail:'N805AA',type:'A320',status:'flying',route:'DFW→LAX',health:91},
+  {tail:'N806AA',type:'A320',status:'flying',route:'LAX→DFW',health:95},
+  {tail:'N807AA',type:'A320',status:'ground',route:'MIA',health:97},
+  {tail:'N808AA',type:'A320',status:'flying',route:'DFW→DEN',health:89},
+  {tail:'N809AA',type:'A320',status:'flying',route:'DEN→DFW',health:93},
+  {tail:'N810AA',type:'A320',status:'maint',route:'DEN MRO',health:76},
+  {tail:'N811AA',type:'A320',status:'flying',route:'MIA→JFK',health:94},
+  {tail:'N812AA',type:'A320',status:'flying',route:'JFK→MIA',health:90},
+  {tail:'N813AA',type:'A320',status:'ground',route:'DFW',health:99},
+  {tail:'N814AA',type:'A320',status:'flying',route:'DFW→ATL',health:88},
+  {tail:'N815AA',type:'A320',status:'flying',route:'ATL→DFW',health:92},
+  {tail:'N816AA',type:'A320',status:'flying',route:'DFW→CUN',health:96},
+  {tail:'N817AA',type:'A320',status:'ground',route:'MIA',health:95},
+  {tail:'N818AA',type:'A320',status:'flying',route:'DFW→ORD',health:87},
+  {tail:'N819AA',type:'A320',status:'flying',route:'ORD→DFW',health:91},
+  {tail:'N820AA',type:'A320',status:'aog',route:'DFW AOG',health:42},
+  {tail:'N821AA',type:'A321neo',status:'flying',route:'DFW→LHR',health:97},
+  {tail:'N822AA',type:'A321neo',status:'flying',route:'MIA→CDG',health:95},
+  {tail:'N823AA',type:'A321neo',status:'ground',route:'DFW',health:99},
+  {tail:'N824AA',type:'A321neo',status:'flying',route:'DFW→SFO',health:93},
+  {tail:'N825AA',type:'A321neo',status:'flying',route:'SFO→DFW',health:90},
+];
+
+function renderAircraft(){
+  const grid=document.getElementById('aircraftGrid');
+  grid.innerHTML=fleet.map(ac=>{
+    const cls=ac.health>=90?'high':ac.health>=75?'med':'low';
+    const sc=ac.status==='aog'?'aog':ac.status;
+    return`<div class="ac-card">
+      <div class="ac-tail">${ac.tail}</div>
+      <div class="ac-type">${ac.type}</div>
+      <span class="ac-status ${sc}">${ac.status.toUpperCase()}</span>
+      <div class="ac-route">${ac.route}</div>
+      <div class="health-bar"><div class="health-fill ${cls}" style="width:${ac.health}%" id="hf-${ac.tail}"></div></div>
+      <div class="health-pct" id="hp-${ac.tail}">${ac.health}%</div>
+    </div>`;
+  }).join('');
+}
+renderAircraft();
+
+// Health score drift
+setInterval(()=>{
+  fleet.forEach(ac=>{
+    if(ac.status==='aog')return;
+    const delta=(Math.random()-0.5)*2;
+    ac.health=Math.min(99,Math.max(40,Math.round(ac.health+delta)));
+    const el=document.getElementById('hf-'+ac.tail);
+    const ep=document.getElementById('hp-'+ac.tail);
+    if(el){el.style.width=ac.health+'%';
+      const cls=ac.health>=90?'high':ac.health>=75?'med':'low';
+      el.className='health-fill '+cls;
+    }
+    if(ep)ep.textContent=ac.health+'%';
+  });
+},10000);
+
+// ─── PASSENGER DONUT ───
+const pCtx=document.getElementById('passengerChart').getContext('2d');
+new Chart(pCtx,{
+  type:'doughnut',
+  data:{
+    labels:['Checked In','Airborne','Arrived','Disrupted'],
+    datasets:[{data:[3891,2847,1354,155],
+      backgroundColor:['rgba(0,212,255,0.7)','rgba(0,200,83,0.7)','rgba(100,116,139,0.5)','rgba(255,171,0,0.7)'],
+      borderColor:['rgba(0,212,255,0.3)','rgba(0,200,83,0.3)','rgba(100,116,139,0.3)','rgba(255,171,0,0.3)'],
+      borderWidth:1,hoverOffset:4
+    }]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,cutout:'70%',
+    plugins:{legend:{display:false},tooltip:{bodyFont:{family:'JetBrains Mono'},titleFont:{family:'Inter'}}},
+    animation:{animateScale:true}
+  }
+});
+
+// ─── SATISFACTION DRIFT ───
+let sat=4.4;
+setInterval(()=>{
+  sat=Math.min(5,Math.max(3.8,sat+(Math.random()-0.5)*0.05));
+  document.getElementById('satScore').textContent=sat.toFixed(1)+' / 5.0';
+},8000);
+
+// ─── REVENUE TICKER ───
+let rev=1247890;
+setInterval(()=>{
+  rev+=Math.floor(Math.random()*2800+800);
+  document.getElementById('revTicker').textContent='$'+rev.toLocaleString();
+},5000);
+
+// ─── SYNC TIME ───
+function updateSync(){
+  const now=new Date();
+  document.getElementById('syncTime').textContent=
+    now.toLocaleTimeString('en-US',{hour12:false,hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+updateSync();setInterval(updateSync,3000);
+
+// ─── SIM MODE TOGGLE ───
+let simActive=false;
+function toggleSimMode(){
+  simActive=!simActive;
+  const header=document.getElementById('mainHeader');
+  const sw=document.getElementById('toggleSwitch');
+  const lbl=document.getElementById('toggleLabel');
+  const badge=document.getElementById('liveBadge');
+  const dot=document.getElementById('pulseDot');
+  const liveLabel=document.getElementById('liveLabel');
+  const simBadge=document.getElementById('simStatusBadge');
+  if(simActive){
+    header.classList.add('sim-active');
+    sw.classList.add('on');
+    lbl.style.color='var(--warning)';
+    lbl.textContent='SIMULATION MODE: ON';
+    badge.style.background='rgba(255,171,0,0.1)';
+    badge.style.border='1px solid rgba(255,171,0,0.3)';
+    badge.style.color='var(--warning)';
+    dot.style.background='var(--warning)';
+    liveLabel.textContent='SIMULATION ACTIVE';
+    simBadge.style.background='rgba(255,171,0,0.15)';
+    simBadge.style.borderColor='var(--warning)';
+    simBadge.style.color='var(--warning)';
+    simBadge.textContent='ACTIVE';
+  }else{
+    header.classList.remove('sim-active');
+    sw.classList.remove('on');
+    lbl.style.color='var(--muted)';
+    lbl.textContent='SIMULATION MODE: OFF';
+    badge.style.background='rgba(0,200,83,0.1)';
+    badge.style.border='1px solid rgba(0,200,83,0.3)';
+    badge.style.color='var(--success)';
+    dot.style.background='var(--success)';
+    liveLabel.textContent='TWIN SYNCHRONIZED — LIVE';
+    simBadge.style.background='rgba(100,116,139,0.2)';
+    simBadge.style.borderColor='var(--muted)';
+    simBadge.style.color='var(--muted)';
+    simBadge.textContent='STANDBY';
+  }
+}
+
+// ─── SCENARIOS ───
+const scenarios=[
+  {icon:'🌩',name:'DFW Airport Closure',short:'DFW-CLOSURE'},
+  {icon:'🌀',name:'Hurricane Weather Event',short:'HURRICANE'},
+  {icon:'⛽',name:'Fuel Price Spike +25%',short:'FUEL-SPIKE'},
+  {icon:'✈',name:'Multiple Aircraft AOG',short:'AOG-MULTI'},
+  {icon:'👨‍✈️',name:'Crew Shortage Sick-out',short:'CREW-SHORT'},
+  {icon:'🛫',name:'New Route DFW-LHR Launch',short:'NEW-ROUTE'},
+  {icon:'📈',name:'Demand Surge +30%',short:'DEMAND-SURGE'},
+  {icon:'🔧',name:'Fleet-Wide Maintenance',short:'MAINT-FLEET'},
+  {icon:'💼',name:'Labor Work-to-Rule',short:'LABOR-WTR'},
+  {icon:'🤝',name:'Regional Carrier Acquisition',short:'ACQUISITION'},
+  {icon:'💻',name:'IT System Outage 2hr',short:'IT-OUTAGE'},
+  {icon:'🛬',name:'Emergency Medical Diversion',short:'EMERGENCY'},
+];
+
+const scenarioData={
+  'DFW-CLOSURE':{
+    title:'DFW Airport Closure (2-4 Hours)',
+    desc:'Simulate a complete or partial airport closure at Dallas-Fort Worth International Airport affecting departures, arrivals, and connection flows across the network.',
+    results:{
+      financial:[
+        {k:'Revenue Loss',v:'-$847,000',cls:'neg'},
+        {k:'Compensation Costs',v:'+$124,000',cls:'neg'},
+        {k:'Recovery Costs',v:'+$89,000',cls:'neg'},
+        {k:'Net Impact',v:'-$1,060,000',cls:'neg'},
+        {k:'Insurance Recovery',v:'+$0',cls:'neutral'},
+      ],
+      operational:[
+        {k:'Flights Affected',v:'23',cls:'warn'},
+        {k:'Diversions Required',v:'8',cls:'warn'},
+        {k:'Cancellations',v:'6',cls:'neg'},
+        {k:'Delays 30-120min',v:'9',cls:'warn'},
+        {k:'Aircraft Repositioning',v:'14',cls:'neutral'},
+      ],
+      passenger:[
+        {k:'Passengers Affected',v:'3,847',cls:'warn'},
+        {k:'Missed Connections',v:'612',cls:'neg'},
+        {k:'Hotel Nights Required',v:'234',cls:'warn'},
+        {k:'Vouchers Issued',v:'1,240',cls:'warn'},
+      ],
+      recovery:[
+        'Divert 8 inbound flights to DAL (Love Field)',
+        'Activate Tier 1 recovery protocol immediately',
+        'Deploy 6 reserve crews from standby',
+        'Open DFW overflow contingency at Terminal D',
+        'Proactive rebooking via AERA AI for 3,847 pax',
+      ],
+      risks:[
+        {label:'Customer Experience',score:6.2,color:'#FFAB00'},
+        {label:'Financial Impact',score:7.1,color:'#FFAB00'},
+        {label:'Ops Recovery',score:4.8,color:'#FF5252'},
+        {label:'Reputational',score:5.4,color:'#FFAB00'},
+      ],
+      chartData:[100,95,82,68,54,45,38,52,65,78,88,95],
+    }
+  },
+  'HURRICANE':{
+    title:'Severe Hurricane Weather Event',
+    desc:'Simulate a major hurricane making landfall near Miami, affecting MIA hub operations and Southeast US network for 12-24 hours with potential for extended disruption.',
+    results:{
+      financial:[
+        {k:'Revenue Loss',v:'-$2,140,000',cls:'neg'},
+        {k:'Force Majeure Claims',v:'-$0 (FM applies)',cls:'neutral'},
+        {k:'Recovery Costs',v:'+$340,000',cls:'neg'},
+        {k:'Pre-positioning Cost',v:'+$89,000',cls:'neg'},
+        {k:'Net Impact',v:'-$2,569,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'Flights Cancelled',v:'47',cls:'neg'},
+        {k:'Aircraft Evacuated',v:'9 (repositioned)',cls:'warn'},
+        {k:'MIA Hub Closure',v:'18-24 hrs',cls:'neg'},
+        {k:'Alt Hubs Activated',v:'MCO, FLL, TPA',cls:'neutral'},
+        {k:'Network Recovery Time',v:'36-48 hrs',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Passengers Affected',v:'8,921',cls:'neg'},
+        {k:'Proactive Cancellations',v:'4,200',cls:'warn'},
+        {k:'Waiver Period',v:'72 hrs',cls:'neutral'},
+        {k:'Hotel Arrangements',v:'1,840 rooms',cls:'warn'},
+      ],
+      recovery:[
+        'Issue voluntary rebooking waiver 72hr window',
+        'Pre-position 9 aircraft to MCO before storm',
+        'Activate MCO as temporary MIA hub substitute',
+        'Coordinate with FLL/TPA for overflow capacity',
+        'Deploy emergency customer care team (40 agents)',
+      ],
+      risks:[
+        {label:'Customer Experience',score:8.1,color:'#FF5252'},
+        {label:'Financial Impact',score:8.7,color:'#FF5252'},
+        {label:'Ops Recovery',score:7.2,color:'#FF5252'},
+        {label:'Reputational',score:5.1,color:'#FFAB00'},
+      ],
+      chartData:[100,90,65,40,25,18,15,20,30,48,65,80],
+    }
+  },
+  'FUEL-SPIKE':{
+    title:'Fuel Price Spike +25%',
+    desc:'Simulate a sudden 25% increase in jet fuel prices (e.g., due to geopolitical disruption), analyzing CASM impact, hedging position adequacy, and route profitability changes.',
+    results:{
+      financial:[
+        {k:'Annual Fuel Cost Increase',v:'+$18,400,000',cls:'neg'},
+        {k:'Hedging Coverage (60%)',v:'-$11,040,000 offset',cls:'pos'},
+        {k:'Net Annual Exposure',v:'+$7,360,000',cls:'neg'},
+        {k:'CASM Impact',v:'+0.42 cents',cls:'neg'},
+        {k:'Breakeven Load Factor',v:'78% → 84%',cls:'warn'},
+      ],
+      operational:[
+        {k:'Routes Becoming Unprofitable',v:'4 thin routes',cls:'neg'},
+        {k:'Recommended Suspensions',v:'2 routes',cls:'warn'},
+        {k:'Fuel Surcharge Potential',v:'+$18/seg',cls:'neutral'},
+        {k:'A321neo Efficiency Gain',v:'-16% vs A320',cls:'pos'},
+        {k:'Hedging Action Required',v:'Extend to 75%',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Fare Increase Required',v:'+$24 avg',cls:'warn'},
+        {k:'Demand Elasticity Impact',v:'-3.2% bookings',cls:'neg'},
+        {k:'Ancillary Offset',v:'+$4.80/pax',cls:'pos'},
+        {k:'Net Revenue Impact',v:'-$1,240,000/mo',cls:'neg'},
+      ],
+      recovery:[
+        'Extend fuel hedge coverage from 60% to 75%',
+        'Suspend 2 thin routes: DFW-MSY and MIA-MEM',
+        'Accelerate A321neo deliveries for efficiency',
+        'Implement $18 fuel surcharge on all segments',
+        'Renegotiate fuel supply contracts at 3 stations',
+      ],
+      risks:[
+        {label:'Financial Sustainability',score:6.8,color:'#FFAB00'},
+        {label:'Competitive Position',score:5.4,color:'#FFAB00'},
+        {label:'Demand Erosion',score:4.2,color:'#00C853'},
+        {label:'Strategic Risk',score:5.9,color:'#FFAB00'},
+      ],
+      chartData:[100,98,94,89,85,82,80,79,78,77,76,75],
+    }
+  },
+  'AOG-MULTI':{
+    title:'Multiple Aircraft AOG Event',
+    desc:'Simulate simultaneous Aircraft-on-Ground events for 4 aircraft due to an airworthiness directive (AD) requiring immediate inspection and potential grounding.',
+    results:{
+      financial:[
+        {k:'Charter/Wet Lease Cost',v:'+$480,000',cls:'neg'},
+        {k:'MRO Expedite Premium',v:'+$120,000',cls:'neg'},
+        {k:'Revenue Protection',v:'-$640,000',cls:'neg'},
+        {k:'Cargo Revenue Loss',v:'-$84,000',cls:'neg'},
+        {k:'Net Impact',v:'-$1,324,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'Aircraft Grounded',v:'4 of 25 (16%)',cls:'neg'},
+        {k:'Capacity Reduction',v:'-18%',cls:'warn'},
+        {k:'Wet Lease Aircraft',v:'2 sourced',cls:'neutral'},
+        {k:'MRO Slots Required',v:'4 concurrent',cls:'warn'},
+        {k:'Recovery Time',v:'48-72 hrs',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Passengers Affected',v:'2,140',cls:'warn'},
+        {k:'Reprotected Same Day',v:'1,890',cls:'pos'},
+        {k:'Next-Day Rebooking',v:'250',cls:'warn'},
+        {k:'Compensation Issued',v:'$34,000',cls:'neg'},
+      ],
+      recovery:[
+        'Source 2 ACMI wet lease aircraft within 4hrs',
+        'Prioritize MRO slots at DFW and DEN bases',
+        'Consolidate thin routes, upguage remaining flights',
+        'Engage partner codeshare for overflow capacity',
+        'Proactive passenger notification via AERA AI',
+      ],
+      risks:[
+        {label:'Safety Compliance',score:2.0,color:'#00C853'},
+        {label:'Financial Impact',score:6.2,color:'#FFAB00'},
+        {label:'Customer Disruption',score:5.8,color:'#FFAB00'},
+        {label:'Operational Recovery',score:5.4,color:'#FFAB00'},
+      ],
+      chartData:[100,82,68,54,48,45,48,58,70,82,91,97],
+    }
+  },
+  'CREW-SHORT':{
+    title:'Crew Shortage — Sick-out Event',
+    desc:'Simulate a coordinated crew sick-out affecting 15-20% of scheduled crews, testing reserve coverage, scheduling recovery, and labor relations protocols.',
+    results:{
+      financial:[
+        {k:'Revenue at Risk',v:'-$1,840,000',cls:'neg'},
+        {k:'Premium Pay / OT',v:'+$280,000',cls:'neg'},
+        {k:'Agency Crew Cost',v:'+$140,000',cls:'neg'},
+        {k:'Passenger Comp',v:'+$190,000',cls:'neg'},
+        {k:'Net Impact',v:'-$2,450,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'Crew Shortage',v:'14 of 89 (16%)',cls:'neg'},
+        {k:'Flights at Risk',v:'28',cls:'neg'},
+        {k:'Reserve Coverage',v:'12 (86% of gap)',cls:'warn'},
+        {k:'Agency Crew Available',v:'4 positioned',cls:'neutral'},
+        {k:'Cancellation Exposure',v:'4-6 flights',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Passengers at Risk',v:'4,200',cls:'warn'},
+        {k:'Likely Cancellations',v:'380 pax',cls:'neg'},
+        {k:'Delay >2hr Exposure',v:'1,840 pax',cls:'warn'},
+        {k:'Rebooking Required',v:'620 pax',cls:'warn'},
+      ],
+      recovery:[
+        'Activate all 12 reserve crew immediately',
+        'Source 4 agency crews from Dallas crew pool',
+        'Cancel 4 lowest-load thin routes to protect mainline',
+        'Engage legal to assess labor agreement compliance',
+        'Open management-crew dialogue (DOO + HRBP)',
+      ],
+      risks:[
+        {label:'Operational Coverage',score:7.2,color:'#FF5252'},
+        {label:'Labor Relations',score:8.4,color:'#FF5252'},
+        {label:'Customer Impact',score:6.1,color:'#FFAB00'},
+        {label:'Regulatory Risk',score:3.2,color:'#00C853'},
+      ],
+      chartData:[100,85,70,58,50,45,42,50,62,74,85,93],
+    }
+  },
+  'NEW-ROUTE':{
+    title:'New Route Launch: DFW → LHR',
+    desc:'Analyze feasibility, demand projections, revenue opportunity, fleet requirements, slot availability, and 5-year profitability timeline for a new transatlantic route.',
+    results:{
+      financial:[
+        {k:'Year 1 Revenue Projection',v:'$47,200,000',cls:'pos'},
+        {k:'Year 1 Operating Cost',v:'-$38,400,000',cls:'neg'},
+        {k:'Year 1 Net Contribution',v:'+$8,800,000',cls:'pos'},
+        {k:'Breakeven Load Factor',v:'71%',cls:'neutral'},
+        {k:'5-Year NPV',v:'+$84,000,000',cls:'pos'},
+      ],
+      operational:[
+        {k:'Aircraft Required',v:'2x A321XLR',cls:'neutral'},
+        {k:'Daily Frequency',v:'1x daily (each dir)',cls:'neutral'},
+        {k:'Block Time DFW-LHR',v:'9hr 45min',cls:'neutral'},
+        {k:'LHR Slots Available',v:'2 slots secured',cls:'pos'},
+        {k:'Crew Augmentation',v:'+8 pilots, +16 FAs',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Day 1 Load Factor Est.',v:'68%',cls:'warn'},
+        {k:'Year 1 Avg Load Factor',v:'76%',cls:'pos'},
+        {k:'Business Class Revenue',v:'42% of total',cls:'pos'},
+        {k:'Codeshare Partners',v:'BA, IB integration',cls:'pos'},
+      ],
+      recovery:[
+        'Submit LHR slot application — 2 slots secured Q2',
+        'Order 2 A321XLR with 2026 delivery slot',
+        'Launch route marketing campaign 6 months prior',
+        'Integrate BA codeshare for feeder connectivity',
+        'Hire and train 24 long-haul crew by Q3 2025',
+      ],
+      risks:[
+        {label:'Demand Realization',score:4.2,color:'#00C853'},
+        {label:'Competitive Response',score:5.8,color:'#FFAB00'},
+        {label:'Regulatory Approval',score:2.1,color:'#00C853'},
+        {label:'Fleet Availability',score:4.4,color:'#00C853'},
+      ],
+      chartData:[30,38,45,52,60,68,72,76,79,82,84,86],
+    }
+  },
+  'DEMAND-SURGE':{
+    title:'Demand Surge +30% (Peak Event)',
+    desc:'Simulate a 30% demand spike across the network (e.g., holiday or major event), analyzing capacity constraints, revenue maximization opportunities, and operational strain.',
+    results:{
+      financial:[
+        {k:'Revenue Upside',v:'+$3,840,000',cls:'pos'},
+        {k:'Ancillary Revenue Boost',v:'+$480,000',cls:'pos'},
+        {k:'Yield Improvement',v:'+18% avg fare',cls:'pos'},
+        {k:'Overtime / Staff Cost',v:'+$140,000',cls:'neg'},
+        {k:'Net Opportunity',v:'+$4,180,000',cls:'pos'},
+      ],
+      operational:[
+        {k:'Capacity Shortfall',v:'1,240 seats/day',cls:'warn'},
+        {k:'Charter Supplement',v:'3 ACMI flights',cls:'neutral'},
+        {k:'Aircraft Utilization',v:'94% (↑ from 84%)',cls:'warn'},
+        {k:'Gate Pressure',v:'High at DFW T-D',cls:'warn'},
+        {k:'Ground Staff Req.',v:'+34 agents',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Excess Demand',v:'1,240 pax/day',cls:'warn'},
+        {k:'Waitlist Activated',v:'840 pax',cls:'warn'},
+        {k:'Revenue Pax Captured',v:'78% of surge',cls:'pos'},
+        {k:'Upgrade Conversions',v:'+320 upgrades',cls:'pos'},
+      ],
+      recovery:[
+        'Activate dynamic pricing to capture yield upside',
+        'Source 3 ACMI charter aircraft for peak 5 days',
+        'Maximize upgrade revenue via AERA AI bidding',
+        'Coordinate DFW gate operations for 94% utilization',
+        'Extend check-in windows to reduce gate congestion',
+      ],
+      risks:[
+        {label:'Revenue Capture',score:3.0,color:'#00C853'},
+        {label:'Service Quality',score:5.8,color:'#FFAB00'},
+        {label:'Staff Capacity',score:6.2,color:'#FFAB00'},
+        {label:'On-Time Performance',score:5.4,color:'#FFAB00'},
+      ],
+      chartData:[30,45,62,78,90,100,98,95,88,78,65,50],
+    }
+  },
+  'MAINT-FLEET':{
+    title:'Fleet-Wide Maintenance Grounding',
+    desc:'Simulate an FAA-mandated airworthiness directive requiring immediate inspection of all A320 family aircraft, causing temporary fleet grounding up to 72 hours.',
+    results:{
+      financial:[
+        {k:'Daily Revenue Loss',v:'-$3,200,000',cls:'neg'},
+        {k:'MRO Emergency Cost',v:'+$680,000',cls:'neg'},
+        {k:'Wet Lease (72hr)',v:'+$1,440,000',cls:'neg'},
+        {k:'Pax Compensation',v:'+$820,000',cls:'neg'},
+        {k:'72hr Net Impact',v:'-$6,140,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'A320 Fleet Grounded',v:'20 aircraft',cls:'neg'},
+        {k:'A321neo Operational',v:'5 aircraft',cls:'neutral'},
+        {k:'Wet Lease Sourced',v:'6 aircraft (B737)',cls:'neutral'},
+        {k:'MRO Concurrent Slots',v:'8 simultaneous',cls:'warn'},
+        {k:'Inspection Time per AC',v:'8-12 hrs',cls:'neutral'},
+      ],
+      passenger:[
+        {k:'Daily Affected Pax',v:'6,400',cls:'neg'},
+        {k:'Force Majeure Eligible',v:'Yes',cls:'pos'},
+        {k:'Hotel Arrangements',v:'1,200 rooms',cls:'warn'},
+        {k:'Rebooking via Partners',v:'2,400 pax',cls:'neutral'},
+      ],
+      recovery:[
+        'Issue FAA compliance acknowledgment within 2hrs',
+        'Mobilize 8 MRO bays concurrently at DFW and DEN',
+        'Source 6 wet lease B737 within 12hrs via AAOG',
+        'Partner with AA/UA for reciprocal boarding',
+        'Restore fleet to operations in 48-72hr window',
+      ],
+      risks:[
+        {label:'Safety Priority',score:1.0,color:'#00C853'},
+        {label:'Financial Impact',score:9.2,color:'#FF5252'},
+        {label:'Customer Disruption',score:9.0,color:'#FF5252'},
+        {label:'Regulatory Standing',score:2.0,color:'#00C853'},
+      ],
+      chartData:[100,45,15,8,10,18,35,52,68,80,90,97],
+    }
+  },
+  'LABOR-WTR':{
+    title:'Labor Disruption — Work-to-Rule',
+    desc:'Simulate a coordinated work-to-rule action by ground crew union, resulting in systematic slowdowns affecting turnaround times, on-time performance, and customer satisfaction.',
+    results:{
+      financial:[
+        {k:'Revenue at Risk (OTP)',v:'-$480,000/day',cls:'neg'},
+        {k:'Penalty Clause Exposure',v:'-$120,000/day',cls:'neg'},
+        {k:'Ground Handling Premium',v:'+$84,000/day',cls:'neg'},
+        {k:'Negotiation Costs',v:'+$40,000',cls:'neg'},
+        {k:'Daily Net Impact',v:'-$644,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'Avg Turnaround Increase',v:'+38 minutes',cls:'neg'},
+        {k:'OTP Degradation',v:'82% → 51%',cls:'neg'},
+        {k:'Delay Propagation',v:'Cascading network',cls:'neg'},
+        {k:'Management Deployed',v:'28 supervisors',cls:'neutral'},
+        {k:'Contractor Activation',v:'Partial, 40%',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Daily Delay Exposure',v:'3,200 pax',cls:'warn'},
+        {k:'Complaints Projected',v:'+340%',cls:'neg'},
+        {k:'NPS Impact',v:'-22 points',cls:'neg'},
+        {k:'Media Attention Risk',v:'High',cls:'neg'},
+      ],
+      recovery:[
+        'Engage union leadership for emergency mediation',
+        'Activate management ground handling team',
+        'Reduce schedule by 15% to reduce cascade exposure',
+        'Brief media with proactive customer communication',
+        'Accelerate wage negotiation timeline by 30 days',
+      ],
+      risks:[
+        {label:'Labor Relations',score:8.8,color:'#FF5252'},
+        {label:'Customer Experience',score:7.4,color:'#FF5252'},
+        {label:'Financial Impact',score:6.8,color:'#FFAB00'},
+        {label:'Network Integrity',score:6.0,color:'#FFAB00'},
+      ],
+      chartData:[100,88,72,58,45,38,35,40,50,62,74,84],
+    }
+  },
+  'ACQUISITION':{
+    title:'Regional Carrier Acquisition',
+    desc:'Model the operational and financial integration of a 12-aircraft regional carrier acquisition, including fleet absorption, crew certification, network overlap analysis, and synergy realization.',
+    results:{
+      financial:[
+        {k:'Acquisition Cost',v:'$340,000,000',cls:'neg'},
+        {k:'Year 1 Revenue Synergy',v:'+$84,000,000',cls:'pos'},
+        {k:'Cost Synergy (Year 3)',v:'+$62,000,000',cls:'pos'},
+        {k:'Integration Cost',v:'-$28,000,000',cls:'neg'},
+        {k:'5-Year NPV',v:'+$180,000,000',cls:'pos'},
+      ],
+      operational:[
+        {k:'Aircraft Added',v:'12 (8xE175,4xE195)',cls:'pos'},
+        {k:'New Routes',v:'24 regional routes',cls:'pos'},
+        {k:'Crew Integration',v:'180 pilots, 240 FAs',cls:'neutral'},
+        {k:'Base Additions',v:'MEM, BNA, RDU',cls:'pos'},
+        {k:'Integration Timeline',v:'18-24 months',cls:'neutral'},
+      ],
+      passenger:[
+        {k:'New Pax/Year',v:'+1,840,000',cls:'pos'},
+        {k:'Network Connectivity',v:'+34 cities',cls:'pos'},
+        {k:'FFP Migration',v:'180-day window',cls:'neutral'},
+        {k:'Brand Strategy',v:'Operate as AERA Express',cls:'neutral'},
+      ],
+      recovery:[
+        'Complete regulatory filing (DOT, DOJ) within 30 days',
+        'Begin crew reciprocal training and certification',
+        'Integrate reservation systems on shared PSS',
+        'Launch AERA Express sub-brand and loyalty migration',
+        'Realize full synergies by month 24 post-close',
+      ],
+      risks:[
+        {label:'Regulatory Approval',score:5.4,color:'#FFAB00'},
+        {label:'Integration Complexity',score:6.2,color:'#FFAB00'},
+        {label:'Culture Alignment',score:5.8,color:'#FFAB00'},
+        {label:'Financial Return',score:3.4,color:'#00C853'},
+      ],
+      chartData:[20,25,32,40,50,58,65,70,75,79,82,85],
+    }
+  },
+  'IT-OUTAGE':{
+    title:'IT System Outage — 2 Hours',
+    desc:'Simulate a critical IT system outage affecting reservations, check-in, and departure control systems for 2 hours, triggering manual backup procedures across all stations.',
+    results:{
+      financial:[
+        {k:'Revenue Loss (no bookings)',v:'-$84,000',cls:'neg'},
+        {k:'Manual Handling Cost',v:'+$24,000',cls:'neg'},
+        {k:'SLA Penalty',v:'+$12,000',cls:'neg'},
+        {k:'Recovery Overtime',v:'+$18,000',cls:'neg'},
+        {k:'Net Impact',v:'-$138,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'Stations Affected',v:'All 18 stations',cls:'neg'},
+        {k:'Check-in Mode',v:'Manual/Paper fallback',cls:'warn'},
+        {k:'Avg Delay per Flight',v:'+22 minutes',cls:'warn'},
+        {k:'Booking Engine',v:'Offline — 2hr window',cls:'neg'},
+        {k:'Recovery Time',v:'2.5 hrs to full ops',cls:'neutral'},
+      ],
+      passenger:[
+        {k:'Pax in Check-in Queue',v:'1,240',cls:'warn'},
+        {k:'Avg Queue Time',v:'+28 minutes',cls:'warn'},
+        {k:'Missed Connections Risk',v:'84 pax',cls:'warn'},
+        {k:'IROPS Automation Down',v:'Manual rebooking',cls:'neg'},
+      ],
+      recovery:[
+        'Activate IT Business Continuity Plan (BCP)',
+        'Deploy paper boarding passes and manual bag tags',
+        'Alert all stations to manual check-in procedures',
+        'Escalate to Tier 1 IT response team immediately',
+        'Restore primary systems via DR failover within 2hrs',
+      ],
+      risks:[
+        {label:'Operational Continuity',score:6.4,color:'#FFAB00'},
+        {label:'Security Posture',score:5.0,color:'#FFAB00'},
+        {label:'Customer Experience',score:5.8,color:'#FFAB00'},
+        {label:'Financial Exposure',score:2.4,color:'#00C853'},
+      ],
+      chartData:[100,60,20,15,25,55,80,95,100,100,100,100],
+    }
+  },
+  'EMERGENCY':{
+    title:'Emergency Medical Diversion',
+    desc:'Simulate a medical emergency requiring an unplanned diversion of a transatlantic flight to the nearest suitable airport, triggering multi-department emergency response.',
+    results:{
+      financial:[
+        {k:'Diversion Cost (fuel+fees)',v:'+$84,000',cls:'neg'},
+        {k:'Hotel/Ground Transport',v:'+$28,000',cls:'neg'},
+        {k:'Connecting Pax IROPS',v:'+$34,000',cls:'neg'},
+        {k:'Goodwill Gesture',v:'+$8,000',cls:'neg'},
+        {k:'Net Impact',v:'-$154,000',cls:'neg'},
+      ],
+      operational:[
+        {k:'Flight Diverted',v:'N821AA DFW-LHR',cls:'neutral'},
+        {k:'Diversion Airport',v:'BOS (Boston Logan)',cls:'neutral'},
+        {k:'Pax On Board',v:'187',cls:'neutral'},
+        {k:'Medical Response',v:'Airport EMTs dispatched',cls:'pos'},
+        {k:'Schedule Recovery',v:'+4.5hrs to destination',cls:'warn'},
+      ],
+      passenger:[
+        {k:'Connecting Pax Impacted',v:'24 at LHR',cls:'warn'},
+        {k:'Proactive Rebooking',v:'All 24 rebooked',cls:'pos'},
+        {k:'Hotel Provided at BOS',v:'Yes — 14 pax',cls:'neutral'},
+        {k:'Patient Outcome',v:'Stable — transported',cls:'pos'},
+      ],
+      recovery:[
+        'Coordinate with BOS ground team for priority gates',
+        'Rebook 24 connecting passengers at LHR via AERA AI',
+        'Provide hotel vouchers to pax remaining overnight',
+        'Notify NOC and crew scheduling for repositioning',
+        'Complete incident report within 24hrs per ops manual',
+      ],
+      risks:[
+        {label:'Safety Outcome',score:1.0,color:'#00C853'},
+        {label:'Financial Impact',score:2.0,color:'#00C853'},
+        {label:'Customer Communication',score:3.2,color:'#00C853'},
+        {label:'Schedule Recovery',score:4.4,color:'#00C853'},
+      ],
+      chartData:[100,90,80,75,78,84,90,95,98,100,100,100],
+    }
+  },
+};
+
+// Render scenario cards
+const grid=document.getElementById('scenarioGrid');
+scenarios.forEach((s,i)=>{
+  const d=document.createElement('div');
+  d.className='scenario-card';
+  d.innerHTML=`<span class="scenario-icon">${s.icon}</span><div class="scenario-name">${s.name}</div>`;
+  d.onclick=()=>selectScenario(s,d);
+  grid.appendChild(d);
+});
+
+let activeScenario=null;
+let activeDur='4hr';
+let recoveryChart=null;
+
+function selectScenario(s,el){
+  document.querySelectorAll('.scenario-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  activeScenario=s;
+  document.getElementById('configEmpty').style.display='none';
+  document.getElementById('configForm').style.display='block';
+  document.getElementById('cfgTitle').textContent=s.name;
+  const data=scenarioData[s.short];
+  document.getElementById('cfgDesc').textContent=data.desc;
+  document.getElementById('resultsEmpty').style.display='flex';
+  document.getElementById('resultsContent').style.display='none';
+  if(!simActive)toggleSimMode();
+}
+
+function selectDur(el,dur){
+  document.querySelectorAll('.dur-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  activeDur=dur;
+}
+
+const severityLabels=['MINOR','MODERATE','SEVERE','CATASTROPHIC'];
+
+function runSimulation(){
+  if(!activeScenario)return;
+  const btn=document.getElementById('runBtn');
+  btn.disabled=true;
+  btn.textContent='INITIALIZING SIMULATION...';
+  const resultsEmpty=document.getElementById('resultsEmpty');
+  const resultsContent=document.getElementById('resultsContent');
+  resultsEmpty.innerHTML=`
+    <div style="width:100%;padding:20px;">
+      <div style="font-size:11px;color:var(--accent);margin-bottom:12px;font-weight:700;letter-spacing:1px;">RUNNING MONTE CARLO SIMULATION</div>
+      <div class="progress-bar-wrap" style="margin:0;">
+        <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+        <div class="progress-label" id="progLabel">Initializing neural network...</div>
+      </div>
+    </div>`;
+  resultsEmpty.style.display='flex';
+  resultsContent.style.display='none';
+  const messages=['Initializing neural network...','Loading fleet state vectors...','Running 10,000 Monte Carlo iterations...','Applying AI recovery algorithms...','Generating financial impact model...','Calculating passenger disruption matrix...','Compiling risk scores...','Finalizing simulation report...'];
+  let prog=0;let mi=0;
+  const fill=document.getElementById('progFill');
+  const lbl=document.getElementById('progLabel');
+  const iv=setInterval(()=>{
+    prog+=Math.random()*15+5;
+    if(prog>=100)prog=100;
+    fill.style.width=prog+'%';
+    if(mi<messages.length)lbl.textContent=messages[mi++];
+    if(prog>=100){
+      clearInterval(iv);
+      setTimeout(()=>showResults(),400);
+    }
+  },200);
+}
+
+function showResults(){
+  if(!activeScenario)return;
+  const data=scenarioData[activeScenario.short];
+  const sevVal=parseInt(document.getElementById('severitySlider').value);
+  const sevLabel=severityLabels[sevVal-1];
+  const resultsEmpty=document.getElementById('resultsEmpty');
+  const resultsContent=document.getElementById('resultsContent');
+  resultsEmpty.style.display='none';
+  resultsContent.style.display='block';
+
+  const financialRows=data.results.financial.map(r=>`
+    <div class="impact-row"><span class="impact-key">${r.k}</span><span class="impact-val ${r.cls}">${r.v}</span></div>`).join('');
+  const opRows=data.results.operational.map(r=>`
+    <div class="impact-row"><span class="impact-key">${r.k}</span><span class="impact-val ${r.cls}">${r.v}</span></div>`).join('');
+  const paxRows=data.results.passenger.map(r=>`
+    <div class="impact-row"><span class="impact-key">${r.k}</span><span class="impact-val ${r.cls}">${r.v}</span></div>`).join('');
+  const recovItems=data.results.recovery.map(r=>`<li>${r}</li>`).join('');
+  const riskItems=data.results.risks.map(r=>{
+    const pct=(r.score/10)*100;
+    const clr=r.score<=3?'var(--success)':r.score<=6?'var(--warning)':'var(--error)';
+    const icon=r.score<=3?'🟢':r.score<=6?'⚠️':'🔴';
+    return`<div class="risk-item">
+      <div class="risk-label">${r.label}</div>
+      <div class="risk-score" style="color:${r.color}">${r.score}/10 ${icon}</div>
+      <div class="risk-bar"><div class="risk-fill" style="width:${pct}%;background:${r.color};"></div></div>
+    </div>`;
+  }).join('');
+
+  resultsContent.innerHTML=`
+    <div class="result-title">
+      <span style="font-size:18px;">${activeScenario.icon}</span>
+      SIMULATION RESULTS
+    </div>
+    <div style="font-size:10px;color:var(--muted);margin-bottom:14px;font-family:'JetBrains Mono',monospace;">
+      Scenario: ${activeScenario.short} &nbsp;|&nbsp; Severity: ${sevLabel} &nbsp;|&nbsp; Duration: ${activeDur} &nbsp;|&nbsp; Confidence: 94.2%
+    </div>
+    <div class="impact-block">
+      <div class="impact-block-title">FINANCIAL IMPACT</div>${financialRows}
+    </div>
+    <div class="impact-block">
+      <div class="impact-block-title">OPERATIONAL IMPACT</div>${opRows}
+    </div>
+    <div class="impact-block">
+      <div class="impact-block-title">PASSENGER IMPACT</div>${paxRows}
+    </div>
+    <div class="impact-block">
+      <div class="impact-block-title">RECOVERY STRATEGY (AI Generated)</div>
+      <ol class="recovery-list">${recovItems}</ol>
+    </div>
+    <div class="impact-block">
+      <div class="impact-block-title">RISK SCORES</div>
+      <div class="risk-grid">${riskItems}</div>
+    </div>
+    <div style="margin-top:14px;">
+      <div class="impact-block-title">RECOVERY TIMELINE</div>
+      <div class="recovery-chart-wrap"><canvas id="recovChart"></canvas></div>
+    </div>`;
+
+  document.getElementById('runBtn').disabled=false;
+  document.getElementById('runBtn').textContent='⚡ RUN SIMULATION';
+
+  setTimeout(()=>{
+    if(recoveryChart)recoveryChart.destroy();
+    const ctx=document.getElementById('recovChart').getContext('2d');
+    recoveryChart=new Chart(ctx,{
+      type:'line',
+      data:{
+        labels:['T+0','T+1h','T+2h','T+3h','T+4h','T+5h','T+6h','T+8h','T+10h','T+12h','T+16h','T+24h'],
+        datasets:[{
+          label:'Operations Normalization %',
+          data:data.results.chartData,
+          borderColor:'var(--accent)',
+          backgroundColor:'rgba(0,212,255,0.08)',
+          borderWidth:2,fill:true,tension:0.4,
+          pointBackgroundColor:'var(--accent)',pointRadius:3,
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{legend:{labels:{color:'rgba(255,255,255,0.5)',font:{family:'Inter',size:9}}},
+          tooltip:{bodyFont:{family:'JetBrains Mono'},titleFont:{family:'Inter'}}},
+        scales:{
+          x:{ticks:{color:'rgba(255,255,255,0.4)',font:{size:8}},grid:{color:'rgba(255,255,255,0.04)'}},
+          y:{ticks:{color:'rgba(255,255,255,0.4)',font:{size:8},callback:v=>v+'%'},
+            grid:{color:'rgba(255,255,255,0.04)'},min:0,max:100}
+        },
+        animation:{duration:1000}
+      }
+    });
+  },100);
+}
+
+// ─── EXPORT / SHARE ───
+function exportReport(){
+  const toast=document.getElementById('toast');
+  toast.textContent='✓ Simulation report exported successfully';
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+}
+function shareBoard(){
+  const toast=document.getElementById('toast');
+  toast.textContent='✓ Report shared with Board — AERA Board Portal';
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>

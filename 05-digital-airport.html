@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Airport Experience — AERA AIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --primary: #002B5B;
+  --secondary: #0077B6;
+  --accent: #00D4FF;
+  --success: #00C853;
+  --warning: #FFAB00;
+  --error: #FF5252;
+  --bg: #0F172A;
+  --card: rgba(255,255,255,0.06);
+  --card-border: rgba(255,255,255,0.08);
+  --text: #E2E8F0;
+  --text-muted: #94A3B8;
+  --sidebar-w: 240px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; overflow-x: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: var(--sidebar-w); min-height: 100vh; background: rgba(0,43,91,0.5);
+  border-right: 1px solid var(--card-border); display: flex; flex-direction: column;
+  position: fixed; left: 0; top: 0; z-index: 100; transition: transform .3s;
+}
+.sidebar.collapsed { transform: translateX(calc(-1 * var(--sidebar-w))); }
+.sidebar-logo { padding: 20px 16px; border-bottom: 1px solid var(--card-border); }
+.sidebar-logo .brand { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 2px; }
+.sidebar-logo .sub { font-size: 10px; color: var(--text-muted); letter-spacing: 1px; margin-top: 2px; }
+.sidebar-toggle { position: fixed; left: var(--sidebar-w); top: 16px; z-index: 200; background: var(--secondary); border: none; color: white; width: 28px; height: 28px; border-radius: 0 6px 6px 0; cursor: pointer; font-size: 14px; transition: left .3s; display: flex; align-items: center; justify-content: center; }
+.sidebar-toggle.collapsed { left: 0; }
+.sidebar nav { flex: 1; overflow-y: auto; padding: 12px 0; }
+.sidebar nav a {
+  display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+  color: var(--text-muted); text-decoration: none; font-size: 12px; font-weight: 500;
+  transition: all .2s; border-left: 3px solid transparent; white-space: nowrap;
+}
+.sidebar nav a:hover { color: var(--text); background: var(--card); }
+.sidebar nav a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,212,255,0.08); }
+.sidebar nav a .num { font-family: 'JetBrains Mono', monospace; font-size: 10px; opacity: .5; }
+.sidebar-footer { padding: 12px 16px; border-top: 1px solid var(--card-border); font-size: 10px; color: var(--text-muted); }
+
+/* ── MAIN ── */
+.main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; transition: margin .3s; }
+.main.expanded { margin-left: 0; }
+
+/* ── TOP BAR ── */
+.topbar {
+  height: 60px; background: rgba(15,23,42,0.9); border-bottom: 1px solid var(--card-border);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 24px;
+  position: sticky; top: 0; z-index: 50; backdrop-filter: blur(12px);
+}
+.topbar-left { display: flex; align-items: center; gap: 16px; }
+.topbar-title { font-size: 15px; font-weight: 700; }
+.topbar-badge { background: var(--accent); color: var(--bg); font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; letter-spacing: 1px; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse-green 2s infinite; }
+.live-label { font-size: 11px; color: var(--success); font-weight: 600; }
+.timestamp { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+
+/* VIEW TOGGLE */
+.view-toggle {
+  display: flex; background: rgba(255,255,255,0.05); border: 1px solid var(--card-border);
+  border-radius: 8px; overflow: hidden;
+}
+.view-toggle button {
+  padding: 8px 20px; border: none; background: transparent; color: var(--text-muted);
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all .25s; letter-spacing: .5px;
+}
+.view-toggle button.active { background: var(--accent); color: var(--bg); }
+
+/* ── CONTENT ── */
+.content { padding: 24px; flex: 1; }
+.view { display: none; }
+.view.active { display: block; }
+
+/* ── SECTION HEADING ── */
+.section-heading {
+  display: flex; align-items: center; gap: 12px; margin-bottom: 20px;
+}
+.section-heading h2 { font-size: 18px; font-weight: 700; }
+.section-heading .tag {
+  font-size: 10px; font-weight: 700; padding: 3px 10px; border-radius: 20px;
+  letter-spacing: 1px; text-transform: uppercase;
+}
+.tag-cyan { background: rgba(0,212,255,0.15); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+.tag-green { background: rgba(0,200,83,0.15); color: var(--success); border: 1px solid rgba(0,200,83,0.3); }
+.tag-amber { background: rgba(255,171,0,0.15); color: var(--warning); border: 1px solid rgba(255,171,0,0.3); }
+.tag-blue { background: rgba(0,119,182,0.2); color: #60B4FF; border: 1px solid rgba(0,119,182,0.4); }
+
+/* ── CARD ── */
+.card {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: 16px;
+  padding: 24px; margin-bottom: 24px;
+}
+.card-sm { padding: 16px; border-radius: 12px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+
+/* ── BIOMETRIC KIOSK ── */
+.kiosk-container {
+  display: flex; gap: 32px; align-items: flex-start;
+}
+.kiosk-screen {
+  flex: 0 0 320px; background: linear-gradient(160deg, #0a1628 0%, #0d2040 100%);
+  border: 2px solid var(--accent); border-radius: 20px; padding: 28px; min-height: 380px;
+  position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center;
+  box-shadow: 0 0 40px rgba(0,212,255,0.15);
+}
+.kiosk-screen::before {
+  content: ''; position: absolute; top: 0; left: -100%; width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0,212,255,0.06), transparent);
+  animation: kiosk-sweep 3s ease-in-out infinite;
+}
+@keyframes kiosk-sweep { 0%,100%{left:-60%} 50%{left:120%} }
+.kiosk-logo { font-size: 11px; font-weight: 700; color: var(--accent); letter-spacing: 3px; margin-bottom: 20px; }
+.kiosk-step { display: none; flex-direction: column; align-items: center; width: 100%; }
+.kiosk-step.active { display: flex; }
+.step-icon { font-size: 48px; margin-bottom: 12px; }
+.step-title { font-size: 14px; font-weight: 700; color: var(--accent); margin-bottom: 8px; letter-spacing: 1px; }
+.step-status { font-size: 12px; color: var(--text-muted); text-align: center; line-height: 1.6; }
+.step-check { color: var(--success); font-weight: 700; font-size: 16px; margin-top: 8px; }
+
+/* passport scan beam */
+.passport-area {
+  width: 160px; height: 100px; border: 2px solid rgba(0,212,255,0.4);
+  border-radius: 8px; position: relative; overflow: hidden; margin: 12px auto;
+  background: rgba(0,212,255,0.05);
+}
+.scan-beam {
+  position: absolute; width: 100%; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: scan-move 1.5s ease-in-out infinite; top: 0;
+  box-shadow: 0 0 10px var(--accent);
+}
+@keyframes scan-move { 0%{top:0} 50%{top:calc(100% - 3px)} 100%{top:0} }
+
+/* face recognition */
+.face-circle {
+  width: 100px; height: 100px; border: 2px solid var(--accent); border-radius: 50%;
+  position: relative; margin: 8px auto; display: flex; align-items: center; justify-content: center;
+  animation: face-pulse 1.5s ease-in-out infinite;
+}
+@keyframes face-pulse { 0%,100%{box-shadow:0 0 0 0 rgba(0,212,255,0.4)} 50%{box-shadow:0 0 0 12px rgba(0,212,255,0)} }
+.face-inner { font-size: 52px; line-height: 1; }
+.face-dots {
+  position: absolute; width: 100%; height: 100%;
+  top: 0; left: 0; border-radius: 50%;
+}
+.face-dot {
+  position: absolute; width: 4px; height: 4px; background: var(--accent);
+  border-radius: 50%; animation: dot-orbit 2s linear infinite;
+}
+.face-dot:nth-child(1){top:0;left:50%;animation-delay:0s}
+.face-dot:nth-child(2){top:50%;right:0;animation-delay:.5s}
+.face-dot:nth-child(3){bottom:0;left:50%;animation-delay:1s}
+.face-dot:nth-child(4){top:50%;left:0;animation-delay:1.5s}
+
+/* boarding pass */
+.boarding-pass-mini {
+  width: 200px; background: white; border-radius: 10px; padding: 12px;
+  color: #1a1a2e; font-size: 10px; position: relative; overflow: hidden;
+  animation: print-out .5s ease-out;
+}
+@keyframes print-out { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+.bp-airline { font-weight: 800; font-size: 13px; color: var(--primary); margin-bottom: 6px; }
+.bp-route { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.bp-city { text-align: center; }
+.bp-code { font-size: 20px; font-weight: 800; color: var(--primary); }
+.bp-arrow { color: var(--secondary); font-size: 16px; }
+.bp-details { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; font-size: 9px; margin-bottom: 8px; }
+.bp-detail-label { color: #666; font-size: 8px; }
+.bp-detail-val { font-weight: 700; font-size: 10px; }
+.bp-barcode { height: 24px; background: repeating-linear-gradient(90deg, #1a1a2e 0, #1a1a2e 2px, white 2px, white 4px); border-radius: 2px; }
+.bp-dashed { border-top: 1px dashed #ccc; margin: 8px 0; }
+
+/* kiosk steps list */
+.kiosk-steps-list { flex: 1; }
+.kiosk-step-item {
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  border-radius: 10px; margin-bottom: 10px; border: 1px solid transparent;
+  transition: all .3s;
+}
+.kiosk-step-item.completed { background: rgba(0,200,83,0.08); border-color: rgba(0,200,83,0.2); }
+.kiosk-step-item.current { background: rgba(0,212,255,0.08); border-color: rgba(0,212,255,0.3); animation: step-glow .8s ease-in-out infinite alternate; }
+.kiosk-step-item.pending { background: rgba(255,255,255,0.02); border-color: var(--card-border); opacity: .5; }
+@keyframes step-glow { from{box-shadow:0 0 0 0 rgba(0,212,255,0.1)} to{box-shadow:0 0 12px 2px rgba(0,212,255,0.15)} }
+.step-num {
+  width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
+}
+.step-num.done { background: var(--success); color: white; }
+.step-num.now { background: var(--accent); color: var(--bg); animation: pulse-scale .8s ease-in-out infinite alternate; }
+.step-num.wait { background: rgba(255,255,255,0.1); color: var(--text-muted); }
+@keyframes pulse-scale { from{transform:scale(1)} to{transform:scale(1.1)} }
+.step-info { flex: 1; }
+.step-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.step-desc { font-size: 11px; color: var(--text-muted); }
+.step-badge { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
+.badge-done { background: rgba(0,200,83,0.15); color: var(--success); }
+.badge-now { background: rgba(0,212,255,0.15); color: var(--accent); }
+
+/* greeting bar */
+.greeting-bar {
+  background: linear-gradient(90deg, rgba(0,119,182,0.2), rgba(0,212,255,0.1));
+  border: 1px solid rgba(0,212,255,0.2); border-radius: 12px;
+  padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 16px;
+}
+.greeting-avatar {
+  width: 44px; height: 44px; border-radius: 50%; background: var(--accent);
+  display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0;
+}
+.greeting-text strong { font-size: 15px; font-weight: 700; }
+.greeting-text p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.greeting-flight { margin-left: auto; text-align: right; }
+.flight-code { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--accent); }
+.flight-sub { font-size: 11px; color: var(--text-muted); }
+
+/* ── BAG DROP ── */
+.bag-drop-flow { display: flex; align-items: center; gap: 0; flex-wrap: wrap; }
+.bag-drop-step {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; flex: 1; min-width: 120px;
+  padding: 16px; position: relative;
+}
+.bag-drop-step:not(:last-child)::after {
+  content: '→'; position: absolute; right: -8px; top: 50%; transform: translateY(-50%);
+  color: var(--accent); font-size: 18px;
+}
+.bag-icon { font-size: 36px; }
+.bag-step-name { font-size: 11px; font-weight: 600; color: var(--text-muted); text-align: center; }
+.bag-step-val { font-size: 12px; font-weight: 700; color: var(--text); text-align: center; }
+.bag-step-ok { color: var(--success); font-size: 11px; font-weight: 700; }
+
+/* conveyor belt */
+.conveyor {
+  width: 100%; height: 48px; background: #1a2540; border-radius: 8px;
+  position: relative; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);
+  margin: 16px 0;
+}
+.conveyor-belt {
+  position: absolute; top: 50%; left: 0; right: 0; height: 20px; transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, #2a3555 0, #2a3555 28px, #1e2d47 28px, #1e2d47 40px);
+  animation: belt-move 1s linear infinite;
+}
+@keyframes belt-move { from{background-position:0 0} to{background-position:40px 0} }
+.conveyor-bag {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  font-size: 20px; animation: bag-travel 4s linear infinite;
+}
+@keyframes bag-travel { from{left:-40px} to{left:100%} }
+.conveyor-roller {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 12px; height: 36px; background: #3a4a6b; border-radius: 3px;
+}
+
+/* ── SECURITY ── */
+.security-lanes { display: flex; flex-direction: column; gap: 12px; }
+.security-lane {
+  display: flex; align-items: center; gap: 16px; padding: 14px 16px;
+  background: rgba(255,255,255,0.03); border: 1px solid var(--card-border);
+  border-radius: 10px; transition: background .3s;
+}
+.security-lane.recommended { border-color: rgba(0,200,83,0.4); background: rgba(0,200,83,0.05); }
+.lane-name { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; min-width: 80px; }
+.lane-bar-wrap { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+.lane-bar { height: 100%; border-radius: 4px; transition: width 1s; }
+.bar-green { background: var(--success); }
+.bar-amber { background: var(--warning); }
+.bar-red { background: var(--error); }
+.bar-cyan { background: var(--accent); }
+.lane-wait { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; min-width: 60px; text-align: right; }
+.lane-status-badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; min-width: 60px; text-align: center; }
+.status-open { background: rgba(0,200,83,0.2); color: var(--success); }
+.status-busy { background: rgba(255,171,0,0.2); color: var(--warning); }
+.status-precheck { background: rgba(0,212,255,0.2); color: var(--accent); }
+.rec-badge { font-size: 9px; background: var(--success); color: white; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+.security-summary {
+  margin-top: 16px; padding: 14px 16px; background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.2); border-radius: 10px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sec-sum-label { font-size: 12px; color: var(--text-muted); }
+.sec-sum-val { font-size: 15px; font-weight: 700; color: var(--accent); }
+.sec-update { font-size: 10px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; }
+
+/* ── GATE INFO ── */
+.gate-hero {
+  display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap;
+}
+.gate-num-display {
+  flex: 0 0 140px; background: linear-gradient(135deg, var(--secondary), var(--primary));
+  border-radius: 16px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 24px; text-align: center; min-height: 140px;
+}
+.gate-num-display .gate-label { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.6); letter-spacing: 2px; margin-bottom: 4px; }
+.gate-num-display .gate-number { font-size: 48px; font-weight: 800; color: white; line-height: 1; }
+.gate-num-display .terminal { font-size: 11px; color: rgba(255,255,255,0.6); margin-top: 4px; }
+.gate-details { flex: 1; display: flex; flex-direction: column; gap: 10px; }
+.gate-detail-row { display: flex; align-items: center; gap: 12px; padding: 10px 14px; background: rgba(255,255,255,0.03); border-radius: 8px; }
+.gate-detail-label { font-size: 11px; color: var(--text-muted); min-width: 120px; }
+.gate-detail-val { font-size: 13px; font-weight: 600; }
+.gold-badge { background: linear-gradient(90deg,#FFAB00,#FF8C00); color: white; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
+/* boarding groups */
+.boarding-groups { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.bg-group {
+  padding: 8px 14px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  text-align: center; min-width: 90px; border: 1px solid;
+}
+.bg-active { background: rgba(0,119,182,0.3); border-color: var(--secondary); color: #60B4FF; }
+.bg-next { background: rgba(0,212,255,0.1); border-color: rgba(0,212,255,0.3); color: var(--accent); }
+.bg-waiting { background: rgba(255,255,255,0.03); border-color: var(--card-border); color: var(--text-muted); }
+
+.gate-changes { margin-top: 16px; }
+.gate-change-item {
+  display: flex; align-items: center; gap: 10px; padding: 8px 0;
+  border-bottom: 1px solid var(--card-border); font-size: 12px;
+}
+.gc-time { color: var(--text-muted); font-size: 11px; min-width: 80px; }
+.gc-old { color: var(--error); text-decoration: line-through; }
+.gc-arrow { color: var(--success); }
+.gc-new { color: var(--success); font-weight: 700; }
+
+/* ── INDOOR NAV MAP ── */
+.nav-map-wrap { position: relative; width: 100%; }
+.terminal-map {
+  width: 100%; height: 320px; background: #0d1f38;
+  border: 1px solid rgba(0,212,255,0.2); border-radius: 12px; position: relative; overflow: hidden;
+}
+.map-corridor {
+  position: absolute; background: #162035; border: 1px solid rgba(255,255,255,0.07);
+}
+.map-gate {
+  position: absolute; width: 36px; height: 28px;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px; display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 700; color: var(--text-muted); cursor: pointer;
+  transition: all .2s;
+}
+.map-gate:hover { background: rgba(0,212,255,0.1); border-color: var(--accent); }
+.map-gate.my-gate { background: rgba(0,200,83,0.2); border-color: var(--success); color: var(--success); }
+.map-gate.lounge { background: rgba(255,171,0,0.1); border-color: rgba(255,171,0,0.3); color: var(--warning); font-size: 8px; }
+.map-poi {
+  position: absolute; font-size: 9px; color: var(--text-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+}
+.map-poi .poi-icon { font-size: 14px; }
+/* current location dot */
+.current-loc {
+  position: absolute; width: 14px; height: 14px;
+  background: var(--accent); border-radius: 50%;
+  box-shadow: 0 0 0 0 rgba(0,212,255,0.5);
+  animation: loc-pulse 1.5s ease-out infinite;
+  z-index: 10;
+}
+@keyframes loc-pulse {
+  0%{box-shadow:0 0 0 0 rgba(0,212,255,0.5)}
+  70%{box-shadow:0 0 0 14px rgba(0,212,255,0)}
+  100%{box-shadow:0 0 0 0 rgba(0,212,255,0)}
+}
+/* animated path */
+.nav-path {
+  position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+}
+.nav-info-bar {
+  display: flex; gap: 16px; margin-top: 14px; flex-wrap: wrap;
+}
+.nav-info-chip {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+  background: var(--card); border: 1px solid var(--card-border); border-radius: 8px;
+  font-size: 12px;
+}
+.nav-info-chip .chip-icon { font-size: 16px; }
+.nav-info-chip strong { color: var(--accent); }
+
+/* ── BAGGAGE TIMELINE ── */
+.bag-timeline { position: relative; padding-left: 32px; }
+.bag-timeline::before {
+  content: ''; position: absolute; left: 12px; top: 8px; bottom: 8px;
+  width: 2px; background: rgba(255,255,255,0.08);
+}
+.bag-stage {
+  position: relative; margin-bottom: 20px; cursor: pointer;
+  transition: transform .2s;
+}
+.bag-stage:hover { transform: translateX(4px); }
+.bag-stage::before {
+  content: ''; position: absolute; left: -26px; top: 8px;
+  width: 16px; height: 16px; border-radius: 50%; border: 2px solid;
+  z-index: 1;
+}
+.bag-stage.done::before { background: var(--success); border-color: var(--success); }
+.bag-stage.current::before {
+  background: var(--accent); border-color: var(--accent);
+  animation: loc-pulse 1.5s ease-out infinite;
+  box-shadow: 0 0 0 0 rgba(0,212,255,0.5);
+}
+.bag-stage.upcoming::before { background: transparent; border-color: rgba(255,255,255,0.2); }
+.bag-stage-content {
+  padding: 12px 14px; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--card-border); border-radius: 10px;
+  transition: all .2s;
+}
+.bag-stage:hover .bag-stage-content { background: rgba(255,255,255,0.06); border-color: rgba(0,212,255,0.2); }
+.bag-stage.done .bag-stage-content { border-color: rgba(0,200,83,0.15); }
+.bag-stage.current .bag-stage-content { border-color: rgba(0,212,255,0.3); background: rgba(0,212,255,0.06); }
+.bag-stage-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+.bag-stage-time { font-size: 10px; font-family: 'JetBrains Mono', monospace; color: var(--text-muted); margin-top: 3px; }
+.bag-stage-detail { font-size: 11px; color: var(--text-muted); margin-top: 6px; display: none; }
+.bag-stage.expanded .bag-stage-detail { display: block; }
+
+/* baggage status card */
+.bag-status-card {
+  margin-bottom: 20px; padding: 16px 20px;
+  background: linear-gradient(90deg,rgba(0,212,255,0.08),rgba(0,119,182,0.08));
+  border: 1px solid rgba(0,212,255,0.2); border-radius: 12px;
+}
+.bag-id { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--accent); }
+.bag-carousel-est { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+/* ground map */
+.ground-map {
+  width: 100%; height: 160px; background: #0a1628;
+  border: 1px solid rgba(255,255,255,0.07); border-radius: 10px;
+  position: relative; overflow: hidden; margin-top: 16px;
+}
+.gmap-runway { position: absolute; background: #1a2540; border: 1px solid rgba(255,255,255,0.06); }
+.gmap-terminal { position: absolute; background: #162035; border: 1px solid rgba(0,212,255,0.2); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 9px; font-weight: 700; color: var(--accent); }
+.gmap-bag-truck { position: absolute; font-size: 16px; animation: truck-move 5s linear infinite; }
+@keyframes truck-move { 0%{left:5%;top:60%} 25%{left:25%;top:40%} 50%{left:50%;top:55%} 75%{left:70%;top:40%} 100%{left:90%;top:60%} }
+.gmap-aircraft { position: absolute; font-size: 20px; }
+.gmap-label { position: absolute; font-size: 8px; color: var(--text-muted); }
+
+/* ══ OPS VIEW ══ */
+/* FIDS table */
+.fids-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.fids-table th {
+  text-align: left; padding: 10px 12px; font-size: 10px; font-weight: 700;
+  color: var(--text-muted); letter-spacing: 1px; text-transform: uppercase;
+  border-bottom: 1px solid var(--card-border);
+}
+.fids-table td { padding: 11px 12px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.fids-table tr { cursor: pointer; transition: background .15s; }
+.fids-table tr:hover td { background: rgba(255,255,255,0.04); }
+.fids-status {
+  display: inline-block; font-size: 10px; font-weight: 700; padding: 3px 10px;
+  border-radius: 20px; letter-spacing: .5px;
+}
+.fids-boarding { background: rgba(0,119,182,0.25); color: #60B4FF; }
+.fids-ontime { background: rgba(0,200,83,0.2); color: var(--success); }
+.fids-departed { background: rgba(148,163,184,0.15); color: #64748B; }
+.fids-checkin { background: rgba(0,212,255,0.15); color: var(--accent); }
+.fids-scheduled { background: rgba(255,255,255,0.07); color: var(--text-muted); }
+.fids-available { background: rgba(0,200,83,0.1); color: rgba(0,200,83,0.6); }
+.fids-flight { font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--accent); }
+.fids-aircraft { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); }
+.fids-pax { font-weight: 700; color: var(--text); }
+
+/* ground ops metrics */
+.ops-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+.ops-metric {
+  background: var(--card); border: 1px solid var(--card-border); border-radius: 12px;
+  padding: 16px; text-align: center;
+}
+.ops-metric .icon { font-size: 28px; margin-bottom: 8px; }
+.ops-metric .val { font-size: 24px; font-weight: 800; color: var(--accent); }
+.ops-metric .lbl { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.ops-metric .sub { font-size: 10px; color: var(--text-muted); opacity: .7; }
+
+/* bag room metrics */
+.bag-room-metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 16px; }
+.brm { background: rgba(255,255,255,0.04); border: 1px solid var(--card-border); border-radius: 10px; padding: 14px; text-align: center; }
+.brm-val { font-size: 28px; font-weight: 800; }
+.brm-lbl { font-size: 10px; color: var(--text-muted); margin-top: 4px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+.brm-total .brm-val { color: var(--accent); }
+.brm-loaded .brm-val { color: var(--success); }
+.brm-pending .brm-val { color: var(--warning); }
+.brm-error .brm-val { color: var(--error); }
+
+/* passenger flow chart */
+.chart-wrap { position: relative; height: 200px; }
+
+/* queue meters */
+.queue-meters { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+.queue-meter {
+  flex: 1; min-width: 140px; background: rgba(255,255,255,0.03);
+  border: 1px solid var(--card-border); border-radius: 10px; padding: 14px;
+}
+.qm-label { font-size: 11px; color: var(--text-muted); margin-bottom: 8px; }
+.qm-val { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+.qm-bar-wrap { height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; }
+.qm-bar { height: 4px; border-radius: 2px; transition: width 1s; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 500; align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #141e33; border: 1px solid var(--card-border); border-radius: 20px;
+  padding: 28px; min-width: 360px; max-width: 480px; width: 90%;
+  animation: modal-in .2s ease-out;
+}
+@keyframes modal-in { from{transform:scale(.95);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+.modal-title { font-size: 16px; font-weight: 700; }
+.modal-close { background: none; border: none; color: var(--text-muted); font-size: 20px; cursor: pointer; }
+.modal-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--card-border); font-size: 13px; }
+.modal-row:last-child { border: none; }
+.modal-key { color: var(--text-muted); }
+.modal-val { font-weight: 600; }
+
+/* ── ANIMATIONS ── */
+@keyframes pulse-green { 0%,100%{opacity:1} 50%{opacity:.5} }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation: fadeInUp .4s ease-out; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 3px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+  .main { margin-left: 0; }
+  .sidebar-toggle { left: 0; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .ops-metrics, .bag-room-metrics { grid-template-columns: 1fr 1fr; }
+  .kiosk-container { flex-direction: column; }
+  .kiosk-screen { width: 100%; flex: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">AERA AIR</div>
+    <div class="sub">DIGITAL OPERATIONS SUITE</div>
+  </div>
+  <nav>
+    <a href="01-customer-experience.html"><span class="num">01</span> Customer Experience</a>
+    <a href="02-customer-portal.html"><span class="num">02</span> Customer Portal</a>
+    <a href="03-mobile-app.html"><span class="num">03</span> Mobile App</a>
+    <a href="04-aera-ai.html"><span class="num">04</span> AERA AI</a>
+    <a href="05-digital-airport.html" class="active"><span class="num">05</span> Digital Airport</a>
+    <a href="06-operations-control.html"><span class="num">06</span> Operations Control</a>
+    <a href="07-crew-management.html"><span class="num">07</span> Crew Management</a>
+    <a href="08-maintenance.html"><span class="num">08</span> Maintenance</a>
+    <a href="09-revenue-management.html"><span class="num">09</span> Revenue Management</a>
+    <a href="10-network-planning.html"><span class="num">10</span> Network Planning</a>
+    <a href="11-customer-360.html"><span class="num">11</span> Customer 360</a>
+    <a href="12-executive-command.html"><span class="num">12</span> Executive Command</a>
+    <a href="13-digital-twin.html"><span class="num">13</span> Digital Twin</a>
+  </nav>
+  <div class="sidebar-footer">AERA AIR &copy; 2027 &mdash; DFW Operations</div>
+</aside>
+
+<button class="sidebar-toggle" id="sidebarToggle" title="Toggle sidebar">&#9776;</button>
+
+<!-- MAIN -->
+<main class="main" id="main">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div>
+        <div class="topbar-title">Digital Airport Experience</div>
+      </div>
+      <span class="topbar-badge">DFW — TERMINAL E</span>
+    </div>
+    <div class="topbar-right">
+      <div class="view-toggle">
+        <button id="btnPassenger" class="active" onclick="setView('passenger')">&#9992; PASSENGER</button>
+        <button id="btnOps" onclick="setView('ops')">&#9881; OPERATIONS</button>
+      </div>
+      <div class="live-dot"></div>
+      <span class="live-label">LIVE</span>
+      <span class="timestamp" id="clock">--:--:--</span>
+    </div>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content">
+
+    <!-- ════════════════════════════════ PASSENGER VIEW ════════════════════════════════ -->
+    <div class="view active" id="view-passenger">
+
+      <!-- Greeting -->
+      <div class="greeting-bar fade-in">
+        <div class="greeting-avatar">&#128100;</div>
+        <div class="greeting-text">
+          <strong>Good morning, Alex Johnson</strong>
+          <p>DFW Terminal E &nbsp;&#183;&nbsp; Check-in complete &nbsp;&#183;&nbsp; AERA Gold Member</p>
+        </div>
+        <div class="greeting-flight">
+          <div class="flight-code">AA001</div>
+          <div class="flight-sub">DFW &rarr; MIA &nbsp;&#183;&nbsp; Departs 08:30 AM</div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: BIOMETRIC CHECK-IN -->
+      <div class="card fade-in">
+        <div class="section-heading">
+          <h2>Biometric Check-In</h2>
+          <span class="tag tag-cyan">KIOSK TE-07</span>
+          <span class="tag tag-green">COMPLETE</span>
+        </div>
+        <div class="kiosk-container">
+          <!-- Animated screen -->
+          <div class="kiosk-screen">
+            <div class="kiosk-logo">AERA AIR</div>
+
+            <!-- Step 1: Passport -->
+            <div class="kiosk-step" id="ks1">
+              <div class="step-title">PASSPORT SCAN</div>
+              <div class="passport-area">
+                <div class="scan-beam"></div>
+                <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:28px;">&#128196;</div>
+              </div>
+              <div class="step-status">Please place your passport<br>face-down on the reader</div>
+            </div>
+
+            <!-- Step 2: Face -->
+            <div class="kiosk-step" id="ks2">
+              <div class="step-title">FACIAL RECOGNITION</div>
+              <div class="face-circle">
+                <div class="face-inner">&#128512;</div>
+                <svg class="face-dots" viewBox="0 0 100 100">
+                  <circle r="47" cx="50" cy="50" fill="none" stroke="rgba(0,212,255,0.3)" stroke-width="1" stroke-dasharray="8 6"/>
+                </svg>
+              </div>
+              <div class="step-status">Scanning biometrics&hellip;<br>Please look at the camera</div>
+            </div>
+
+            <!-- Step 3: Visa -->
+            <div class="kiosk-step" id="ks3">
+              <div class="step-title">VISA VERIFICATION</div>
+              <div style="font-size:40px;margin:12px 0">&#128737;</div>
+              <div class="step-status" style="text-align:left;width:100%">
+                <div style="margin-bottom:6px">&#9989; ESTA Valid &mdash; United States</div>
+                <div style="margin-bottom:6px">&#9989; Destination: MIA (No Visa)</div>
+                <div style="margin-bottom:6px">&#9989; Passport: 2 yrs remaining</div>
+                <div>&#9989; No travel advisories</div>
+              </div>
+            </div>
+
+            <!-- Step 4: Boarding Pass -->
+            <div class="kiosk-step" id="ks4">
+              <div class="step-title">BOARDING PASS ISSUED</div>
+              <div class="boarding-pass-mini">
+                <div class="bp-airline">AERA AIR</div>
+                <div class="bp-route">
+                  <div class="bp-city"><div class="bp-code">DFW</div><div style="font-size:8px;color:#666">Dallas/Fort Worth</div></div>
+                  <div class="bp-arrow">&#9992;</div>
+                  <div class="bp-city"><div class="bp-code">MIA</div><div style="font-size:8px;color:#666">Miami</div></div>
+                </div>
+                <div class="bp-details">
+                  <div><div class="bp-detail-label">PASSENGER</div><div class="bp-detail-val">JOHNSON/ALEX</div></div>
+                  <div><div class="bp-detail-label">FLIGHT</div><div class="bp-detail-val">AA001</div></div>
+                  <div><div class="bp-detail-label">DATE</div><div class="bp-detail-val">30 MAY 27</div></div>
+                  <div><div class="bp-detail-label">DEPARTS</div><div class="bp-detail-val">08:30</div></div>
+                  <div><div class="bp-detail-label">GATE</div><div class="bp-detail-val">B14</div></div>
+                  <div><div class="bp-detail-label">SEAT</div><div class="bp-detail-val">4A</div></div>
+                  <div><div class="bp-detail-label">CLASS</div><div class="bp-detail-val">BUSINESS</div></div>
+                  <div><div class="bp-detail-label">GROUP</div><div class="bp-detail-val">GROUP 2</div></div>
+                </div>
+                <div class="bp-dashed"></div>
+                <div class="bp-barcode"></div>
+                <div style="font-size:7px;color:#888;margin-top:4px;font-family:monospace">AA001-30MAY27-4A-GOLD-2A7F9C</div>
+              </div>
+              <div class="step-check">&#10004; CHECK-IN COMPLETE</div>
+            </div>
+          </div>
+
+          <!-- Steps list -->
+          <div class="kiosk-steps-list">
+            <div style="margin-bottom:16px">
+              <div style="font-size:13px;color:var(--text-muted);margin-bottom:4px">Check-in progress</div>
+              <div style="font-size:20px;font-weight:800;color:var(--success)">4 / 4 Steps Complete</div>
+            </div>
+            <div class="kiosk-step-item completed" id="ksi1">
+              <div class="step-num done">&#10003;</div>
+              <div class="step-info">
+                <div class="step-name">Passport Scan</div>
+                <div class="step-desc">MRZ read &mdash; JOHNSON ALEX MICHAEL</div>
+              </div>
+              <span class="step-badge badge-done">DONE</span>
+            </div>
+            <div class="kiosk-step-item completed" id="ksi2">
+              <div class="step-num done">&#10003;</div>
+              <div class="step-info">
+                <div class="step-name">Facial Recognition</div>
+                <div class="step-desc">Biometric match confirmed &mdash; 99.7%</div>
+              </div>
+              <span class="step-badge badge-done">DONE</span>
+            </div>
+            <div class="kiosk-step-item completed" id="ksi3">
+              <div class="step-num done">&#10003;</div>
+              <div class="step-info">
+                <div class="step-name">Visa Verification</div>
+                <div class="step-desc">ESTA Valid &mdash; No visa required for MIA</div>
+              </div>
+              <span class="step-badge badge-done">DONE</span>
+            </div>
+            <div class="kiosk-step-item completed" id="ksi4">
+              <div class="step-num done">&#10003;</div>
+              <div class="step-info">
+                <div class="step-name">Boarding Pass</div>
+                <div class="step-desc">Seat 4A &mdash; Gate B14 &mdash; Group 2</div>
+              </div>
+              <span class="step-badge badge-done">DONE</span>
+            </div>
+            <div style="margin-top:16px;padding:14px;background:rgba(0,200,83,0.08);border:1px solid rgba(0,200,83,0.2);border-radius:10px;font-size:12px;line-height:1.6">
+              &#9989; <strong>Good morning, Alex Johnson.</strong><br>
+              Check-in complete for <strong>AA001</strong> to Miami.<br>
+              Your boarding pass has been sent to the AERA app.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 2: BAG DROP -->
+      <div class="card fade-in">
+        <div class="section-heading">
+          <h2>Self-Service Bag Drop</h2>
+          <span class="tag tag-green">BAG ACCEPTED</span>
+        </div>
+        <div class="bag-drop-flow">
+          <div class="bag-drop-step">
+            <div class="bag-icon">&#129535;</div>
+            <div class="bag-step-name">Weight Check</div>
+            <div class="bag-step-val">18.3 kg</div>
+            <div class="bag-step-ok">&#10003; Under 23kg limit</div>
+          </div>
+          <div class="bag-drop-step">
+            <div class="bag-icon">&#127991;</div>
+            <div class="bag-step-name">Tag Printed</div>
+            <div class="bag-step-val" style="font-family:'JetBrains Mono',monospace">BA-7729341</div>
+            <div class="bag-step-ok">&#10003; Applied</div>
+          </div>
+          <div class="bag-drop-step">
+            <div class="bag-icon">&#9989;</div>
+            <div class="bag-step-name">Scan Verified</div>
+            <div class="bag-step-val">DFW → MIA</div>
+            <div class="bag-step-ok">&#10003; Routing Confirmed</div>
+          </div>
+          <div class="bag-drop-step">
+            <div class="bag-icon">&#128230;</div>
+            <div class="bag-step-name">Bag Accepted</div>
+            <div class="bag-step-val">Belt Active</div>
+            <div class="bag-step-ok">&#10003; In System</div>
+          </div>
+        </div>
+        <!-- Conveyor belt -->
+        <div class="conveyor">
+          <div class="conveyor-belt"></div>
+          <div class="conveyor-bag">&#129535;</div>
+          <div class="conveyor-roller" style="left:5%"></div>
+          <div class="conveyor-roller" style="left:15%"></div>
+          <div class="conveyor-roller" style="left:25%"></div>
+          <div class="conveyor-roller" style="left:35%"></div>
+          <div class="conveyor-roller" style="left:50%"></div>
+          <div class="conveyor-roller" style="left:65%"></div>
+          <div class="conveyor-roller" style="left:75%"></div>
+          <div class="conveyor-roller" style="left:85%"></div>
+          <div class="conveyor-roller" style="left:95%"></div>
+        </div>
+        <div style="padding:12px 16px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:8px;font-size:12px;line-height:1.7">
+          &#127991; <strong>Receipt:</strong> Bag <span style="font-family:'JetBrains Mono',monospace;color:var(--accent)">BA-7729341</span> checked to <strong>MIA</strong> &nbsp;&#183;&nbsp;
+          Track with the <strong>AERA app</strong> &nbsp;&#183;&nbsp; Est. carousel: <strong>MIA-3</strong>
+        </div>
+      </div>
+
+      <!-- SECTION 3: SECURITY -->
+      <div class="card fade-in">
+        <div class="section-heading">
+          <h2>Security Intelligence</h2>
+          <span class="tag tag-cyan">DFW TERMINAL E</span>
+        </div>
+        <div class="security-lanes" id="secLanes">
+          <div class="security-lane" id="lane1">
+            <span class="lane-name">Lane 1</span>
+            <div class="lane-bar-wrap"><div class="lane-bar bar-amber" id="lb1" style="width:55%"></div></div>
+            <span class="lane-wait" id="lw1">12 min</span>
+            <span class="lane-status-badge status-open">OPEN</span>
+          </div>
+          <div class="security-lane" id="lane2">
+            <span class="lane-name">Lane 2</span>
+            <div class="lane-bar-wrap"><div class="lane-bar bar-red" id="lb2" style="width:95%"></div></div>
+            <span class="lane-wait" id="lw2">22 min</span>
+            <span class="lane-status-badge status-busy">BUSY</span>
+          </div>
+          <div class="security-lane recommended" id="lane3">
+            <span class="lane-name">Lane 3</span>
+            <div class="lane-bar-wrap"><div class="lane-bar bar-green" id="lb3" style="width:35%"></div></div>
+            <span class="lane-wait" id="lw3">8 min</span>
+            <span class="lane-status-badge status-open">OPEN</span>
+            <span class="rec-badge">RECOMMENDED</span>
+          </div>
+          <div class="security-lane" id="lanepre">
+            <span class="lane-name">TSA Pre&#10003;</span>
+            <div class="lane-bar-wrap"><div class="lane-bar bar-cyan" id="lb4" style="width:8%"></div></div>
+            <span class="lane-wait" id="lw4">&lt;5 min</span>
+            <span class="lane-status-badge status-precheck">PRE&#10003;</span>
+          </div>
+        </div>
+        <div class="security-summary">
+          <div>
+            <div class="sec-sum-label">Estimated time to gate</div>
+            <div class="sec-sum-val">24 minutes</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-size:20px">&#128522;</div>
+            <div style="font-size:12px;color:var(--success);font-weight:600">You have 2h 15m until boarding &mdash; plenty of time</div>
+          </div>
+          <div style="text-align:right">
+            <div class="sec-sum-label">Last updated</div>
+            <div class="sec-update" id="secUpdate">--:--:--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: GATE INFO -->
+      <div class="card fade-in">
+        <div class="section-heading">
+          <h2>Gate Information</h2>
+          <span class="tag tag-green">ON TIME</span>
+        </div>
+        <div class="gate-hero">
+          <div class="gate-num-display">
+            <div class="gate-label">YOUR GATE</div>
+            <div class="gate-number">B14</div>
+            <div class="terminal">Terminal E, Concourse B</div>
+          </div>
+          <div class="gate-details">
+            <div class="gate-detail-row">
+              <span class="gate-detail-label">&#9992; Flight</span>
+              <span class="gate-detail-val" style="font-family:'JetBrains Mono',monospace;color:var(--accent)">AA001 &mdash; DFW &rarr; MIA</span>
+            </div>
+            <div class="gate-detail-row">
+              <span class="gate-detail-label">&#128336; Boarding Time</span>
+              <span class="gate-detail-val">08:00 AM <span style="color:var(--text-muted);font-size:11px">(in 1h 15m)</span></span>
+            </div>
+            <div class="gate-detail-row">
+              <span class="gate-detail-label">&#9992; Departure</span>
+              <span class="gate-detail-val">08:30 AM <span style="color:var(--success);font-size:11px">ON TIME</span></span>
+            </div>
+            <div class="gate-detail-row">
+              <span class="gate-detail-label">&#11088; Status</span>
+              <span class="gate-detail-val"><span class="gold-badge">GOLD STATUS</span> &nbsp; Priority Boarding</span>
+            </div>
+            <div class="gate-detail-row">
+              <span class="gate-detail-label">&#128188; Aircraft</span>
+              <span class="gate-detail-val" style="font-family:'JetBrains Mono',monospace">Boeing 737 MAX &mdash; N812AA</span>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:16px">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Boarding Groups</div>
+          <div class="boarding-groups">
+            <div class="bg-group bg-active">&#9992; Group 1<br><span style="font-size:9px;font-weight:400">Business</span></div>
+            <div class="bg-group bg-next">&#11088; Group 2<br><span style="font-size:9px;font-weight:400">Gold &mdash; YOUR GROUP</span></div>
+            <div class="bg-group bg-waiting">Group 3<br><span style="font-size:9px;font-weight:400">Silver</span></div>
+            <div class="bg-group bg-waiting">Group 4&ndash;5<br><span style="font-size:9px;font-weight:400">Economy</span></div>
+            <div class="bg-group bg-waiting">Group 6<br><span style="font-size:9px;font-weight:400">Basic Economy</span></div>
+          </div>
+        </div>
+        <div class="gate-changes">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:1px">Recent Gate Changes &mdash; Terminal E</div>
+          <div class="gate-change-item"><span class="gc-time">1h ago</span><span>AA001</span><span class="gc-old">B22</span><span class="gc-arrow">&#8594;</span><span class="gc-new">B14</span><span style="font-size:11px;color:var(--text-muted);margin-left:8px">Aircraft swap</span></div>
+          <div class="gate-change-item"><span class="gc-time">2h ago</span><span>AA201</span><span class="gc-old">B16</span><span class="gc-arrow">&#8594;</span><span class="gc-new">B10</span><span style="font-size:11px;color:var(--text-muted);margin-left:8px">Maintenance clear</span></div>
+          <div class="gate-change-item"><span class="gc-time">3h ago</span><span>AA301</span><span class="gc-old">B18</span><span class="gc-arrow">&#8594;</span><span class="gc-new">B16</span><span style="font-size:11px;color:var(--text-muted);margin-left:8px">Crew reposition</span></div>
+          <div class="gate-change-item"><span class="gc-time">4h ago</span><span>AA501</span><span class="gc-old">B24</span><span class="gc-arrow">&#8594;</span><span class="gc-new">B22</span><span style="font-size:11px;color:var(--text-muted);margin-left:8px">Gate conflict</span></div>
+          <div class="gate-change-item"><span class="gc-time">5h ago</span><span>AA401</span><span class="gc-old">B12</span><span class="gc-arrow">&#8594;</span><span class="gc-new">B20</span><span style="font-size:11px;color:var(--text-muted);margin-left:8px">International swap</span></div>
+        </div>
+      </div>
+
+      <!-- SECTION 5: INDOOR NAV -->
+      <div class="card fade-in">
+        <div class="section-heading">
+          <h2>Indoor Navigation</h2>
+          <span class="tag tag-cyan">LIVE WAYFINDING</span>
+        </div>
+        <div class="nav-map-wrap">
+          <div class="terminal-map" id="terminalMap">
+            <!-- Main corridor -->
+            <div class="map-corridor" style="left:5%;top:40%;width:90%;height:20%;"></div>
+            <!-- Upper wings -->
+            <div class="map-corridor" style="left:20%;top:10%;width:10%;height:32%;"></div>
+            <div class="map-corridor" style="left:45%;top:10%;width:10%;height:32%;"></div>
+            <div class="map-corridor" style="left:70%;top:10%;width:10%;height:32%;"></div>
+            <!-- Lower wings -->
+            <div class="map-corridor" style="left:20%;top:58%;width:10%;height:32%;"></div>
+            <div class="map-corridor" style="left:45%;top:58%;width:10%;height:32%;"></div>
+            <div class="map-corridor" style="left:70%;top:58%;width:10%;height:32%;"></div>
+
+            <!-- Gates - upper row -->
+            <div class="map-gate" style="left:17%;top:5%">B8</div>
+            <div class="map-gate" style="left:42%;top:5%">B10</div>
+            <div class="map-gate lounge" style="left:50%;top:5%">LOUNGE</div>
+            <div class="map-gate my-gate" style="left:67%;top:5%">B14 &#9733;</div>
+            <!-- Gates - lower row -->
+            <div class="map-gate" style="left:17%;top:84%">B16</div>
+            <div class="map-gate" style="left:42%;top:84%">B18</div>
+            <div class="map-gate" style="left:67%;top:84%">B20</div>
+            <div class="map-gate" style="left:85%;top:40%">B22</div>
+            <div class="map-gate" style="left:85%;top:55%">B24</div>
+
+            <!-- POIs -->
+            <div class="map-poi" style="left:30%;top:44%"><div class="poi-icon">&#9749;</div><div>Starbucks</div></div>
+            <div class="map-poi" style="left:55%;top:44%"><div class="poi-icon">&#128218;</div><div>Hudson</div></div>
+            <div class="map-poi" style="left:78%;top:44%"><div class="poi-icon">&#128697;</div><div>Restroom</div></div>
+            <div class="map-poi" style="left:8%;top:44%"><div class="poi-icon">&#128737;</div><div>Security</div></div>
+
+            <!-- Current location (security exit) -->
+            <div class="current-loc" style="left:calc(8% + 4px);top:calc(60% - 7px)" id="playerDot"></div>
+
+            <!-- SVG animated path -->
+            <svg class="nav-path" viewBox="0 0 600 320" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+              <defs>
+                <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto">
+                  <path d="M0,0 L0,6 L6,3 z" fill="#00D4FF"/>
+                </marker>
+              </defs>
+              <path id="navPath" d="M 52,192 H 430 V 20" fill="none" stroke="#00D4FF" stroke-width="2.5" stroke-dasharray="10 6"
+                opacity="0.7" marker-end="url(#arrowhead)">
+                <animate attributeName="stroke-dashoffset" from="0" to="-32" dur="1s" repeatCount="indefinite"/>
+              </path>
+            </svg>
+          </div>
+          <div class="nav-info-bar">
+            <div class="nav-info-chip"><span class="chip-icon">&#128205;</span><div>Current: <strong>Security Exit</strong></div></div>
+            <div class="nav-info-chip"><span class="chip-icon">&#9992;</span><div>Destination: <strong>Gate B14</strong></div></div>
+            <div class="nav-info-chip"><span class="chip-icon">&#128694;</span><div>Walking time: <strong style="color:var(--accent)">7 minutes</strong></div></div>
+            <div class="nav-info-chip"><span class="chip-icon">&#127970;</span><div><strong style="color:var(--warning)">AERA Gold Lounge</strong> &mdash; B12 (on route)</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SECTION 6: BAGGAGE TRACKING -->
+      <div class="card fade-in">
+        <div class="section-heading">
+          <h2>Smart Baggage Tracking</h2>
+          <span class="tag tag-cyan">REAL-TIME</span>
+        </div>
+        <div class="bag-status-card">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+            <div>
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;font-weight:700;margin-bottom:2px">BAG ID</div>
+              <div class="bag-id">BA-7729341</div>
+            </div>
+            <div style="width:1px;height:40px;background:var(--card-border)"></div>
+            <div>
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;font-weight:700;margin-bottom:2px">ROUTE</div>
+              <div style="font-size:15px;font-weight:700">DFW &rarr; MIA</div>
+            </div>
+            <div style="width:1px;height:40px;background:var(--card-border)"></div>
+            <div>
+              <div style="font-size:10px;color:var(--text-muted);letter-spacing:1px;font-weight:700;margin-bottom:2px">STATUS</div>
+              <div style="font-size:13px;font-weight:700;color:var(--accent)">&#128308; LOADING TO AIRCRAFT</div>
+            </div>
+            <div style="margin-left:auto;text-align:right">
+              <div style="font-size:10px;color:var(--text-muted)">Est. carousel at MIA</div>
+              <div style="font-size:18px;font-weight:800;color:var(--success)">MIA-3 @ 10:40 AM</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px">Click any step for detail &mdash;</div>
+        <div class="bag-timeline">
+          <div class="bag-stage done" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title">&#9989; Checked In <span style="margin-left:auto;font-size:10px;color:var(--success);font-weight:700">DONE</span></div>
+              <div class="bag-stage-time">06:42 AM &mdash; DFW T-E Check-in Counter</div>
+              <div class="bag-stage-detail">Agent: Kiosk TE-07 &bull; Weight: 18.3 kg &bull; Tag: BA-7729341 &bull; Destination: MIA Terminal D Carousel 3</div>
+            </div>
+          </div>
+          <div class="bag-stage done" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title">&#9989; Security Cleared <span style="margin-left:auto;font-size:10px;color:var(--success);font-weight:700">DONE</span></div>
+              <div class="bag-stage-time">06:51 AM &mdash; TSA Checkpoint 3</div>
+              <div class="bag-stage-detail">X-ray screening complete &bull; No anomalies detected &bull; Cleared for loading in 0:09 &bull; Handler: TSA-E-3-Auto</div>
+            </div>
+          </div>
+          <div class="bag-stage current" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title">&#128308; Loading to Aircraft <span style="margin-left:auto;font-size:10px;color:var(--accent);font-weight:700;animation:pulse-green 1.5s infinite">CURRENT</span></div>
+              <div class="bag-stage-time">07:15 AM &mdash; Aircraft Hold N812AA (Gate B14)</div>
+              <div class="bag-stage-detail">Loading supervisor: GS-047 &bull; Hold: Aft Cargo &bull; Position: Row 3 &bull; Est. complete: 07:45 AM</div>
+            </div>
+          </div>
+          <div class="bag-stage upcoming" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title" style="color:var(--text-muted)">&#11096; In Transit &mdash; Airborne</div>
+              <div class="bag-stage-time">Est. 08:30 AM &mdash; Departure</div>
+              <div class="bag-stage-detail">Flight AA001 &bull; Estimated flight time: 2h 15m &bull; Cruising altitude: 35,000 ft</div>
+            </div>
+          </div>
+          <div class="bag-stage upcoming" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title" style="color:var(--text-muted)">&#11096; Arrived at MIA Terminal</div>
+              <div class="bag-stage-time">Est. 10:45 AM &mdash; Miami International</div>
+              <div class="bag-stage-detail">Terminal D &bull; International arrivals bay &bull; Automated unloading system</div>
+            </div>
+          </div>
+          <div class="bag-stage upcoming" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title" style="color:var(--text-muted)">&#11096; Carousel Assigned</div>
+              <div class="bag-stage-time">Est. 10:35 AM &mdash; MIA Baggage Hall</div>
+              <div class="bag-stage-detail">Carousel MIA-3 &bull; Automated assignment via SITA WorldTracer</div>
+            </div>
+          </div>
+          <div class="bag-stage upcoming" onclick="toggleBagStage(this)">
+            <div class="bag-stage-content">
+              <div class="bag-stage-title" style="color:var(--text-muted)">&#11096; Ready for Collection</div>
+              <div class="bag-stage-time">Est. 10:40 AM &mdash; Carousel MIA-3</div>
+              <div class="bag-stage-detail">You will receive a push notification when your bag is on the carousel. AERA app notification enabled.</div>
+            </div>
+          </div>
+        </div>
+        <!-- Ground map -->
+        <div class="ground-map">
+          <div class="gmap-runway" style="left:0;top:60%;width:100%;height:12%;"></div>
+          <div class="gmap-runway" style="left:0;top:30%;width:100%;height:8%;"></div>
+          <div class="gmap-terminal" style="left:5%;top:10%;width:25%;height:50%">TERMINAL E</div>
+          <div class="gmap-terminal" style="left:35%;top:15%;width:20%;height:40%">CONCOURSE B</div>
+          <div class="gmap-aircraft" style="left:50%;top:20%;transform:rotate(90deg)" title="N812AA — AA001">&#9992;</div>
+          <div class="gmap-label" style="left:52%;top:38%">N812AA / B14</div>
+          <div class="gmap-bag-truck" title="Bag truck — BA-7729341">&#128653;</div>
+          <div class="gmap-label" style="left:5%;top:5%">DFW</div>
+          <div class="gmap-label" style="left:5%;top:70%">Runway 17L</div>
+          <div class="gmap-label" style="left:5%;top:35%">Taxiway E</div>
+        </div>
+        <div style="margin-top:12px;padding:12px 16px;background:rgba(0,212,255,0.06);border:1px solid rgba(0,212,255,0.15);border-radius:8px;font-size:12px">
+          &#128230; <strong>Your bag is currently being loaded.</strong> Expected on carousel <strong style="color:var(--accent)">MIA-3</strong> at approximately <strong>10:40 AM</strong>. You'll get a push notification when it arrives.
+        </div>
+      </div>
+
+    </div><!-- end passenger view -->
+
+    <!-- ════════════════════════════════ OPS VIEW ════════════════════════════════ -->
+    <div class="view" id="view-ops">
+
+      <!-- FIDS Header -->
+      <div style="margin-bottom:24px">
+        <div style="font-size:22px;font-weight:800;margin-bottom:4px">DFW Terminal E &mdash; Operations Dashboard</div>
+        <div style="font-size:13px;color:var(--text-muted)">Concourse B &mdash; Gates B8 through B24 &nbsp;&#183;&nbsp; Shift 07:00&ndash;15:00</div>
+      </div>
+
+      <!-- Ground Ops Metrics -->
+      <div class="ops-metrics">
+        <div class="ops-metric"><div class="icon">&#128663;</div><div class="val" id="opsActiveTugs">4</div><div class="lbl">Pushback Tugs Active</div><div class="sub">2 standby</div></div>
+        <div class="ops-metric"><div class="icon">&#9981;</div><div class="val" id="opsFuelTrucks">3</div><div class="lbl">Fuel Trucks Active</div><div class="sub">AA001, AA201, AA301</div></div>
+        <div class="ops-metric"><div class="icon">&#127860;</div><div class="val" id="opsCatering">6</div><div class="lbl">Catering Vehicles</div><div class="sub">On service</div></div>
+        <div class="ops-metric"><div class="icon">&#128119;</div><div class="val" id="opsCrewCount">47</div><div class="lbl">Ground Crew on Shift</div><div class="sub">6 supervisors</div></div>
+      </div>
+
+      <!-- Gate Status Board (FIDS) -->
+      <div class="card">
+        <div class="section-heading">
+          <h2>Gate Status Board</h2>
+          <span class="tag tag-cyan">FIDS — LIVE</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--text-muted)">Click row for detail</span>
+        </div>
+        <div style="overflow-x:auto">
+        <table class="fids-table" id="fidsTable">
+          <thead>
+            <tr>
+              <th>Gate</th>
+              <th>Flight</th>
+              <th>Route</th>
+              <th>Aircraft</th>
+              <th>ETD</th>
+              <th>Status</th>
+              <th>Pax</th>
+              <th>Loaded</th>
+            </tr>
+          </thead>
+          <tbody id="fidsTbody">
+          </tbody>
+        </table>
+        </div>
+      </div>
+
+      <!-- Bag Room + Passenger Flow -->
+      <div class="grid-2">
+        <!-- Bag Room -->
+        <div class="card">
+          <div class="section-heading">
+            <h2>Bag Room Metrics</h2>
+            <span class="tag tag-amber">LIVE</span>
+          </div>
+          <div class="bag-room-metrics">
+            <div class="brm brm-total"><div class="brm-val" id="brTotal">847</div><div class="brm-lbl">Total</div></div>
+            <div class="brm brm-loaded"><div class="brm-val" id="brLoaded">623</div><div class="brm-lbl">Loaded</div></div>
+            <div class="brm brm-pending"><div class="brm-val" id="brPending">224</div><div class="brm-lbl">Pending</div></div>
+            <div class="brm brm-error"><div class="brm-val" id="brErrors">3</div><div class="brm-lbl">Manual/Error</div></div>
+          </div>
+          <div style="margin-top:8px">
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-bottom:4px">
+              <span>Loading progress</span>
+              <span id="brPct">73.6%</span>
+            </div>
+            <div style="height:8px;background:rgba(255,255,255,0.08);border-radius:4px;overflow:hidden">
+              <div id="brProgressBar" style="height:100%;border-radius:4px;background:linear-gradient(90deg,var(--success),var(--accent));width:73.6%;transition:width 1s"></div>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;justify-content:space-between;padding:8px 12px;background:rgba(255,82,82,0.08);border-radius:8px;border:1px solid rgba(255,82,82,0.15);font-size:12px">
+              <span>&#9888; Manual Intervention Required</span>
+              <span style="color:var(--error);font-weight:700">3 bags</span>
+            </div>
+            <div style="font-size:11px;color:var(--text-muted);padding:0 4px">BA-0032 (size), BA-1144 (scan fail), BA-2287 (route mismatch)</div>
+          </div>
+        </div>
+
+        <!-- Passenger Flow Chart -->
+        <div class="card">
+          <div class="section-heading">
+            <h2>Passenger Flow</h2>
+            <span class="tag tag-blue">TODAY</span>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="paxFlowChart"></canvas>
+          </div>
+          <div class="queue-meters">
+            <div class="queue-meter">
+              <div class="qm-label">Check-in Queue</div>
+              <div class="qm-val" style="color:var(--success)" id="qmCheckin">12</div>
+              <div class="qm-bar-wrap"><div class="qm-bar" id="qbCheckin" style="width:24%;background:var(--success)"></div></div>
+            </div>
+            <div class="queue-meter">
+              <div class="qm-label">Security Queue</div>
+              <div class="qm-val" style="color:var(--warning)" id="qmSec">34</div>
+              <div class="qm-bar-wrap"><div class="qm-bar" id="qbSec" style="width:68%;background:var(--warning)"></div></div>
+            </div>
+            <div class="queue-meter">
+              <div class="qm-label">Boarding B14</div>
+              <div class="qm-val" style="color:var(--text-muted)" id="qmBoard">0</div>
+              <div class="qm-bar-wrap"><div class="qm-bar" id="qbBoard" style="width:0%;background:var(--text-muted)"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end ops view -->
+
+  </div><!-- end content -->
+</main>
+
+<!-- GATE DETAIL MODAL -->
+<div class="modal-overlay" id="gateModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Gate Detail</div>
+      <button class="modal-close" onclick="closeModal()">&#10005;</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ── FIDS DATA ──
+const fidsData = [
+  {gate:'B8',  flight:'AA101', route:'MIA→DFW', aircraft:'N812AA', etd:'07:30', status:'BOARDING',   pax:156, loaded:156},
+  {gate:'B10', flight:'AA201', route:'DFW→CUN', aircraft:'N821AA', etd:'08:00', status:'ON TIME',    pax:178, loaded:92},
+  {gate:'B12', flight:'—',     route:'—',        aircraft:'—',     etd:'—',     status:'AVAILABLE',  pax:0,   loaded:0},
+  {gate:'B14', flight:'AA001', route:'DFW→MIA', aircraft:'N812AA', etd:'08:30', status:'ON TIME',    pax:162, loaded:148},
+  {gate:'B16', flight:'AA301', route:'DFW→LAX', aircraft:'N810AA', etd:'09:00', status:'CHECK-IN',   pax:144, loaded:0},
+  {gate:'B18', flight:'AA101', route:'DFW→DEN', aircraft:'N803AA', etd:'10:15', status:'SCHEDULED',  pax:138, loaded:0},
+  {gate:'B20', flight:'AA401', route:'DFW→JFK', aircraft:'N822AA', etd:'10:45', status:'SCHEDULED',  pax:182, loaded:0},
+  {gate:'B22', flight:'AA501', route:'DFW→ORD', aircraft:'N808AA', etd:'11:30', status:'SCHEDULED',  pax:158, loaded:0},
+];
+
+const statusClass = {
+  'BOARDING':  'fids-boarding',
+  'ON TIME':   'fids-ontime',
+  'DEPARTED':  'fids-departed',
+  'CHECK-IN':  'fids-checkin',
+  'SCHEDULED': 'fids-scheduled',
+  'AVAILABLE': 'fids-available',
+};
+
+function renderFids() {
+  const tbody = document.getElementById('fidsTbody');
+  tbody.innerHTML = fidsData.map(r => `
+    <tr onclick="showGateModal(${JSON.stringify(r).replace(/"/g,"'")})">
+      <td style="font-weight:800;font-size:15px;color:var(--accent)">${r.gate}</td>
+      <td class="fids-flight">${r.flight}</td>
+      <td>${r.route}</td>
+      <td class="fids-aircraft">${r.aircraft}</td>
+      <td style="font-family:'JetBrains Mono',monospace">${r.etd}</td>
+      <td><span class="fids-status ${statusClass[r.status]||'fids-scheduled'}">${r.status}</span></td>
+      <td class="fids-pax">${r.pax || '—'}</td>
+      <td>${r.pax ? `<span style="color:var(--success);font-weight:700">${r.loaded}</span>/<span style="color:var(--text-muted)">${r.pax}</span>` : '—'}</td>
+    </tr>`).join('');
+}
+
+function showGateModal(r) {
+  document.getElementById('modalTitle').textContent = `Gate ${r.gate} — ${r.flight}`;
+  document.getElementById('modalBody').innerHTML = `
+    <div class="modal-row"><span class="modal-key">Flight</span><span class="modal-val" style="font-family:'JetBrains Mono',monospace;color:var(--accent)">${r.flight}</span></div>
+    <div class="modal-row"><span class="modal-key">Route</span><span class="modal-val">${r.route}</span></div>
+    <div class="modal-row"><span class="modal-key">Aircraft</span><span class="modal-val" style="font-family:'JetBrains Mono',monospace">${r.aircraft}</span></div>
+    <div class="modal-row"><span class="modal-key">ETD</span><span class="modal-val">${r.etd}</span></div>
+    <div class="modal-row"><span class="modal-key">Status</span><span class="modal-val"><span class="fids-status ${statusClass[r.status]||''}">${r.status}</span></span></div>
+    <div class="modal-row"><span class="modal-key">Passengers</span><span class="modal-val">${r.pax || '—'}</span></div>
+    <div class="modal-row"><span class="modal-key">Bags Loaded</span><span class="modal-val">${r.loaded || '—'} / ${r.pax || '—'}</span></div>
+    <div class="modal-row"><span class="modal-key">Gate</span><span class="modal-val">${r.gate}, Terminal E Concourse B</span></div>
+  `;
+  document.getElementById('gateModal').classList.add('open');
+}
+
+function closeModal() { document.getElementById('gateModal').classList.remove('open'); }
+document.getElementById('gateModal').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+
+// ── SIDEBAR TOGGLE ──
+const sidebar = document.getElementById('sidebar');
+const main = document.getElementById('main');
+const toggle = document.getElementById('sidebarToggle');
+let sidebarOpen = true;
+toggle.addEventListener('click', function() {
+  sidebarOpen = !sidebarOpen;
+  sidebar.classList.toggle('collapsed', !sidebarOpen);
+  main.classList.toggle('expanded', !sidebarOpen);
+  toggle.classList.toggle('collapsed', !sidebarOpen);
+  toggle.style.left = sidebarOpen ? 'var(--sidebar-w)' : '0';
+});
+
+// ── VIEW TOGGLE ──
+function setView(v) {
+  document.getElementById('view-passenger').classList.toggle('active', v==='passenger');
+  document.getElementById('view-ops').classList.toggle('active', v==='ops');
+  document.getElementById('btnPassenger').classList.toggle('active', v==='passenger');
+  document.getElementById('btnOps').classList.toggle('active', v==='ops');
+  if(v==='ops') { renderFids(); initChart(); }
+}
+
+// ── CLOCK ──
+function updateClock() {
+  const now = new Date();
+  document.getElementById('clock').textContent = now.toLocaleTimeString('en-US',{hour12:false});
+  document.getElementById('secUpdate').textContent = now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// ── BIOMETRIC KIOSK ANIMATION ──
+let kioskStep = 1;
+const totalSteps = 4;
+function advanceKiosk() {
+  for(let i=1;i<=totalSteps;i++) {
+    const el = document.getElementById('ks'+i);
+    if(el) el.classList.toggle('active', i===kioskStep);
+  }
+  kioskStep = kioskStep >= totalSteps ? 1 : kioskStep + 1;
+}
+advanceKiosk();
+setInterval(advanceKiosk, 2500);
+
+// ── SECURITY WAIT TIMES (update every 30s) ──
+const laneBase = [12, 22, 8, 5];
+function updateSecurity() {
+  const waits = laneBase.map((b,i) => Math.max(2, b + Math.round((Math.random()-0.5)*4)));
+  const ids = ['lw1','lw2','lw3','lw4'];
+  const bars = ['lb1','lb2','lb3','lb4'];
+  const maxW = 30;
+  waits.forEach((w,i) => {
+    const el = document.getElementById(ids[i]);
+    const bar = document.getElementById(bars[i]);
+    if(el) el.textContent = i===3 ? '<5 min' : w+' min';
+    if(bar) {
+      const pct = Math.min(100, (w/maxW)*100);
+      bar.style.width = pct+'%';
+      bar.className = 'lane-bar ' + (pct>80?'bar-red':pct>50?'bar-amber':'bar-green');
+    }
+    laneBase[i] = waits[i];
+  });
+}
+setInterval(updateSecurity, 30000);
+
+// ── BAG STAGE EXPAND ──
+function toggleBagStage(el) {
+  el.classList.toggle('expanded');
+}
+
+// ── PAX FLOW CHART ──
+let chartInit = false;
+function initChart() {
+  if(chartInit) return;
+  chartInit = true;
+  const ctx = document.getElementById('paxFlowChart').getContext('2d');
+  const hours = ['05','06','07','08','09','10','11','12','13','14'];
+  const data = [18, 124, 348, 512, 467, 389, 295, 210, 178, 132];
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: hours.map(h => h+':00'),
+      datasets: [{
+        label: 'Passengers',
+        data: data,
+        backgroundColor: hours.map((_,i) => i===2||i===3 ? 'rgba(0,212,255,0.7)' : 'rgba(0,119,182,0.5)'),
+        borderColor: hours.map((_,i) => i===2||i===3 ? '#00D4FF' : '#0077B6'),
+        borderWidth: 1,
+        borderRadius: 4,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.parsed.y+' pax' } } },
+      scales: {
+        x: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#94A3B8', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.04)' }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+// ── GATE REFRESH (interval) ──
+setInterval(() => { if(document.getElementById('view-ops').classList.contains('active')) renderFids(); }, 15000);
+
+// ── INIT ──
+renderFids();
+
+</script>
+</body>
+</html>
